@@ -810,9 +810,13 @@
         "textSize": "12",
         "name": "Caffè Corretto di Skinner",
         "category": "Bevanda consumabile",
+        "rarity": "",
+        "weight": "",
+        "cost": "125",
         "duration": "1 minuto",
         "castingTime": "1 azione bonus",
-        "description": "Non si sa esattamente \"con cosa\" sia corretto questo caffè, già di suo particolarmente potente, ma sotto il suo effetto si ottiene una sorta di impeto iperattivo per poco tempo, prima di avere un crash di energie e sonno. Per **1m** si ottiene:\n**+1 TxC**\n**+2 Danni**\nDopo un minuto l'effetto svanisce e si ottiene **1 livello di sfinimento**"
+        "description": "Non si sa esattamente \"con cosa\" sia corretto questo caffè, già di suo particolarmente potente, ma sotto il suo effetto si ottiene una sorta di impeto iperattivo per poco tempo, prima di avere un crash di energie e sonno. Per **1m** si ottiene:\n**+1 TxC**\n**+2 Danni**\nDopo un minuto l'effetto svanisce e si ottiene **1 livello di sfinimento**",
+        "properties": ""
       }
     },
     {
@@ -824,9 +828,13 @@
         "textSize": "12",
         "name": "Caffè dello studente mega-corretto di Skinner",
         "category": "Bevanda consumabile",
+        "rarity": "",
+        "weight": "",
+        "cost": "250",
         "duration": "1 minuto",
         "castingTime": "1 azione bonus",
-        "description": "Non si sa esattamente \"con cosa\" sia corretto questo potente intruglio di caffeina concentrata in altra caffeina, ma sotto il suo effetto si ottiene un poderoso impeto iperattivo per poco tempo, prima di avere un enorme crash di energie e sonno. Per **1m** si ottiene:\n**+1 CA**\n**+2 TxC**\n**+3 Danni**\nDopo un minuto l'effetto svanisce e si ottengono **2 livelli di sfinimento**"
+        "description": "Non si sa esattamente \"con cosa\" sia corretto questo potente intruglio di caffeina concentrata in altra caffeina, ma sotto il suo effetto si ottiene un poderoso impeto iperattivo per poco tempo, prima di avere un enorme crash di energie e sonno. Per **1m** si ottiene:\n**+1 CA**\n**+2 TxC**\n**+3 Danni**\nDopo un minuto l'effetto svanisce e si ottengono **2 livelli di sfinimento**",
+        "properties": ""
       }
     },
     {
