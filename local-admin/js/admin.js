@@ -1,5 +1,5 @@
 (() => {
-  const viewTitles = { dashboard: "Dashboard", players: "Personaggi", board: "Bacheca", adventures: "Avventure", calendar: "Calendario", cards: "Carte stampabili", cassa: "Cassa Distretto", info: "Info" };
+  const viewTitles = { dashboard: "Dashboard", players: "Personaggi", places: "Luoghi", board: "Bacheca", adventures: "Avventure", calendar: "Calendario", cards: "Carte stampabili", cassa: "Cassa Distretto", info: "Info" };
   const viewPanels = [...document.querySelectorAll("[data-panel]")];
   const viewButtons = [...document.querySelectorAll("[data-view]")];
   const title = document.getElementById("view-title");
@@ -27,6 +27,7 @@
     if (!connected) return;
     try {
       if (view === "players") await PlayerAdmin.load();
+      if (view === "places") await PlacesAdmin.load();
       if (view === "board") await BoardAdmin.load();
       if (view === "adventures") await AdventuresAdmin.load();
       if (view === "calendar") await CalendarAdmin.load();
@@ -48,6 +49,7 @@
       connectionLabel.textContent = `Cartella collegata: ${folderName}`;
       connectionLabel.title = folderName;
       await Promise.all([PlayerAdmin.load(), BoardAdmin.load(), AdventuresAdmin.load(), CalendarAdmin.load(), CardsAdmin.load(), CassaAdmin.load(), InfoAdmin.load()]);
+      if (viewPanels.some(panel => panel.dataset.panel === "places" && !panel.hidden)) await PlacesAdmin.load();
       setRepositoryReady(true);
       showMessage("Cartella pronta. Le modifiche verranno scritte nei file del progetto.", "success");
     } catch (error) {
@@ -67,6 +69,7 @@
 
   function init() {
     PlayerAdmin.init();
+    PlacesAdmin.init();
     BoardAdmin.init();
     AdventuresAdmin.init();
     CalendarAdmin.init();

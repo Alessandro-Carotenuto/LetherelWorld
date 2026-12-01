@@ -17,12 +17,14 @@
         {
           "group": "NPC",
           "name": "Mally Alaven",
-          "inactive": false
+          "inactive": false,
+          "characterRef": "mally-alaven.json"
         },
         {
           "group": "NPC",
           "name": "Reginald Walfrey",
-          "inactive": false
+          "inactive": false,
+          "characterRef": "reginald-walfrey.json"
         },
         {
           "group": "PC",
@@ -104,7 +106,8 @@
         {
           "group": "NPC",
           "name": "Jack Harrow",
-          "inactive": false
+          "inactive": false,
+          "characterRef": "jack-harrow.json"
         },
         {
           "group": "NPC",

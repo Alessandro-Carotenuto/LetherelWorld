@@ -83,6 +83,9 @@
 .project-file-actions .admin-button{min-height:30px;padding:0 10px}
 .project-file-status{display:block;color:#e0a492;margin-top:4px}
 .project-file-status:empty{display:none}
+#place-add-character,#place-add-item{margin-top:8px}
+#place-characters,#place-items{margin-bottom:0;padding:0;list-style:none}
+#place-characters:empty,#place-items:empty{display:none}
 .admin-form-footer{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-top:19px;padding-top:15px;border-top:1px solid var(--line)}
 .admin-message{margin:0;color:#a6ab9c;font-size:11px;line-height:1.5}
 .admin-message[data-kind="error"]{color:#e89591}
@@ -103,6 +106,9 @@
 .adventure-participant-row label{display:grid;align-content:start;gap:6px;color:#d2ccb8;font-size:10px;letter-spacing:.04em}
 .adventure-participant-inactive{min-height:37px;align-items:center}
 .adventure-participant-row [data-remove-participant]{margin-bottom:3px}
+.adventure-participant-row .adventure-participant-presentation{grid-column:1}
+.adventure-participant-row .adventure-participant-reference{grid-column:2/-1}
+.adventure-participant-row .adventure-participant-reference[hidden]{display:none}
 .admin-record-list{display:grid;gap:7px;max-height:660px;overflow:auto}
 .cassa-admin-columns .admin-form-grid input[type="color"]{min-height:37px;padding:4px}
 .cassa-color-presets>strong{color:#d2ccb8;font-size:10px;font-weight:500}

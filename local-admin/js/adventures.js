@@ -1,5 +1,6 @@
 (() => {
   const ADVENTURES_PATH = "assets/data/avventure.json";
+  const CHARACTER_DIRECTORY = "assets/data/player-cards/";
   const form = document.getElementById("adventure-form");
   const list = document.getElementById("adventure-list");
   const count = document.getElementById("adventure-count");
@@ -12,6 +13,7 @@
   const addParticipantButton = document.getElementById("adventure-add-participant");
   let data = null;
   let editingIndex = null;
+  let characters = [];
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -33,13 +35,31 @@
     message.dataset.kind = kind;
   }
 
-  function participantMarkup(participant = {}, index) {
+  function characterOptions(selected = "") {
+    const options = ['<option value="">Scegli una scheda</option>'];
+    if (selected && !characters.some(card => card.file === selected)) {
+      options.push(`<option value="${escapeHtml(selected)}" selected>Scheda non disponibile (${escapeHtml(selected)})</option>`);
+    }
+    for (const { file, name } of characters) {
+      options.push(`<option value="${escapeHtml(file)}"${file === selected ? " selected" : ""}>${escapeHtml(name)}</option>`);
+    }
+    return options.join("");
+  }
+
+  function participantMarkup(participant = {}) {
     const group = participant.group === "NPC" ? "NPC" : "PC";
-    return `<div class="adventure-participant-row" data-adventure-participant="${index}">
+    const linked = Boolean(participant.characterRef);
+    return `<div class="adventure-participant-row" data-adventure-participant>
       <label>Nome<input data-participant-name required maxlength="100" value="${escapeHtml(participant.name)}" placeholder="Nome del partecipante"></label>
       <label>Gruppo<select data-participant-group><option value="PC"${group === "PC" ? " selected" : ""}>PC</option><option value="NPC"${group === "NPC" ? " selected" : ""}>NPC</option></select></label>
       <label class="alive-toggle adventure-participant-inactive"><input data-participant-inactive type="checkbox"${participant.inactive === true ? " checked" : ""}><span><strong>Ritirato</strong></span></label>
       <button class="record-action danger" type="button" data-remove-participant aria-label="Rimuovi partecipante" title="Rimuovi">×</button>
+      <label class="adventure-participant-presentation">Sul sito<select data-participant-presentation>
+        <option value="text">Solo testo</option><option value="link"${linked ? " selected" : ""}>Collega a una scheda</option>
+      </select></label>
+      <label class="adventure-participant-reference"${linked ? "" : " hidden"}>Scheda del personaggio<select data-participant-reference ${linked ? "required" : "disabled"}>
+        ${characterOptions(participant.characterRef)}
+      </select></label>
     </div>`;
   }
 
@@ -50,11 +70,16 @@
   }
 
   function collectParticipants() {
-    return [...participantsList.querySelectorAll("[data-adventure-participant]")].map(row => ({
-      group: row.querySelector("[data-participant-group]").value,
-      name: row.querySelector("[data-participant-name]").value.trim(),
-      inactive: row.querySelector("[data-participant-inactive]").checked
-    }));
+    return [...participantsList.querySelectorAll("[data-adventure-participant]")].map(row => {
+      const characterRef = row.querySelector("[data-participant-reference]").value;
+      const linked = row.querySelector("[data-participant-presentation]").value === "link";
+      return {
+        group: row.querySelector("[data-participant-group]").value,
+        name: row.querySelector("[data-participant-name]").value.trim(),
+        inactive: row.querySelector("[data-participant-inactive]").checked,
+        ...(linked && characterRef ? { characterRef } : {})
+      };
+    });
   }
 
   function renderList() {
@@ -75,8 +100,20 @@
   }
 
   async function load() {
-    const stored = await LocalRepository.readJson(ADVENTURES_PATH);
+    const [stored, manifest] = await Promise.all([
+      LocalRepository.readJson(ADVENTURES_PATH),
+      LocalRepository.readJson(CHARACTER_DIRECTORY + "index.json")
+    ]);
     if (!stored || !Array.isArray(stored.adventures)) throw new Error("Il JSON delle Avventure deve contenere l’elenco adventures.");
+    const cards = await Promise.allSettled(manifest.map(async file => {
+      const card = await LocalRepository.readJson(CHARACTER_DIRECTORY + file);
+      return { file, name: String(card.nome || "").trim() };
+    }));
+    characters = cards.filter(result => result.status === "fulfilled" && result.value.name)
+      .map(result => result.value).sort((left, right) => left.name.localeCompare(right.name, "it"));
+    for (const select of participantsList.querySelectorAll("[data-participant-reference]")) {
+      select.innerHTML = characterOptions(select.value);
+    }
     data = { district: "Distretto Rovere", title: "Avventure", ...stored };
     renderList();
   }
@@ -202,17 +239,30 @@
     form.addEventListener("submit", save);
     cancelButton.addEventListener("click", resetEditor);
     addParticipantButton.addEventListener("click", () => {
-      renderParticipants([...collectParticipants(), { group: "PC", name: "", inactive: false }]);
+      participantsList.querySelector(".empty-state")?.remove();
+      participantsList.insertAdjacentHTML("beforeend", participantMarkup());
       participantsList.lastElementChild?.querySelector("[data-participant-name]")?.focus();
     });
     participantsList.addEventListener("click", event => {
       const removeButton = event.target.closest("[data-remove-participant]");
       if (!removeButton) return;
       const row = removeButton.closest("[data-adventure-participant]");
-      const index = Number(row?.dataset.adventureParticipant);
-      const participants = collectParticipants();
-      if (Number.isInteger(index)) participants.splice(index, 1);
-      renderParticipants(participants);
+      row?.remove();
+      if (!participantsList.childElementCount) renderParticipants();
+    });
+    participantsList.addEventListener("change", event => {
+      const row = event.target.closest("[data-adventure-participant]");
+      if (!row) return;
+      const reference = row.querySelector("[data-participant-reference]");
+      if (event.target.matches("[data-participant-presentation]")) {
+        const linked = event.target.value === "link";
+        reference.closest("label").hidden = !linked;
+        reference.disabled = !linked;
+        reference.required = linked;
+      } else if (event.target === reference) {
+        const name = row.querySelector("[data-participant-name]");
+        if (!name.value.trim()) name.value = characters.find(card => card.file === reference.value)?.name || "";
+      }
     });
     list.addEventListener("click", event => {
       const editButton = event.target.closest("[data-edit-adventure]");

@@ -2,6 +2,7 @@
   const manifestPath = "assets/data/player-cards/index.json";
   const rosterPath = "assets/data/player-cards/roster.json";
   const adventuresPath = "assets/data/avventure.json";
+  const placesPath = "assets/data/luoghi.json";
   const { collect, assignmentIds, sortCharacters } = window.LetherelCharacterMissions;
   const form = document.getElementById("player-form");
   const list = document.getElementById("player-list");
@@ -117,23 +118,62 @@
     return sortCharacters(assigned, npcOrder);
   }
 
-  async function updateMissionOrders(previous, next) {
+  async function updateAdventureCharacterReferences(previous, next, oldFile, newFile) {
+    if (!previous) return;
     const previousIds = assignmentIds(previous);
     const nextIds = assignmentIds(next);
     const affected = previousIds.filter(id => previous.nome !== next?.nome || !nextIds.includes(id));
-    if (!affected.length) return;
+    const fileChanged = oldFile !== newFile;
+    if (!affected.length && !fileChanged) return;
 
     const current = await LocalRepository.readJson(adventuresPath);
     let changed = false;
     const entries = current.adventures.map(adventure => {
-      if (!affected.includes(adventure.id) || !Array.isArray(adventure.npcOrder) || !adventure.npcOrder.includes(previous.nome)) return adventure;
+      const updates = {};
+      if (affected.includes(adventure.id) && Array.isArray(adventure.npcOrder) && adventure.npcOrder.includes(previous.nome)) {
+        updates.npcOrder = nextIds.includes(adventure.id)
+          ? adventure.npcOrder.map(name => name === previous.nome ? next.nome : name)
+          : adventure.npcOrder.filter(name => name !== previous.nome);
+      }
+      if (fileChanged && Array.isArray(adventure.participants) && adventure.participants.some(person => person?.characterRef === oldFile)) {
+        updates.participants = adventure.participants.map(person => {
+          if (person?.characterRef !== oldFile) return person;
+          if (newFile) return { ...person, characterRef: newFile };
+          const { characterRef, ...participant } = person;
+          return participant;
+        });
+      }
+      if (!Object.keys(updates).length) return adventure;
       changed = true;
-      const npcOrder = nextIds.includes(adventure.id)
-        ? adventure.npcOrder.map(name => name === previous.nome ? next.nome : name)
-        : adventure.npcOrder.filter(name => name !== previous.nome);
-      return { ...adventure, npcOrder };
+      return { ...adventure, ...updates };
     });
     if (changed) await LocalRepository.writeJson(adventuresPath, { ...current, adventures: entries });
+  }
+
+  async function updateCharacterReferences(previous, next, oldFile, newFile) {
+    let originalPlaces;
+    if (previous && oldFile !== newFile && await LocalRepository.exists(placesPath)) {
+      const current = await LocalRepository.readJson(placesPath);
+      let changed = false;
+      const places = current.places.map(place => {
+        if (!Array.isArray(place.characters) || !place.characters.includes(oldFile)) return place;
+        changed = true;
+        const characters = newFile
+          ? [...new Set(place.characters.map(file => file === oldFile ? newFile : file))]
+          : place.characters.filter(file => file !== oldFile);
+        return { ...place, characters };
+      });
+      if (changed) {
+        await LocalRepository.writeJson(placesPath, { ...current, places });
+        originalPlaces = current;
+      }
+    }
+    try {
+      await updateAdventureCharacterReferences(previous, next, oldFile, newFile);
+    } catch (error) {
+      if (originalPlaces) await LocalRepository.writeJson(placesPath, originalPlaces);
+      throw error;
+    }
   }
 
   async function load() {
@@ -352,7 +392,7 @@
         await LocalRepository.writeJson(manifestPath, nextManifest);
         if (nextRoster !== roster) await LocalRepository.writeJson(rosterPath, nextRoster);
         if (renamed) await LocalRepository.removeFile(`assets/data/player-cards/${previousFile}`);
-        await updateMissionOrders(previous?.data, player);
+        await updateCharacterReferences(previous?.data, player, previousFile, file);
       } catch (error) {
         const rollback = [LocalRepository.writeJson(manifestPath, manifest)];
         if (nextRoster !== roster) rollback.push(LocalRepository.writeJson(rosterPath, roster));
@@ -387,7 +427,7 @@
       try {
         await LocalRepository.writeJson(manifestPath, nextManifest);
         await LocalRepository.writeJson(rosterPath, nextRoster);
-        await updateMissionOrders(player.data, null);
+        await updateCharacterReferences(player.data, null, file, null);
       } catch (error) {
         await Promise.allSettled([
           LocalRepository.writeJson(`assets/data/player-cards/${file}`, player.data, { create: true }),

@@ -164,11 +164,11 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
 .member-fullwidth{grid-column:1/-1}
 
 /* MINI BASELINE: paper-like finish for compact choices, links and tags. */
-:is(.game-tab,.mission-tag,.tag){display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:5px 9px;border:1px solid rgba(90,70,44,.48);border-radius:0;background-color:#ded2b5;background-image:linear-gradient(180deg,rgba(255,249,231,.58),rgba(117,91,57,.045)),repeating-linear-gradient(0deg,rgba(83,66,43,.035) 0 1px,transparent 1px 4px);box-shadow:inset 0 1px rgba(255,250,234,.62),0 1px 2px rgba(0,0,0,.2);clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);color:#3c352a;font:11px/1.2 var(--serif);letter-spacing:.025em;text-decoration:none;text-transform:none;transition:background-color .16s ease,box-shadow .16s ease,transform .16s ease}
-.game-tab{font-family:var(--sans);font-size:9px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer}
-:is(.game-tab,.mission-tag):hover{background-color:#e9dfc8;box-shadow:inset 0 1px rgba(255,250,234,.8),0 2px 4px rgba(0,0,0,.24);transform:translateY(-1px)}
+:is(.game-tab,.adventure-participant-link,.mission-tag,.tag){display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:5px 9px;border:1px solid rgba(90,70,44,.48);border-radius:0;background-color:#ded2b5;background-image:linear-gradient(180deg,rgba(255,249,231,.58),rgba(117,91,57,.045)),repeating-linear-gradient(0deg,rgba(83,66,43,.035) 0 1px,transparent 1px 4px);box-shadow:inset 0 1px rgba(255,250,234,.62),0 1px 2px rgba(0,0,0,.2);clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);color:#3c352a;font:11px/1.2 var(--serif);letter-spacing:.025em;text-decoration:none;text-transform:none;transition:background-color .16s ease,box-shadow .16s ease,transform .16s ease}
+:is(.game-tab,.adventure-participant-link){font-family:var(--sans);font-size:9px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer}
+:is(.game-tab,.adventure-participant-link,.mission-tag):hover{background-color:#e9dfc8;box-shadow:inset 0 1px rgba(255,250,234,.8),0 2px 4px rgba(0,0,0,.24);transform:translateY(-1px)}
 .game-tab[aria-selected="true"]{border-color:rgba(119,79,42,.72);background-color:#eadcb8;box-shadow:inset 0 -2px rgba(139,94,50,.64),inset 0 1px rgba(255,250,234,.8),0 1px 2px rgba(0,0,0,.2);color:#30291f}
-:is(.game-tab,.mission-tag):focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+:is(.game-tab,.adventure-participant-link,.mission-tag):focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
 .tag{min-height:21px;padding:4px 7px;font-size:9px;box-shadow:inset 0 1px rgba(255,250,234,.52)}
 .mission-choice{color:#b9aa8e}
 
@@ -308,6 +308,10 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
 .mission-character-title{scroll-margin-top:100px}
 .simple-card-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-column:1/-1;gap:18px}
 .simple-card-grid > .simple-card{grid-column:span 2;width:100%;max-width:294px}
+.place-characters,.place-items{margin-top:30px}
+.place-items :is(.cassa-item-card,.cassa-item-header){border-image-slice:32}
+.place-items .cassa-item-card{background:linear-gradient(145deg,#211e1b,#171614)}
+.place-items .cassa-item-header{background:rgba(201,173,120,.045)}
 .mission-character-empty{text-align:center;color:var(--muted)}
 @media(min-width:761px){
   .simple-card-grid > .simple-card:nth-child(3n+1):last-child{grid-column:3/span 2}
@@ -347,4 +351,14 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
 .influence-column>h2:after{display:none}
 .influence-sides.single .influence-side{grid-column:1/-1;align-items:center}
 .influence-sides.single .influence-place-button{width:min(100%,240px)}
-.world-copy .luoghi-map{display:block;width:100%;max-width:100%;max-height:75vh;margin:0 auto 38px;border:0;box-shadow:none;object-fit:contain;object-position:center}
+.luoghi-world .luoghi-map,.place-page .nest-map{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:min(100%,1440px);
+  margin:0 auto 32px;
+  border:0;
+  box-shadow:none;
+  object-fit:contain;
+}
+.luoghi-world .luoghi-map{max-height:85vh}

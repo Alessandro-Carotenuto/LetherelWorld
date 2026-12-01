@@ -6,18 +6,19 @@
   <meta name="theme-color" content="#141313">
   <title>Gestione locale · Letherel</title>
   <link rel="stylesheet" href="../assets/css/site.css">
-  <link rel="stylesheet" href="./css/admin.css?v=20261201-sottotitolo-npc">
+  <link rel="stylesheet" href="./css/admin.css?v=20261201-oggetti-luoghi">
   <script src="./js/repository.js?v=20261201-selettori" defer></script>
   <script src="./js/file-fields.js" defer></script>
   <script src="../assets/js/character-missions.js?v=20261201-ordine-npc" defer></script>
-  <script src="./js/players.js?v=20261201-ordine-npc" defer></script>
+  <script src="./js/players.js?v=20261201-luoghi" defer></script>
   <script src="./js/board.js" defer></script>
-  <script src="./js/adventures.js?v=20261201-visibilita-avventure" defer></script>
+  <script src="./js/adventures.js?v=20261201-partecipanti" defer></script>
   <script src="./js/calendar.js" defer></script>
+  <script src="./js/places.js?v=20261201-risorse" defer></script>
   <script src="./js/info.js?v=20261201-selettori" defer></script>
-  <script src="./js/cards.js" defer></script>
-  <script src="./js/cassa.js" defer></script>
-  <script src="./js/admin.js" defer></script>
+  <script src="./js/cards.js?v=20261201-risorse" defer></script>
+  <script src="./js/cassa.js?v=20261201-risorse" defer></script>
+  <script src="./js/admin.js?v=20261201-luoghi" defer></script>
 </head>
 <body>
   <div class="admin-shell">
@@ -27,6 +28,7 @@
       <nav class="admin-nav" aria-label="Gestione archivio">
         <button type="button" data-view="dashboard" class="active"><span>⌂</span>Dashboard</button>
         <button type="button" data-view="players"><span>♧</span>Personaggi</button>
+        <button type="button" data-view="places"><span aria-hidden="true">&#9672;</span>Luoghi</button>
         <button type="button" data-view="board"><span>▤</span>Bacheca</button>
         <button type="button" data-view="adventures"><span>◈</span>Avventure</button>
         <button type="button" data-view="calendar"><span>◇</span>Calendario</button>
@@ -59,9 +61,10 @@
           <button type="button" class="admin-dashboard-card" data-view="players"><span class="dashboard-icon">♧</span><strong>Personaggi</strong><small>Aggiungi, modifica o rimuovi schede. Il tool aggiorna i JSON, il manifest e il roster del Rovere.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
           <button type="button" class="admin-dashboard-card" data-view="board"><span class="dashboard-icon">▤</span><strong>Bacheca</strong><small>Aggiungi, modifica o rimuovi missioni. Le card vengono costruite dai dati gerarchici del JSON.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
           <button type="button" class="admin-dashboard-card" data-view="adventures"><span class="dashboard-icon">◈</span><strong>Avventure</strong><small>Aggiungi e modifica avventure, partecipanti, ricompense e immagini. I contenuti vengono salvati nel JSON del sito.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
+          <button type="button" class="admin-dashboard-card" data-view="places"><span class="dashboard-icon" aria-hidden="true">&#9672;</span><strong>Luoghi</strong><small>Gestisci le zone, le immagini e i personaggi dei luoghi.</small><span class="dashboard-action">Apri gestione</span></button>
           <button type="button" class="admin-dashboard-card" data-view="calendar"><span class="dashboard-icon">◇</span><strong>Calendario</strong><small>Modifica date, periodi, descrizioni e il momento attuale della cronologia.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
-          <button type="button" class="admin-dashboard-card" data-view="cards"><span class="dashboard-icon">▧</span><strong>Carte stampabili</strong><small>Crea carte per equipaggiamento, creature e incantesimi; salva i modelli in preset JSON e stampali.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
-          <button type="button" class="admin-dashboard-card" data-view="cassa"><span class="dashboard-icon">▣</span><strong>Cassa Distretto</strong><small>Importa equipaggiamento dai preset, assegna un proprietario e aggiorna gli oggetti pubblicati.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
+          <button type="button" class="admin-dashboard-card" data-view="cards"><span class="dashboard-icon">▧</span><strong>Carte stampabili</strong><small>Crea carte per equipaggiamento, risorse, creature e incantesimi; salva i modelli in preset JSON e stampali.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
+          <button type="button" class="admin-dashboard-card" data-view="cassa"><span class="dashboard-icon">▣</span><strong>Cassa Distretto</strong><small>Importa equipaggiamento e risorse dai preset, assegna un proprietario e aggiorna gli oggetti pubblicati.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
           <button type="button" class="admin-dashboard-card" data-view="info"><span class="dashboard-icon">✦</span><strong>Info</strong><small>Modifica il titolo, i sottotitoli, i paragrafi e gli elenchi della pagina Info.</small><span class="dashboard-action">Apri gestione <b>↗</b></span></button>
           <a class="admin-dashboard-card admin-dashboard-card-link" href="./music-dashboard/index.html" target="_blank" rel="noopener noreferrer"><span class="dashboard-icon">♫</span><strong>Musica e atmosfere</strong><small>Apri la dashboard musicale per gestire brani, playlist e atmosfere.</small><span class="dashboard-action">Apri player <b>↗</b></span></a>
           <a class="admin-dashboard-card admin-dashboard-card-link" href="../mapmaker/index.html" target="_blank" rel="noopener noreferrer"><span class="dashboard-icon">⌖</span><strong>Mapmaker</strong><small>Modifica i territori di Letherel ed esporta la mappa. Si apre in una nuova scheda.</small><span class="dashboard-action">Apri utility <b>↗</b></span></a>
@@ -136,6 +139,38 @@
         </div>
       </section>
 
+      <section class="admin-view" data-panel="places" hidden>
+        <div class="admin-page-intro"><h2>Luoghi del mondo</h2><p>Crea un luogo, scegli la zona e aggiungi le schede dei personaggi che vuoi mostrare.</p></div>
+        <div class="admin-columns">
+          <form id="place-form" class="admin-panel" data-requires-repository>
+            <div class="admin-panel-heading"><h3 id="place-title">Nuovo luogo</h3></div>
+            <div class="admin-form-grid">
+              <label>Nome<input name="name" required maxlength="120"></label>
+              <label>Zona<small>Scegli una zona esistente o scrivi il nome di una nuova.</small><input name="zone" list="place-zones" required maxlength="100"><datalist id="place-zones"></datalist></label>
+              <div class="form-span" data-project-file="image"><label>Immagine <small>Facoltativa</small><input name="image" readonly placeholder="Nessuna immagine selezionata"></label></div>
+              <fieldset class="admin-fieldset form-span">
+                <legend>Personaggi</legend>
+                <label>Scheda del personaggio<select id="place-character-picker"></select></label>
+                <button type="button" class="admin-button secondary" id="place-add-character">Aggiungi personaggio</button>
+                <ol class="admin-record-list" id="place-characters"></ol>
+              </fieldset>
+              <fieldset class="admin-fieldset form-span">
+                <legend>Oggetti Noti</legend>
+                <label>Carta di equipaggiamento o risorsa<select id="place-item-picker"></select></label>
+                <button type="button" class="admin-button secondary" id="place-add-item">Aggiungi oggetto</button>
+                <ol class="admin-record-list" id="place-items"></ol>
+              </fieldset>
+            </div>
+            <div class="admin-form-footer"><p id="place-message" class="admin-message" role="status"></p><div class="form-actions"><button type="button" class="admin-button secondary" id="place-cancel" hidden>Annulla</button><button type="submit" class="admin-button" id="place-submit">Salva luogo</button></div></div>
+          </form>
+          <section class="admin-panel" data-requires-repository>
+            <div class="admin-panel-heading"><h3>Luoghi registrati</h3></div>
+            <div class="admin-form-grid"><label>Importa JSON<input id="place-import" type="file" accept=".json,application/json"><small>Importa un luogo o un elenco. Gli ID già presenti vengono aggiornati.</small></label></div>
+            <div id="place-list" class="admin-record-list"></div>
+          </section>
+        </div>
+      </section>
+
       <section class="admin-view" id="adventures-view" data-panel="adventures" hidden>
         <div class="admin-page-intro"><div class="eyebrow">Distretto Rovere</div><h2>Avventure</h2><p>Gestisci le avventure mostrate sul sito. I contenuti vengono salvati in <code>assets/data/avventure.json</code>; l’ordine qui sotto determina l’ordine delle schede.</p></div>
         <div class="admin-columns adventures-columns">
@@ -178,12 +213,12 @@
       </section>
 
       <section class="admin-view" id="cards-view" data-panel="cards" hidden>
-        <div class="admin-page-intro"><div class="eyebrow">Strumenti del coordinatore</div><h2>Carte stampabili</h2><p>Crea carte in italiano per equipaggiamento, creature e incantesimi. Aggiungi preset al foglio A4 e stampa fino a nove carte insieme.</p></div>
+        <div class="admin-page-intro"><div class="eyebrow">Strumenti del coordinatore</div><h2>Carte stampabili</h2><p>Crea carte in italiano per equipaggiamento, risorse, creature e incantesimi. Aggiungi preset al foglio A4 e stampa fino a nove carte insieme.</p></div>
         <div class="admin-columns cards-columns">
           <form id="printable-card-form" class="admin-panel" data-requires-repository>
             <div class="admin-panel-heading"><div><span class="admin-kicker">Nuova scheda</span><h3 id="printable-card-form-title">Crea una carta</h3></div><span class="panel-mark">04</span></div>
             <div class="admin-form-grid">
-              <label class="form-span">Tipo di carta<select id="printable-card-type" name="type"><option value="equipaggiamento">Equipaggiamento</option><option value="creatura">Creatura</option><option value="incantesimo">Incantesimo</option></select></label>
+              <label class="form-span">Tipo di carta<select id="printable-card-type" name="type"><option value="equipaggiamento">Equipaggiamento</option><option value="risorsa">Risorse</option><option value="creatura">Creatura</option><option value="incantesimo">Incantesimo</option></select></label>
               <label class="form-span">Dimensione testo interno<select id="printable-card-text-size" name="textSize"><option value="7">7 px</option><option value="8" selected>8 px</option><option value="9">9 px</option><option value="10">10 px</option><option value="11">11 px</option><option value="12">12 px</option></select><small>Testo sotto i punteggi. Seleziona testo e premi Ctrl+B per il grassetto.</small></label>
             </div>
             <div id="printable-card-fields" class="admin-form-grid cards-form-fields"></div>
@@ -209,7 +244,7 @@
           <p class="admin-help">I preset sono salvati in <code>local-admin/schede-stampabili.json</code>, una cartella esclusa dalla pubblicazione del sito.</p>
           <div class="cards-preset-filters" role="search" aria-label="Cerca e filtra i preset">
             <label class="cards-preset-search">Cerca un preset<input id="printable-card-search" type="search" placeholder="Nome, descrizione, proprietà…"></label>
-            <label>Tipo di carta<select id="printable-card-filter-type"><option value="">Tutti i tipi</option><option value="equipaggiamento">Equipaggiamento</option><option value="creatura">Creatura</option><option value="incantesimo">Incantesimo</option></select></label>
+            <label>Tipo di carta<select id="printable-card-filter-type"><option value="">Tutti i tipi</option><option value="equipaggiamento">Equipaggiamento</option><option value="risorsa">Risorse</option><option value="creatura">Creatura</option><option value="incantesimo">Incantesimo</option></select></label>
             <label>Categoria<select id="printable-card-filter-category"><option value="">Tutte le categorie</option></select></label>
             <button id="printable-card-filter-reset" class="admin-button secondary" type="button">Pulisci filtri</button>
             <p id="printable-card-results" class="cards-preset-results" aria-live="polite"></p>
@@ -219,12 +254,12 @@
       </section>
 
       <section class="admin-view" id="cassa-view" data-panel="cassa" hidden>
-        <div class="admin-page-intro"><div class="eyebrow">Distretto Rovere</div><h2>Cassa Distretto</h2><p>Importa un preset di equipaggiamento, assegna il proprietario, correggi il costo in mo e scegli il colore della carta. Gli oggetti vengono salvati in <code>assets/data/cassa.json</code> e mostrati sul sito.</p></div>
+        <div class="admin-page-intro"><div class="eyebrow">Distretto Rovere</div><h2>Cassa Distretto</h2><p>Importa un preset di equipaggiamento o risorsa, assegna il proprietario, correggi il costo in mo e scegli il colore della carta. Gli oggetti vengono salvati in <code>assets/data/cassa.json</code> e mostrati sul sito.</p></div>
         <div class="admin-columns cassa-admin-columns">
           <form id="cassa-form" class="admin-panel" data-requires-repository>
             <div class="admin-panel-heading"><div><span id="cassa-form-kicker" class="admin-kicker">Nuovo oggetto</span><h3>Importa un preset</h3></div><span class="panel-mark">05</span></div>
             <div class="admin-form-grid">
-              <label class="form-span">Preset Equipaggiamento<select id="cassa-preset" required><option value="">Collega la cartella per caricare i preset</option></select></label>
+              <label class="form-span">Preset<select id="cassa-preset" required><option value="">Collega la cartella per caricare i preset</option></select></label>
               <label>Proprietario<input id="cassa-owner" required maxlength="100" placeholder="Es. Reginald"></label>
               <label>Costo (mo)<input id="cassa-cost" type="number" min="0" step="0.01" placeholder="Es. 25"></label>
               <label>Colore carta<input id="cassa-color" type="color" value="#a0d2ff" aria-label="Colore del gradiente della carta"></label>

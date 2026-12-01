@@ -41,7 +41,7 @@
     return `<article class="lore-copy"><h1>Calendario</h1><p>A Letherel il tempo si conta come nel mondo reale, fino alle settimane.</p><p>Le settimane sono raggruppate in 13 cicli lunari ogni anno, numerati in ordine: Prima Luna, Seconda Luna, Terza Luna, Quarta Luna, Quinta Luna, Sesta Luna, Settima Luna, Ottava Luna, Nona Luna, Decima Luna, Undicesima Luna, Penultima Luna e Ultima Luna.</p></article><section class="calendar-timeline" aria-label="Linea temporale">${timeline}</section>`;
   }
 
-  function renderAdventurePage(data) {
+  function renderAdventurePage(data, participantHref = () => "") {
     const entries = Array.isArray(data.adventures) ? data.adventures : [];
     const cards = entries.map(adventure => {
       const artwork = adventure.artwork || {};
@@ -52,7 +52,12 @@
       const participantLines = ["PC", "NPC"].map(group => {
         const names = participants
           .filter(person => person?.group === group && String(person.name || "").trim())
-          .map(person => person.inactive ? `<s>${escapeHtml(person.name)}</s>` : escapeHtml(person.name));
+          .map(person => {
+            const name = escapeHtml(person.name);
+            const label = person.inactive ? `<s>${name}</s>` : name;
+            const href = person.characterRef ? participantHref(person.characterRef, adventure.id) : "";
+            return href ? `<a class="adventure-participant-link" href="${escapeHtml(href)}">${label}</a>` : label;
+          });
         return names.length ? `<li><strong>${group}:</strong> ${names.join(", ")}</li>` : "";
       }).filter(Boolean);
       const participantsMarkup = participantLines.length ? `<h3>Partecipanti:</h3><ul>${participantLines.join("")}</ul>` : "";
@@ -70,5 +75,37 @@
     return `<section class="page-intro"><div class="eyebrow">${escapeHtml(data.district || "Distretto Rovere")}</div><h1 class="page-title">${escapeHtml(data.title || "Avventure")}</h1></section>${cards || '<p class="empty-state">Nessuna avventura pubblicata.</p>'}`;
   }
 
-  window.LetherelSitePages = { renderInfoPage, renderCalendarPage, renderAdventurePage };
+  function renderPlacesPage(places) {
+    const zones = new Map();
+    for (const place of places) {
+      if (!zones.has(place.zone)) zones.set(place.zone, []);
+      zones.get(place.zone).push(place);
+    }
+    const columns = [...zones].map(([zone, entries]) => {
+      const split = Math.ceil(entries.length / 2);
+      const sides = entries.length === 1 ? [entries] : [entries.slice(0, split), entries.slice(split)];
+      const links = sides.map(side => `<div class="influence-side">${side.map(place =>
+        `<a class="button influence-place-button" href="#${encodeURIComponent(place.id)}">${escapeHtml(place.name)}</a>`
+      ).join("")}</div>`).join("");
+      return `<section class="influence-column"><h2>${escapeHtml(zone)}</h2><div class="influence-sides${entries.length === 1 ? " single" : ""}">${links}</div></section>`;
+    }).join("");
+    return `<article class="world-map-page luoghi-world"><section class="page-intro"><div class="eyebrow">Il Mondo</div><h1 class="page-title">Luoghi del mondo</h1><p class="page-lede">Atlante dei luoghi di Letherel.</p></section><img class="lore-inline-image lore-inline-image-full world-map-full luoghi-map" src="./assets/regno/luoghi-del-mondo-26-11.png?v=20261126" alt="Mappa di Letherel con i luoghi del mondo"><div class="influence-grid">${columns}</div></article>`;
+  }
+
+  function renderPlacePage(place, renderItem) {
+    const imagePath = typeof place.image === "string" ? place.image.replace(/\\/g, "/") : "";
+    const image = /^\.\/(?!\/)/.test(imagePath)
+      ? `<img class="lore-inline-image lore-inline-image-full nest-map" src="${escapeHtml(imagePath)}" alt="${escapeHtml(place.name)}" loading="lazy">`
+      : "";
+    const characters = Array.isArray(place.characters) && place.characters.length
+      ? '<section class="rank-block place-characters" hidden><h2 class="rank-title">Personaggi</h2><div class="simple-card-grid" data-place-characters></div></section>'
+      : "";
+    const items = (Array.isArray(place.items) ? place.items : []).filter(item => item?.data?.name);
+    const knownItems = items.length
+      ? `<section class="rank-block place-items"><h2 class="rank-title">Oggetti Noti</h2><div class="cassa-card-grid">${items.map(renderItem).join("")}</div></section>`
+      : "";
+    return `<article class="world-map-page place-page"><section class="page-intro"><div class="eyebrow">${escapeHtml(place.zone)}</div><h1 class="page-title">${escapeHtml(place.name)}</h1></section>${image}${characters}${knownItems}</article>`;
+  }
+
+  window.LetherelSitePages = { renderInfoPage, renderCalendarPage, renderAdventurePage, renderPlacesPage, renderPlacePage };
 })();

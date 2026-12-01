@@ -1,0 +1,67 @@
+{
+  "places": [
+    {
+      "id": "nest",
+      "name": "Nest",
+      "zone": "Confraternita",
+      "image": "./extra assets/cities/Nest Full.png",
+      "characters": []
+    },
+    {
+      "id": "limburn",
+      "name": "Limburn",
+      "zone": "Sewerly",
+      "image": "./extra assets/cities/Limburn Full.png",
+      "characters": [
+        "lord-castor-sewerly.json",
+        "louise-helena-sewerly.json"
+      ],
+      "items": [
+        {
+          "presetId": "7dfa38b0-6f81-4ec3-a307-b9135947f1b2",
+          "color": "#a0d2ff",
+          "data": {
+            "type": "risorsa",
+            "textSize": "12",
+            "name": "Fungo di Limburn",
+            "cost": "",
+            "category": "Fungo",
+            "rarity": "Non comune",
+            "weight": "",
+            "description": "Tipico fungo dal colore bluastro che cresce nella foresta attorno alla città di Limburg, è una specie piuttosto diffusa in tutta l'area di influenza Sewerly ed ogni città tende spesso a rivendicarne una variante come tipicamente propria. Una volta colto si secca rapidamente ma rimane commestibile per mesi in funzione delle sue proprietà magiche.",
+            "properties": "Se ingerito **crudo** da **svantaggio** alle prove basate su Intelligenza, **vantaggio** a quelle basate su Saggezza, per **10 minuti**.\nSe ingerito **cotto** ha lo stesso effetto senza lo svantaggio e dura **2 ore.**"
+          }
+        },
+        {
+          "presetId": "b29183ac-eb32-41d7-a714-c6e1a951ec52",
+          "color": "#a0d2ff",
+          "data": {
+            "type": "risorsa",
+            "textSize": "12",
+            "name": "Fungo misterioso",
+            "cost": "",
+            "category": "Fungo",
+            "rarity": "Non comune",
+            "weight": "",
+            "description": "Questo fungo misterioso di colore bluastro con sfumature rosse assomiglia ad una variante di un fungo di Limburn, ma sembra più vivo del normale seppur meno diffuso.",
+            "properties": "Sconosciute"
+          }
+        }
+      ]
+    },
+    {
+      "id": "foresta-lithendor",
+      "name": "Foresta di Lithendor",
+      "zone": "Tikle",
+      "image": "",
+      "characters": []
+    },
+    {
+      "id": "alabaster",
+      "name": "Alabaster",
+      "zone": "Alaven",
+      "image": "",
+      "characters": []
+    }
+  ]
+}

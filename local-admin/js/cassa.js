@@ -44,13 +44,13 @@
     colorOptions.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.cassaColor.toLowerCase() === color.toLowerCase())));
   }
 
-  function equipmentPresets() {
-    return presets.filter(preset => preset?.type === "equipaggiamento" && preset.data && typeof preset.data === "object");
+  function itemPresets() {
+    return presets.filter(preset => ["equipaggiamento", "risorsa"].includes(preset?.type) && preset.data && typeof preset.data === "object");
   }
 
   function renderPresets(selectedId = "") {
-    const available = equipmentPresets();
-    presetSelect.replaceChildren(new Option(available.length ? "Seleziona un preset" : "Nessun preset Equipaggiamento trovato", ""));
+    const available = itemPresets();
+    presetSelect.replaceChildren(new Option(available.length ? "Seleziona un preset" : "Nessun preset di equipaggiamento o risorsa", ""));
     available.forEach(preset => presetSelect.add(new Option(preset.title || preset.data.name || "Equipaggiamento senza nome", preset.id)));
     if (selectedId && !available.some(preset => preset.id === selectedId)) {
       presetSelect.add(new Option("Preset originale non più disponibile", selectedId));
@@ -115,7 +115,7 @@
     items = Array.isArray(storedCassa.items) ? storedCassa.items.filter(item => item && typeof item.data === "object") : [];
     renderPresets();
     renderList();
-    if (!equipmentPresets().length) setMessage("Crea prima un preset di tipo Equipaggiamento nella sezione Carte.", "error");
+    if (!itemPresets().length) setMessage("Crea prima un preset Equipaggiamento o Risorse nella sezione Carte.", "error");
     else setMessage("");
   }
 
@@ -173,9 +173,9 @@
       if (await persist(updated, "Oggetto aggiornato nella Cassa.")) resetForm();
       return;
     }
-    const preset = equipmentPresets().find(item => item.id === presetSelect.value);
+    const preset = itemPresets().find(item => item.id === presetSelect.value);
     if (!preset) {
-      setMessage("Seleziona un preset Equipaggiamento valido.", "error");
+      setMessage("Seleziona un preset di equipaggiamento o risorsa.", "error");
       return;
     }
     const item = {
@@ -183,7 +183,7 @@
       presetId: preset.id,
       owner,
       color,
-      data: { ...preset.data, type: "equipaggiamento", cost }
+      data: { ...preset.data, type: preset.type, cost }
     };
     if (await persist([...items, item], "Oggetto aggiunto alla Cassa.")) resetForm();
   }
@@ -198,7 +198,7 @@
   function init() {
     form.addEventListener("submit", submit);
     presetSelect.addEventListener("change", () => {
-      const preset = equipmentPresets().find(item => item.id === presetSelect.value);
+      const preset = itemPresets().find(item => item.id === presetSelect.value);
       if (preset) {
         costInput.value = preset.data.cost ?? "";
         setColor(isConsumable(preset.data) ? CONSUMABLE_COLOR : EQUIPMENT_COLOR);

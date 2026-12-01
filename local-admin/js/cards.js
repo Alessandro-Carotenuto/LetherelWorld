@@ -2,6 +2,7 @@
   const PRESETS_PATH = "local-admin/schede-stampabili.json";
   const TYPE_LABELS = {
     equipaggiamento: "Equipaggiamento",
+    risorsa: "Risorse",
     creatura: "Creatura",
     incantesimo: "Incantesimo"
   };
@@ -61,6 +62,14 @@
         input("weight", "Peso", { placeholder: "3 kg" }) +
         textarea("description", "Descrizione", { rows: 4 }) +
         textarea("properties", "Proprietà ed effetti", { rows: 5, hint: "Una proprietà per riga; scrivi la regola in italiano." });
+    } else if (type === "risorsa") {
+      fields.innerHTML = title +
+        input("category", "Tipo di risorsa", { placeholder: "Fungo, pianta, minerale" }) +
+        input("rarity", "Rarità", { placeholder: "Non comune" }) +
+        input("weight", "Peso", { placeholder: "50 g" }) +
+        input("cost", "Costo (mo)", { type: "number", min: 0, step: "0.01" }) +
+        textarea("description", "Descrizione", { rows: 4 }) +
+        textarea("properties", "Usi ed effetti", { rows: 5 });
     } else if (type === "creatura") {
       const abilities = ["FOR", "DES", "COS", "INT", "SAG", "CAR"].map(code =>
         `<label>${code}<input name="${code}-score" type="number" min="1" max="30" placeholder="10" aria-label="Punteggio ${code}"><small>Mod. <input class="cards-auto-modifier" name="${code}-mod" readonly aria-label="Modificatore ${code}, calcolato automaticamente"> · TS <input name="${code}-save" placeholder="+0" aria-label="Tiro salvezza ${code}"></small></label>`
@@ -189,6 +198,11 @@
       addParagraphs(body, data.description);
       addSection(body, "Proprietà", data.properties);
       addFooter(card, data.category, [data.rarity, data.weight].filter(Boolean).join(" · "));
+    } else if (type === "risorsa") {
+      addFacts(card, [["COSTO", formatCost(data.cost)]]);
+      addParagraphs(body, data.description);
+      addSection(body, "Usi ed effetti", data.properties);
+      addFooter(card, data.category || "Risorsa", [data.rarity, data.weight].filter(Boolean).join(" · "));
     } else if (type === "creatura") {
       addFacts(card, [["CA", data.ac], ["PF", data.hp], ["VELOCITÀ", data.speed], ["INIZIATIVA", data.initiative], ["BC", data.proficiency]]);
       const abilityGrid = node("div", "print-card-abilities");
@@ -264,7 +278,7 @@
 
   function presetCategory(preset) {
     const data = preset.data || {};
-    const value = preset.type === "equipaggiamento" ? data.category
+    const value = ["equipaggiamento", "risorsa"].includes(preset.type) ? data.category
       : preset.type === "creatura" ? data.creatureType
         : preset.type === "incantesimo" ? data.school : "";
     return String(value || "").trim();
@@ -312,7 +326,7 @@
       return;
     }
 
-    const typeOrder = ["equipaggiamento", "creatura", "incantesimo"];
+    const typeOrder = Object.keys(TYPE_LABELS);
     const types = [...new Set(filtered.map(preset => preset.type))].sort((a, b) => {
       const aIndex = typeOrder.indexOf(a);
       const bIndex = typeOrder.indexOf(b);
@@ -328,7 +342,7 @@
         const copy = node("div", "record-copy");
         copy.append(node("strong", "", preset.title || preset.data?.name || "Carta senza nome"));
         const categoryLabel = presetCategory(preset);
-        const costLabel = type === "equipaggiamento" && formatCost(preset.data?.cost);
+        const costLabel = ["equipaggiamento", "risorsa"].includes(type) && formatCost(preset.data?.cost);
         const details = [categoryLabel, costLabel].filter(Boolean).join(" · ");
         copy.append(node("small", "", details || TYPE_LABELS[type] || "Carta"));
         const actions = node("div", "record-actions");
