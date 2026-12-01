@@ -91,7 +91,7 @@
       if (!items.some(item => item.presetId === id)) itemPicker.add(new Option(preset.title || preset.data.name, id));
     }
     if ([...itemPicker.options].some(option => option.value === value)) itemPicker.value = value;
-    renderOrderedList(itemList, items, item => item.data.name, renderItems);
+    renderOrderedList(itemList, items, item => presets.get(item.presetId)?.data.name || item.data.name, renderItems);
   }
 
   function renderOrderedList(targetList, entries, labelFor, refresh) {

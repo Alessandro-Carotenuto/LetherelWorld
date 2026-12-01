@@ -199,12 +199,37 @@ async function loadCassaData(){const data=await loadJson("./assets/data/cassa.js
 let places = [];
 const placesById = new Map();
 
+async function loadPlaceItemPresets() {
+  const data = await loadJson("./local-admin/schede-stampabili.json", {
+    context: "oggetti dei luoghi",
+    validate: data => Array.isArray(data) || Array.isArray(data?.presets),
+    invalidMessage: "Il JSON delle carte non contiene l'elenco dei preset.",
+    fallback: []
+  });
+  const presets = Array.isArray(data) ? data : data.presets;
+  return new Map(presets.filter(preset =>
+    preset?.id && ["equipaggiamento", "risorsa"].includes(preset.type) && preset.data?.name
+  ).map(preset => [preset.id, preset]));
+}
+
 async function loadPlacesData() {
   const data = await loadJson("./assets/data/luoghi.json", {
     context: "luoghi", validate: data => Array.isArray(data?.places),
     invalidMessage: "Il JSON dei luoghi non contiene l'elenco places.", fallback: { places: [] }
   });
-  places = data.places.filter(place => place?.id && place.name && place.zone);
+  const entries = data.places.filter(place => place?.id && place.name && place.zone);
+  const hasLinkedItems = entries.some(place =>
+    Array.isArray(place.items) && place.items.some(item => item?.presetId)
+  );
+  const presets = hasLinkedItems ? await loadPlaceItemPresets() : new Map();
+  places = entries.map(place => {
+    if (!Array.isArray(place.items)) return place;
+    const items = place.items.map(item => {
+      const preset = presets.get(item?.presetId);
+      return preset ? { ...item, data: { ...preset.data, type: preset.type } } : item;
+    });
+    return { ...place, items };
+  });
   for (const place of places) placesById.set(place.id, place);
 }
 

@@ -299,10 +299,12 @@
         "type": "risorsa",
         "textSize": "12",
         "name": "Fungo di Limburn",
-        "cost": "",
         "category": "Fungo",
         "rarity": "Non comune",
         "weight": "",
+        "cost": "",
+        "duration": "",
+        "castingTime": "",
         "description": "Tipico fungo dal colore bluastro che cresce nella foresta attorno alla città di Limburn, è una specie piuttosto diffusa in tutta l'area di influenza Sewerly ed ogni città tende spesso a rivendicarne una variante come tipicamente propria. Una volta colto si secca rapidamente ma rimane commestibile per mesi in funzione delle sue proprietà magiche.",
         "properties": "Se ingerito **crudo** da **svantaggio** alle prove basate su Intelligenza, **vantaggio** a quelle basate su Saggezza, per **10 minuti**.\nSe ingerito **cotto** ha lo stesso effetto senza lo svantaggio e dura **2 ore.**"
       }
