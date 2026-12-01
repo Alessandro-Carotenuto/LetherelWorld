@@ -55,8 +55,12 @@
       ? `<img class="member-portrait" src="${escapeHtml(image)}" alt="Ritratto di ${escapeHtml(name)}" loading="lazy">`
       : `<i class="image-placeholder" role="img" aria-label="Ritratto non disponibile per ${escapeHtml(name)}"></i>`;
     if (player.simpleCard === true) {
+      const subtitle = typeof player.sottotitolo === "string" ? player.sottotitolo.trim() : "";
       return `<article class="member simple-card${layoutClass}${statusClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}">
-        <h3 class="simple-card-name">${escapeHtml(name)}</h3>
+        <header class="simple-card-heading">
+          <h3 class="simple-card-name">${escapeHtml(name)}</h3>
+          ${subtitle ? `<p class="simple-card-subtitle">${escapeHtml(subtitle)}</p>` : ""}
+        </header>
         ${image ? `<img class="simple-card-portrait" src="${escapeHtml(image)}" alt="Ritratto di ${escapeHtml(name)}" loading="lazy">` : `<i class="image-placeholder" role="img" aria-label="Ritratto non disponibile per ${escapeHtml(name)}"></i>`}
       </article>`;
     }

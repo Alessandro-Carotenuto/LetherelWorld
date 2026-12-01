@@ -1,0 +1,9 @@
+{
+  "simpleCard": true,
+  "nome": "Olenna Whiteflower",
+  "immagine": "./assets/personaggi/Extra NPC/Olenna Whiteflower.png",
+  "missionIds": [
+    "caccia-al-cacciatore"
+  ],
+  "sottotitolo": "Membro del distretto Idra, Rango 2"
+}

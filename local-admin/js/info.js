@@ -22,7 +22,7 @@
     const href = typeof item === "object" ? item?.href : "";
     return `<div class="info-bullet-row" data-info-bullet>
       <label>Voce elenco<input data-info-bullet-text value="${escapeHtml(text)}" maxlength="300" placeholder="Testo della voce"></label>
-      <label>Link <small>Facoltativo</small><input data-info-bullet-href value="${escapeHtml(href)}" placeholder="https://…"></label>
+      <div data-project-file="link"><label>Link <small>Facoltativo</small><input data-info-bullet-href value="${escapeHtml(href)}" placeholder="https://…"></label></div>
       <button class="record-action danger" type="button" data-remove-info-bullet="${index}" aria-label="Rimuovi voce elenco" title="Rimuovi voce">×</button>
     </div>`;
   }
@@ -50,6 +50,7 @@
     sectionsRoot.innerHTML = info.sections.length
       ? info.sections.map(sectionMarkup).join("")
       : '<p class="empty-state">Aggiungi una sottosezione per iniziare.</p>';
+    ProjectFileFields.decorate(sectionsRoot);
   }
 
   function collect() {

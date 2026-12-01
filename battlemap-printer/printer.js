@@ -36,7 +36,7 @@
   }
 
   function createEntry(file) {
-    const entry = { file, image: new Image(), url: URL.createObjectURL(file), selection: null, pixelsPerInch: null, valid: false, card: null };
+    const entry = { file, image: new Image(), url: URL.createObjectURL(file), selection: null, pixelsPerInchX: null, pixelsPerInchY: null, valid: false, card: null };
     const card = document.createElement("article");
     card.className = "image-card";
     card.innerHTML = `
@@ -74,9 +74,9 @@
     entry.image.addEventListener("load", () => {
       svg.setAttribute("viewBox", `0 0 ${entry.image.naturalWidth} ${entry.image.naturalHeight}`);
       svg.setAttribute("preserveAspectRatio", "none");
-      svg.innerHTML = `<rect class="selection-box" x="0" y="0" width="0" height="0" hidden></rect>`;
+      svg.innerHTML = `<rect class="selection-hit" x="0" y="0" width="${entry.image.naturalWidth}" height="${entry.image.naturalHeight}"></rect><rect class="selection-box" x="0" y="0" width="0" height="0" hidden></rect>`;
       setZoom();
-      validateEntry(entry, Number(widthInput.value) > 0 && Number(heightInput.value) > 0);
+      if (Number(widthInput.value) > 0 && Number(heightInput.value) > 0) validateEntry(entry, true);
     });
     entry.image.addEventListener("error", () => setEntryError(entry, "Il browser non riesce a leggere questo formato immagine."));
 
@@ -102,7 +102,7 @@
     }
 
     function paintSelection(start, end) {
-      const rect = svg.querySelector("rect");
+      const rect = svg.querySelector(".selection-box");
       rect.hidden = false;
       rect.setAttribute("x", Math.min(start.x, end.x));
       rect.setAttribute("y", Math.min(start.y, end.y));
@@ -124,6 +124,11 @@
       dragStart = null;
       validateEntry(entry);
     });
+    svg.addEventListener("pointercancel", () => {
+      dragStart = null;
+      const rect = svg.querySelector(".selection-box");
+      if (rect) rect.hidden = true;
+    });
     zoom.addEventListener("input", setZoom);
     card.querySelector(".remove-button").addEventListener("click", () => removeEntry(entry));
     card.querySelector(".manual-button").addEventListener("click", () => validateEntry(entry, true));
@@ -134,7 +139,7 @@
       entry.pageCountControls.hidden = true;
       entry.hint.textContent = "Premi «Usa dimensioni manuali» per applicare i valori.";
       entry.hint.dataset.kind = "";
-      const rect = svg.querySelector("rect");
+      const rect = svg.querySelector(".selection-box");
       if (rect) rect.hidden = true;
       updateControls();
     }));
@@ -168,7 +173,8 @@
   function setEntryError(entry, message) {
     entry.valid = false;
     entry.layoutValid = false;
-    entry.pixelsPerInch = null;
+    entry.pixelsPerInchX = null;
+    entry.pixelsPerInchY = null;
     entry.hint.textContent = message;
     entry.hint.dataset.kind = "error";
     entry.layout.hidden = true;
@@ -182,10 +188,9 @@
     const manualReady = width > 0 && height > 0 && Number.isInteger(width) && Number.isInteger(height);
     if (useManual) {
       if (!manualReady) return setEntryError(entry, "Inserisci larghezza e altezza intere, entrambe in pollici.");
-      const scaleX = entry.image.naturalWidth / width;
-      const scaleY = entry.image.naturalHeight / height;
-      if (Math.abs(scaleX - scaleY) / ((scaleX + scaleY) / 2) > 0.01) return setEntryError(entry, "Misure e proporzioni immagine non coincidono. Controlla le dimensioni o seleziona il quadretto.");
-      entry.pixelsPerInch = (scaleX + scaleY) / 2;
+      if (!entry.image.naturalWidth || !entry.image.naturalHeight) return setEntryError(entry, "Attendi che l'immagine sia caricata.");
+      entry.pixelsPerInchX = entry.image.naturalWidth / width;
+      entry.pixelsPerInchY = entry.image.naturalHeight / height;
       entry.mode = "manual";
       entry.realWidth = width;
       entry.realHeight = height;
@@ -193,11 +198,13 @@
       const selection = entry.selection;
       if (!selection || selection.width < 5 || selection.height < 5) return setEntryError(entry, "Seleziona un quadretto della griglia da 1″ × 1″.");
       const mismatch = Math.abs(selection.width - selection.height) / ((selection.width + selection.height) / 2);
-      if (mismatch > 0.02) return setEntryError(entry, "La selezione non sembra quadrata. Ridisegna il bordo di un quadretto.");
-      entry.pixelsPerInch = (selection.width + selection.height) / 2;
+      if (mismatch > 0.15) return setEntryError(entry, "La selezione non sembra quadrata. Ridisegna il bordo di un quadretto.");
+      const pixelsPerInch = (selection.width + selection.height) / 2;
+      entry.pixelsPerInchX = pixelsPerInch;
+      entry.pixelsPerInchY = pixelsPerInch;
       entry.mode = "grid";
-      entry.realWidth = entry.image.naturalWidth / entry.pixelsPerInch;
-      entry.realHeight = entry.image.naturalHeight / entry.pixelsPerInch;
+      entry.realWidth = entry.image.naturalWidth / pixelsPerInch;
+      entry.realHeight = entry.image.naturalHeight / pixelsPerInch;
     }
     const widthInches = entry.realWidth;
     const heightInches = entry.realHeight;
@@ -211,10 +218,10 @@
     entry.rowsInput.value = String(rows);
     entry.pageCountControls.hidden = false;
     entry.layoutValid = true;
-    entry.valid = Number.isFinite(entry.pixelsPerInch) && entry.pixelsPerInch > 0 && cols > 0 && rows > 0;
+    entry.valid = Number.isFinite(entry.pixelsPerInchX) && entry.pixelsPerInchX > 0 && Number.isFinite(entry.pixelsPerInchY) && entry.pixelsPerInchY > 0 && cols > 0 && rows > 0;
     if (!entry.valid) return setEntryError(entry, "Scala o dimensioni non valide.");
     entry.hint.dataset.kind = "success";
-    entry.hint.textContent = entry.mode === "manual" ? `Scala impostata da dimensioni manuali: ${widthInches.toFixed(2)}″ × ${heightInches.toFixed(2)}″.` : `Scala calibrata: selezione di ${entry.pixelsPerInch.toFixed(1)} pixel per pollice.`;
+    entry.hint.textContent = entry.mode === "manual" ? `Dimensioni impostate: ${widthInches.toFixed(2)}″ × ${heightInches.toFixed(2)}″. L'immagine viene adattata a queste misure.` : `Scala calibrata: selezione di ${entry.pixelsPerInchX.toFixed(1)} pixel per pollice.`;
     entry.layout.hidden = false;
     entry.layout.innerHTML = `<strong>${cols * rows} pagine A4</strong>${cols} colonne × ${rows} righe<br>Mappa: ${widthInches.toFixed(2)}″ × ${heightInches.toFixed(2)}″`;
     updateControls();
@@ -240,11 +247,10 @@
   }
 
   function pageCanvas(entry, col, row) {
-    const ppi = entry.pixelsPerInch;
-    const sourceX = Math.round(col * FILE_TILE_WIDTH * ppi);
-    const sourceY = Math.round(row * FILE_TILE_HEIGHT * ppi);
-    const sourceWidth = Math.min(entry.image.naturalWidth - sourceX, Math.ceil(FILE_TILE_WIDTH * ppi));
-    const sourceHeight = Math.min(entry.image.naturalHeight - sourceY, Math.ceil(FILE_TILE_HEIGHT * ppi));
+    const sourceX = Math.round(col * FILE_TILE_WIDTH * entry.pixelsPerInchX);
+    const sourceY = Math.round(row * FILE_TILE_HEIGHT * entry.pixelsPerInchY);
+    const sourceWidth = Math.min(entry.image.naturalWidth - sourceX, Math.round(Math.min(entry.realWidth, (col + 1) * FILE_TILE_WIDTH) * entry.pixelsPerInchX) - sourceX);
+    const sourceHeight = Math.min(entry.image.naturalHeight - sourceY, Math.round(Math.min(entry.realHeight, (row + 1) * FILE_TILE_HEIGHT) * entry.pixelsPerInchY) - sourceY);
     if (sourceWidth <= 0 || sourceHeight <= 0) {
       const canvas = document.createElement("canvas");
       canvas.width = 240;
@@ -369,10 +375,10 @@
     let pageNumber = 1;
     for (let row = 0; row < entry.minimumRows; row++) {
       for (let col = 0; col < entry.minimumCols; col++) {
-        const left = mapX + col * FILE_TILE_WIDTH * scale * entry.pixelsPerInch;
-        const top = mapY + row * FILE_TILE_HEIGHT * scale * entry.pixelsPerInch;
-        const right = Math.min(mapX + mapWidth, left + FILE_TILE_WIDTH * scale * entry.pixelsPerInch);
-        const bottom = Math.min(mapY + mapHeight, top + FILE_TILE_HEIGHT * scale * entry.pixelsPerInch);
+        const left = mapX + col * FILE_TILE_WIDTH * scale * entry.pixelsPerInchX;
+        const top = mapY + row * FILE_TILE_HEIGHT * scale * entry.pixelsPerInchY;
+        const right = Math.min(mapX + mapWidth, left + FILE_TILE_WIDTH * scale * entry.pixelsPerInchX);
+        const bottom = Math.min(mapY + mapHeight, top + FILE_TILE_HEIGHT * scale * entry.pixelsPerInchY);
         ctx.strokeStyle = "#b32431";
         ctx.lineWidth = 3;
         ctx.strokeRect(left, top, right - left, bottom - top);

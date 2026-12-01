@@ -1,0 +1,9 @@
+{
+  "nome": "Skinner",
+  "simpleCard": true,
+  "immagine": "./assets/personaggi/Extra NPC/SKINNER.png",
+  "sottotitolo": "Gestore dell'emporio",
+  "missionIds": [
+    "caccia-al-cacciatore"
+  ]
+}

@@ -6,13 +6,15 @@
   <meta name="theme-color" content="#141313">
   <title>Gestione locale · Letherel</title>
   <link rel="stylesheet" href="../assets/css/site.css">
-  <link rel="stylesheet" href="./css/admin.css?v=20261126-simple-card">
-  <script src="./js/repository.js" defer></script>
-  <script src="./js/players.js?v=20261126-simple-card-minimal" defer></script>
+  <link rel="stylesheet" href="./css/admin.css?v=20261201-sottotitolo-npc">
+  <script src="./js/repository.js?v=20261201-selettori" defer></script>
+  <script src="./js/file-fields.js" defer></script>
+  <script src="../assets/js/character-missions.js?v=20261201-ordine-npc" defer></script>
+  <script src="./js/players.js?v=20261201-ordine-npc" defer></script>
   <script src="./js/board.js" defer></script>
-  <script src="./js/adventures.js" defer></script>
+  <script src="./js/adventures.js?v=20261201-visibilita-avventure" defer></script>
   <script src="./js/calendar.js" defer></script>
-  <script src="./js/info.js" defer></script>
+  <script src="./js/info.js?v=20261201-selettori" defer></script>
   <script src="./js/cards.js" defer></script>
   <script src="./js/cassa.js" defer></script>
   <script src="./js/admin.js" defer></script>
@@ -69,29 +71,33 @@
       </section>
 
       <section class="admin-view" id="players-view" data-panel="players" hidden>
-        <div class="admin-page-intro"><div class="eyebrow">Distretto Rovere</div><h2>Personaggi</h2><p>Aggiungi una scheda con il form o rimuovila dall’archivio. Il rango stabilisce la sezione in cui appare.</p></div>
+        <div class="admin-page-intro"><div class="eyebrow">Distretto Rovere</div><h2>Personaggi</h2><p>Crea o importa una scheda e assegnala a un rango del Rovere oppure a una o più voci del registro Avventure.</p></div>
         <div class="admin-columns">
           <form id="player-form" class="admin-panel" data-requires-repository>
             <div class="admin-panel-heading"><div><span id="player-form-kicker" class="admin-kicker">Nuova scheda</span><h3 id="player-form-title">Aggiungi personaggio</h3></div><span class="panel-mark">01</span></div>
             <div class="admin-form-grid">
               <label>Nome<input name="nome" required maxlength="100" autocomplete="off" placeholder="Nome Cognome"></label>
-              <label>Rango nel Rovere<select name="rango"><option value="0">Rango 0, Affiliati</option><option value="1" selected>Rango 1</option><option value="2">Rango 2</option><option value="3">Coordinatore · Rango 3</option></select></label>
-              <label class="alive-toggle form-span"><input type="checkbox" name="simpleCard"><span><strong>Simple Card</strong><small>Solo nome sopra e foto sotto. Salvando, i campi della scheda completa vengono rimossi dal JSON.</small></span></label>
+              <label>Destinazione<select name="destinazione"><option value="">Distretto Rovere</option></select></label>
+              <label id="player-rank-field">Rango nel Rovere<select name="rango"><option value="0">Rango 0, Affiliati</option><option value="1" selected>Rango 1</option><option value="2">Rango 2</option><option value="3">Coordinatore · Rango 3</option></select></label>
+              <fieldset id="player-other-missions" class="form-span admin-fieldset" hidden><legend>Altre missioni</legend><div class="admin-form-grid compact-grid"></div></fieldset>
+              <label class="alive-toggle form-span"><input type="checkbox" name="simpleCard"><span><strong>Simple Card</strong><small>Nome, sottotitolo facoltativo e ritratto. Salvando, i campi della scheda completa vengono rimossi dal JSON.</small></span></label>
+              <label class="form-span">Sottotitolo <small>Facoltativo. Visibile sotto il nome nelle schede semplici.</small><input name="sottotitolo" maxlength="120"></label>
               <label data-full-card-field>Classe<input name="classe" required placeholder="Es. Guerriero"></label>
               <label data-full-card-field>Razza<input name="razza" required placeholder="Es. Umano"></label>
               <label class="form-span" data-full-card-field>Background<input name="background" placeholder="Background del personaggio"></label>
               <label class="form-span" data-full-card-field>Descrizione <small>Una riga per paragrafo</small><textarea name="descrizione" rows="4" placeholder="Descrizione del personaggio"></textarea></label>
-              <label class="form-span">Immagine <small>Percorso relativo, per esempio ./assets/personaggi/nome.png</small><input name="immagine" placeholder="./assets/personaggi/"></label>
+              <div class="form-span" data-project-file="image"><label>Immagine<input name="immagine" readonly placeholder="Nessuna immagine selezionata"></label></div>
+              <label class="form-span">Importa scheda JSON<input id="player-import" type="file" accept=".json,application/json"><small>Carica i dati nel modulo, scegli la destinazione e salva.</small></label>
               <label class="form-span" data-full-card-field>Imprese <small>Una per riga</small><textarea name="imprese" rows="3" placeholder="Prima impresa&#10;Seconda impresa"></textarea></label>
-              <fieldset class="form-span admin-fieldset" data-full-card-field><legend>Mood Song <small>Lascia vuoto se non presente</small></legend><div class="admin-form-grid compact-grid"><label>Titolo<input name="song-titolo" placeholder="Titolo del brano"></label><label>File<input name="song-file" placeholder="./assets/audio/brano.mp3"></label></div></fieldset>
+              <fieldset class="form-span admin-fieldset" data-full-card-field><legend>Mood Song <small>Lascia vuoto se non presente</small></legend><div class="admin-form-grid compact-grid"><label>Titolo<input name="song-titolo" placeholder="Titolo del brano"></label><div data-project-file="audio"><label>File audio<input name="song-file" readonly placeholder="Nessun audio selezionato"></label></div></div></fieldset>
               <label class="alive-toggle form-span" data-full-card-field><input type="checkbox" name="ALive" checked><span><strong>Personaggio vivo</strong><small>Se disattivato, la scheda appare in bianco e nero con alone rosso.</small></span></label>
             </div>
             <div class="admin-form-footer"><p id="player-message" class="admin-message" role="status" aria-live="polite"></p><div class="form-actions"><button id="player-cancel" class="admin-button secondary" type="button" hidden>Annulla</button><button id="player-submit" class="admin-button" type="submit">Crea scheda</button></div></div>
           </form>
 
           <section class="admin-panel" data-requires-repository>
-            <div class="admin-panel-heading"><div><span class="admin-kicker">Roster attuale</span><h3>Personaggi registrati</h3></div><span id="player-count" class="admin-count">—</span></div>
-            <p class="admin-help">Usa le frecce per riordinare i personaggi dentro il rispettivo rango. Rimuoverne uno elimina il suo JSON e lo toglie dal manifest e dal roster; immagini e audio restano nella cartella.</p>
+            <div class="admin-panel-heading"><h3>Personaggi registrati</h3><span id="player-count" class="admin-count">-</span></div>
+            <p class="admin-help">Usa le frecce per cambiare l’ordine dei personaggi dentro ogni rango del Rovere o ogni avventura.</p>
             <div id="player-list" class="admin-record-list" aria-live="polite"><p class="empty-state">Collega prima la cartella del progetto.</p></div>
           </section>
         </div>
@@ -107,7 +113,7 @@
               <label>Luogo<input name="location" placeholder="Foresta / bosco"></label>
               <label class="form-span">Contraente<input name="client"></label>
               <label class="form-span">Descrizione<textarea name="description" rows="5" required></textarea></label>
-              <label class="form-span">Immagine <small>Percorso relativo, opzionale</small><input name="image" placeholder="./assets/missioni/missione.png"></label>
+              <div class="form-span" data-project-file="image"><label>Immagine <small>Facoltativa</small><input name="image" readonly placeholder="Nessuna immagine selezionata"></label></div>
               <label class="form-span">Testo alternativo immagine<input name="image-alt"></label>
               <label>Compagni fissi <small>Uno per riga</small><textarea name="companions-fixed" rows="3"></textarea></label>
               <label>Alternative <small>Una per riga</small><textarea name="companions-alternatives" rows="3"></textarea></label>
@@ -138,7 +144,8 @@
             <div class="admin-form-grid">
               <label>Titolo<input name="title" required maxlength="120" placeholder="Es. Nyx"></label>
               <label>Sottotitolo<input name="subtitle" maxlength="100" placeholder="Es. Proto-Avventura"></label>
-              <label class="form-span">Immagine <small>Percorso relativo, facoltativo</small><input name="image" placeholder="./assets/avventure/nyx.png"></label>
+              <label class="alive-toggle form-span"><input name="showInMissionCharacters" type="checkbox" checked><span><strong>Mostra nella pagina Altri NPC</strong><small>Mostra il pulsante e la sezione di questa avventura in Altri NPC.</small></span></label>
+              <div class="form-span" data-project-file="image"><label>Immagine <small>Facoltativa</small><input name="image" readonly placeholder="Nessuna immagine selezionata"></label></div>
               <label class="form-span">Testo alternativo immagine<input name="image-alt" maxlength="240"></label>
               <fieldset class="form-span admin-fieldset adventure-participants-fieldset"><legend>Partecipanti</legend><div id="adventure-participants-list" class="adventure-participants-list"></div><button id="adventure-add-participant" class="admin-button secondary" type="button">Aggiungi partecipante</button></fieldset>
               <label>Contraente<input name="contractor" placeholder="Es. Lord Castor Sewerly"></label>

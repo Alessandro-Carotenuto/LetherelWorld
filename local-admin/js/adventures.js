@@ -97,6 +97,7 @@
     editingIndex = index;
     form.elements.namedItem("title").value = adventure.title || "";
     form.elements.namedItem("subtitle").value = adventure.subtitle || "";
+    form.elements.namedItem("showInMissionCharacters").checked = adventure.showInMissionCharacters !== false;
     form.elements.namedItem("image").value = adventure.artwork?.src || "";
     form.elements.namedItem("image-alt").value = adventure.artwork?.alt || "";
     form.elements.namedItem("contractor").value = adventure.contractor || "";
@@ -129,6 +130,7 @@
       ...(existing || {}),
       id,
       title,
+      showInMissionCharacters: values.has("showInMissionCharacters"),
       subtitle: String(values.get("subtitle") || "").trim(),
       artwork: { ...(existing?.artwork || {}), src: image, alt: String(values.get("image-alt") || "").trim() },
       participants: collectParticipants(),
@@ -149,8 +151,15 @@
       if (editingIndex != null && !previous) throw new Error("L’avventura da modificare non è più nell’elenco. Ricarica i dati.");
       const adventure = createAdventure(new FormData(form), previous);
       const adventures = [...data.adventures];
-      if (editingIndex == null) adventures.push(adventure);
-      else adventures[editingIndex] = adventure;
+      if (editingIndex == null) {
+        let lastCreatedOrder = adventures.reduce((max, entry) => Math.max(max, entry.createdOrder ?? 0), 0);
+        for (const [index, entry] of adventures.entries()) {
+          if (entry.createdOrder == null) adventures[index] = { ...entry, createdOrder: ++lastCreatedOrder };
+        }
+        adventures.push({ ...adventure, createdOrder: lastCreatedOrder + 1 });
+      } else {
+        adventures[editingIndex] = adventure;
+      }
       await LocalRepository.writeJson(ADVENTURES_PATH, { ...data, adventures });
       resetEditor();
       setMessage(previous ? `Avventura “${adventure.title}” aggiornata.` : `Avventura “${adventure.title}” aggiunta.`, "success");

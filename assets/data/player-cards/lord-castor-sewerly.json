@@ -1,0 +1,9 @@
+{
+  "simpleCard": true,
+  "nome": "Lord Castor Sewerly",
+  "immagine": "./assets/personaggi/Extra NPC/Lord Castor Sewerly.png",
+  "missionIds": [
+    "caccia-al-cacciatore"
+  ],
+  "sottotitolo": "Nobile, Governatore della città di Limburn"
+}

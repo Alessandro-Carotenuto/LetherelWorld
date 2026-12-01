@@ -13,7 +13,7 @@ import re
 import shutil
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-from urllib.parse import parse_qs, urlparse, unquote
+from urllib.parse import parse_qs, quote, urlparse, unquote
 import webbrowser
 import threading
 import time
@@ -230,6 +230,11 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
         """Return a JSON list of all music files organized by folders"""
         try:
             music_data = self.scan_music_folder(self.music_folder_path)
+            music_root = Path(self.music_folder_path)
+            music_data['downloadFolders'] = sorted(
+                (folder.name for folder in music_root.iterdir() if folder.is_dir() and not folder.is_symlink()),
+                key=str.casefold,
+            ) if music_root.is_dir() else []
             site_audio = Path(__file__).resolve().parents[2] / 'assets' / 'audio'
             if site_audio.is_dir():
                 for file_path in site_audio.rglob('*'):
@@ -480,9 +485,15 @@ def rename_audio_file(path, name, music_folder, project_root=None):
         if prefix == '/assets/audio/':
             old_ref = 'assets/audio/' + original.relative_to(root).as_posix()
             new_ref = 'assets/audio/' + renamed.relative_to(root).as_posix()
+            old_url_ref = re.sub(r'[%#?]', lambda match: quote(match[0]), old_ref)
+            new_url_ref = re.sub(r'[%#?]', lambda match: quote(match[0]), new_ref)
             for data_file in (project_root / 'assets' / 'data').rglob('*.json'):
                 content = data_file.read_text(encoding='utf-8')
-                updated = content.replace(old_ref + '"', new_ref + '"')
+                updated = re.sub(
+                    rf'(?:{re.escape(old_ref)}|{re.escape(old_url_ref)})"',
+                    lambda match: new_url_ref + '"',
+                    content,
+                )
                 if updated != content:
                     updates.append((data_file, content, updated))
         original.rename(renamed)

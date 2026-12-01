@@ -898,13 +898,16 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="downloadFolder">Save to Folder (optional)</label>
-                            <input
-                                type="text"
-                                id="downloadFolder"
-                                placeholder="e.g., Combat, Tavern, Exploration"
-                            >
-                            <small style="color: #888; font-size: 12px;">Scrivi <strong>ambience</strong> per far apparire il brano nell'Ambience Deck.</small>
+                            <label for="downloadFolder">Cartella di destinazione</label>
+                            <select id="downloadFolder">
+                                <option value="">Musica</option>
+                                <option value="ambience">Ambience</option>
+                                <option value="/">Nuova cartella…</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="downloadNewFolderGroup" hidden>
+                            <label for="downloadNewFolder">Nome della nuova cartella</label>
+                            <input type="text" id="downloadNewFolder" maxlength="120" disabled>
                         </div>
                         <div class="form-group">
                             <label for="downloadName">Nome file senza estensione (facoltativo)</label>
@@ -1377,7 +1380,13 @@
                 event.preventDefault();
 
                 const url = document.getElementById('youtubeUrl').value;
-                const folder = document.getElementById('downloadFolder').value;
+                const folderOption = document.getElementById('downloadFolder').value;
+                const folder = folderOption === '/' ? document.getElementById('downloadNewFolder').value.trim() : folderOption;
+                if (folderOption === '/' && !folder) {
+                    document.getElementById('downloadNewFolder').value = '';
+                    document.getElementById('downloadNewFolder').reportValidity();
+                    return;
+                }
                 const name = document.getElementById('downloadName').value.trim();
                 const playlist = document.getElementById('downloadPlaylist').checked;
                 const cookieBrowser = document.getElementById('cookieBrowser').value;
@@ -1486,6 +1495,18 @@
 
             // Setup event listeners
             setupEventListeners() {
+                const folderSelect = document.getElementById('downloadFolder');
+                const newFolderGroup = document.getElementById('downloadNewFolderGroup');
+                const newFolder = document.getElementById('downloadNewFolder');
+                const syncNewFolder = () => {
+                    const creating = folderSelect.value === '/';
+                    newFolderGroup.hidden = !creating;
+                    newFolder.disabled = !creating;
+                    newFolder.required = creating;
+                };
+                folderSelect.addEventListener('change', syncNewFolder);
+                folderSelect.form.addEventListener('reset', () => queueMicrotask(syncNewFolder));
+
                 // Audio events
                 this.audio.addEventListener('timeupdate', () => this.updateProgress());
                 this.audio.addEventListener('ended', () => this.onTrackEnded());
@@ -1541,6 +1562,7 @@
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     const data = await response.json();
                     this.serverMusicTracks = data.files || [];
+                    this.updateDownloadFolders(data.downloadFolders);
                     this.syncLibrary();
                 } catch (error) {
                     console.error('Error loading library:', error);
@@ -1548,6 +1570,26 @@
                     if (this.library.length === 0) document.getElementById('libraryContent').innerHTML =
                         '<div class="empty-state">Impossibile leggere la libreria dal server locale. Puoi collegare la cartella Musica qui sopra.</div>';
                 }
+            },
+
+            updateDownloadFolders(directoryNames) {
+                const select = document.getElementById('downloadFolder');
+                const selected = select.value;
+                const folders = Array.isArray(directoryNames) ? directoryNames : this.serverMusicTracks
+                    .filter(track => track.path.startsWith('/music/') && track.path.slice(7).includes('/'))
+                    .map(track => track.path.slice(7).split('/')[0]);
+                const ambience = folders.find(name => name.toLowerCase() === 'ambience') || 'ambience';
+                const others = [...new Set(folders.filter(name => name.toLowerCase() !== 'ambience'))]
+                    .sort((left, right) => left.localeCompare(right, 'it'));
+                select.replaceChildren(
+                    new Option('Musica', ''),
+                    new Option('Ambience', ambience),
+                    ...others.map(name => new Option(name, name)),
+                    new Option('Nuova cartella…', '/')
+                );
+                const next = selected.toLowerCase() === 'ambience' ? ambience : selected;
+                if (Array.from(select.options).some(option => option.value === next)) select.value = next;
+                select.dispatchEvent(new Event('change'));
             },
 
             // Render music library

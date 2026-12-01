@@ -62,6 +62,29 @@
     await directory.removeEntry(file.name);
   }
 
+  async function pickFile(kind) {
+    if (!rootHandle) throw new Error("Collega prima la cartella del progetto.");
+    if (typeof window.showOpenFilePicker !== "function") {
+      throw new Error("Il selettore dei file richiede Chrome o Edge.");
+    }
+
+    const root = rootHandle;
+    const filters = {
+      image: { description: "Immagini", accept: { "image/*": [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif", ".bmp", ".ico"] } },
+      audio: { description: "Audio", accept: { "audio/*": [".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac", ".opus", ".webm"] } }
+    };
+    const filter = filters[kind];
+    const [file] = await window.showOpenFilePicker({
+      id: `letherel-${kind}`,
+      startIn: root,
+      ...(filter ? { types: [filter], excludeAcceptAllOption: true } : {})
+    });
+    const parts = await root.resolve(file);
+    if (root !== rootHandle) throw new Error("La cartella del progetto è cambiata. Seleziona di nuovo il file.");
+    if (!parts?.length) throw new Error("Scegli un file dentro la cartella LetherelWorld collegata.");
+    return "./" + parts.map(part => part.replace(/[%#?]/g, encodeURIComponent)).join("/");
+  }
+
   async function connect() {
     if (!window.isSecureContext || typeof window.showDirectoryPicker !== "function") {
       throw new Error("Serve Chrome o Edge aggiornato per autorizzare la cartella locale del progetto.");
@@ -84,5 +107,5 @@
     return selectedRoot.name;
   }
 
-  window.LocalRepository = { connect, exists, readJson, removeFile, writeJson };
+  window.LocalRepository = { connect, exists, pickFile, readJson, removeFile, writeJson };
 })();

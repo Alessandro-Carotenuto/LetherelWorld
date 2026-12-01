@@ -5,6 +5,8 @@
   "adventures": [
     {
       "id": "caccia-al-cacciatore",
+      "createdOrder": 2,
+      "showInMissionCharacters": true,
       "title": "Caccia al Cacciatore",
       "subtitle": "",
       "artwork": {
@@ -58,10 +60,20 @@
         "Nicandro Della Vedova",
         "Vincenzo De Luca",
         "Flavio Pitti"
+      ],
+      "npcOrder": [
+        "Skinner",
+        "Trischio",
+        "Anchor Jart",
+        "Olenna Whiteflower",
+        "Louise Helena Sewerly",
+        "Lord Castor Sewerly"
       ]
     },
     {
       "id": "nyx",
+      "createdOrder": 1,
+      "showInMissionCharacters": false,
       "title": "Nyx",
       "subtitle": "Proto-Avventura",
       "artwork": {
@@ -71,11 +83,13 @@
       "participants": [
         {
           "group": "PC",
-          "name": "Isaac"
+          "name": "Isaac",
+          "inactive": false
         },
         {
           "group": "PC",
-          "name": "Matano Sulteo"
+          "name": "Matano Sulteo",
+          "inactive": false
         },
         {
           "group": "PC",
@@ -84,11 +98,13 @@
         },
         {
           "group": "PC",
-          "name": "Ondras Sayani"
+          "name": "Ondras Sayani",
+          "inactive": false
         },
         {
           "group": "NPC",
-          "name": "Jack Harrow"
+          "name": "Jack Harrow",
+          "inactive": false
         },
         {
           "group": "NPC",
@@ -97,7 +113,8 @@
         },
         {
           "group": "NPC",
-          "name": "*****"
+          "name": "*****",
+          "inactive": false
         }
       ],
       "contractor": "???",

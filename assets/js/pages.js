@@ -56,11 +56,15 @@
         return names.length ? `<li><strong>${group}:</strong> ${names.join(", ")}</li>` : "";
       }).filter(Boolean);
       const participantsMarkup = participantLines.length ? `<h3>Partecipanti:</h3><ul>${participantLines.join("")}</ul>` : "";
+      const subtitle = String(adventure.subtitle || "").trim();
+      const npcLink = adventure.showInMissionCharacters === true && typeof adventure.id === "string" && adventure.id.trim()
+        ? `<div class="adventure-npc-action"><a class="button secondary" href="#personaggi/${encodeURIComponent(window.LetherelCharacterMissions.anchorFor(adventure.id))}">Altri NPC</a></div>`
+        : "";
       const detail = (label, value) => String(value ?? "").trim() ? `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>` : "";
       const players = Array.isArray(adventure.players) ? adventure.players.filter(Boolean) : [];
       const playersMarkup = players.length ? `<div class="adventure-players"><strong>Giocatori</strong><span>${players.map(escapeHtml).join(", ")}</span></div>` : "";
 
-      return `<article class="adventure-entry">${image}<div class="adventure-details"><h2>${escapeHtml(adventure.title || "Avventura")}${adventure.subtitle ? ` <small>(${escapeHtml(adventure.subtitle)})</small>` : ""}</h2>${participantsMarkup}${detail("Contraente", adventure.contractor)}${detail("Ricompensa", adventure.reward)}${detail("Sessioni", adventure.sessions)}${detail("Note", adventure.notes)}${playersMarkup}</div></article>`;
+      return `<article class="adventure-entry">${image}<div class="adventure-details"><h2><span>${escapeHtml(adventure.title || "Avventura")}</span>${subtitle ? `<small>(${escapeHtml(subtitle)})</small>` : ""}</h2>${participantsMarkup}${npcLink}${detail("Contraente", adventure.contractor)}${detail("Ricompensa", adventure.reward)}${detail("Sessioni", adventure.sessions)}${detail("Note", adventure.notes)}${playersMarkup}</div></article>`;
     }).join("");
 
     return `<section class="page-intro"><div class="eyebrow">${escapeHtml(data.district || "Distretto Rovere")}</div><h1 class="page-title">${escapeHtml(data.title || "Avventure")}</h1></section>${cards || '<p class="empty-state">Nessuna avventura pubblicata.</p>'}`;

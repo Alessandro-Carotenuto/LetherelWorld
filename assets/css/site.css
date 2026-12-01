@@ -116,7 +116,9 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
 .district-chip>span:not(.district-art){padding:12px 8px 14px;line-height:1.3;text-align:center}
 .adventure-details{padding:10px 0 0;color:#c1b69e;font:14px/1.7 var(--serif)}
 .adventure-details h2{display:flex;align-items:baseline;gap:10px;margin:0 0 25px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--gold-light);font:32px/1.2 var(--serif);font-weight:400}
-.adventure-details h2 small{margin-left:auto;color:var(--muted);font:italic 11px var(--serif)}
+.adventure-details h2{flex-wrap:wrap}
+.adventure-details h2 span{overflow-wrap:anywhere;min-width:0}
+.adventure-details h2 small{flex:1 1 8rem;margin-left:0;text-align:center;overflow-wrap:anywhere;color:var(--muted);font:italic 11px var(--serif)}
 .adventure-details h3{margin:0 0 4px;color:var(--gold);font:600 14px var(--serif)}
 .adventure-details li{margin:3px 0;color:var(--ink);font-weight:600}
 .adventure-details li strong,.adventure-details>p strong{color:var(--gold);font-family:var(--serif)}
@@ -295,14 +297,38 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
 .nav-flyout a{min-height:42px;margin:2px 0;font-size:13px}
 .nav-flyout .nav-count{margin-left:auto}
 .rovere-actions{justify-content:center;gap:14px;margin:-14px 0 38px}
-.rovere-actions .button{min-height:56px;min-width:175px;padding:0 24px;border:10px solid transparent;border-image-source:var(--card-frame-image);border-image-slice:32;border-image-width:10px;border-image-outset:0;border-image-repeat:stretch;border-radius:0;background:rgba(201,173,120,.045);color:var(--gold-light);font-size:13px;font-weight:600;letter-spacing:.06em;text-align:center}
-.rovere-actions .button:hover{background:rgba(201,173,120,.14)}
+.rovere-actions .button,.adventure-npc-action .button{min-height:56px;min-width:175px;padding:0 24px;border:10px solid transparent;border-image-source:var(--card-frame-image);border-image-slice:32;border-image-width:10px;border-image-outset:0;border-image-repeat:stretch;border-radius:0;background:rgba(201,173,120,.045);color:var(--gold-light);font-size:13px;font-weight:600;letter-spacing:.06em;text-align:center}
+.rovere-actions .button:hover,.adventure-npc-action .button:hover{background:rgba(201,173,120,.14)}
 @media(max-width:520px){.rovere-actions .button{width:100%}}
+.adventure-npc-action{display:flex;align-items:center;gap:12px;margin:12px 0}
+.adventure-npc-action::before,.adventure-npc-action::after{content:"";flex:1;height:1px;background:var(--line)}
+.adventure-npc-action .button{min-height:32px;min-width:0;padding:0 12px;border-width:6px;border-image-width:6px;font-size:11px}
+
+.mission-character-actions{margin-top:0;flex-wrap:wrap}
+.mission-character-title{scroll-margin-top:100px}
+.simple-card-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-column:1/-1;gap:18px}
+.simple-card-grid > .simple-card{grid-column:span 2;width:100%;max-width:294px}
+.mission-character-empty{text-align:center;color:var(--muted)}
+@media(min-width:761px){
+  .simple-card-grid > .simple-card:nth-child(3n+1):last-child{grid-column:3/span 2}
+  .simple-card-grid > .simple-card:nth-child(3n+1):nth-last-child(2){grid-column:2/span 2}
+  .simple-card-grid > .simple-card:nth-child(3n+2):last-child{grid-column:4/span 2}
+}
+@media(max-width:760px){
+  .simple-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .simple-card-grid > .simple-card:nth-child(odd):last-child{grid-column:2/span 2}
+}
+@media(max-width:480px){
+  .simple-card-grid{grid-template-columns:1fr}
+  .simple-card-grid > .simple-card,.simple-card-grid > .simple-card:nth-child(odd):last-child{grid-column:1}
+}
 @media(hover:none),(max-width:760px){.nav-flyout{position:static;width:auto;margin:0 0 6px 12px;padding:3px 0 3px 8px;border:0;border-left:1px solid rgba(201,173,120,.45);background:transparent;box-shadow:none}.nav-flyout a{min-height:39px}.sidebar{overflow-y:auto}}
 
 .simple-card{display:flex;width:70%;min-width:0;flex-direction:column;align-self:start;justify-self:center;gap:10px}
 .simple-card.member-fullwidth{max-width:294px}
-.simple-card-name{margin:0;padding:17px 12px;color:#e5d3aa;text-align:center;font:600 21px/1.2 var(--serif)}
+.simple-card-heading{padding:17px 12px;text-align:center}
+.simple-card-name{margin:0;color:#e5d3aa;font:600 21px/1.2 var(--serif)}
+.simple-card-subtitle{margin:5px 0 0;color:#c5b797;font:italic 14px/1.3 var(--serif);overflow-wrap:anywhere}
 .simple-card .simple-card-portrait,.simple-card .image-placeholder{display:block;width:100%;height:auto;min-height:0;aspect-ratio:4/5;margin:0;border:0;object-fit:cover;object-position:center top}
 
 .influence-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px;margin:12px 0 44px}

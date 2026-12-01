@@ -1,0 +1,9 @@
+{
+  "simpleCard": true,
+  "nome": "Louise Helena Sewerly",
+  "immagine": "./assets/personaggi/Extra NPC/Louise Helen Sewerly.png",
+  "missionIds": [
+    "caccia-al-cacciatore"
+  ],
+  "sottotitolo": "Nobile, figlia di Lord Castor Sewerly"
+}
