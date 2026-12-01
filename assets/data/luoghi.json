@@ -5,7 +5,38 @@
       "name": "Nest",
       "zone": "Confraternita",
       "image": "./extra assets/cities/Nest Full.png",
-      "characters": []
+      "characters": [
+        "skinner.json",
+        "trischio.json"
+      ],
+      "items": [
+        {
+          "presetId": "3a39a7d2-2306-4c6f-91de-7bbad63d36d5",
+          "color": "#a92e35",
+          "data": {
+            "type": "risorsa",
+            "textSize": "12",
+            "name": "Caffè Corretto di Skinner",
+            "category": "Bevanda consumabile",
+            "duration": "1 minuto",
+            "castingTime": "1 azione bonus",
+            "description": "Non si sa esattamente \"con cosa\" sia corretto questo caffè, già di suo particolarmente potente, ma sotto il suo effetto si ottiene una sorta di impeto iperattivo per poco tempo, prima di avere un crash di energie e sonno. Per **1m** si ottiene:\n**+1 TxC**\n**+2 Danni**\nDopo un minuto l'effetto svanisce e si ottiene **1 livello di sfinimento**"
+          }
+        },
+        {
+          "presetId": "c595f756-5044-4584-b880-833c52a63a38",
+          "color": "#a92e35",
+          "data": {
+            "type": "risorsa",
+            "textSize": "12",
+            "name": "Caffè dello studente mega-corretto di Skinner",
+            "category": "Bevanda consumabile",
+            "duration": "1 minuto",
+            "castingTime": "1 azione bonus",
+            "description": "Non si sa esattamente \"con cosa\" sia corretto questo potente intruglio di caffeina concentrata in altra caffeina, ma sotto il suo effetto si ottiene un poderoso impeto iperattivo per poco tempo, prima di avere un enorme crash di energie e sonno. Per **1m** si ottiene:\n**+1 CA**\n**+2 TxC**\n**+3 Danni**\nDopo un minuto l'effetto svanisce e si ottengono **2 livelli di sfinimento**"
+          }
+        }
+      ]
     },
     {
       "id": "limburn",

@@ -248,10 +248,12 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
 .cassa-item-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:11px -20px 0;border-block:1px solid color-mix(in srgb,var(--cassa-accent,#78916e) 20%,rgba(208,173,103,.25));background:rgba(208,173,103,.018)}
 .cassa-item-meta.facts-1{grid-template-columns:1fr}
 .cassa-item-meta.facts-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cassa-item-meta.facts-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cassa-item-meta.facts-5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cassa-item-meta>div{display:flex;min-width:0;min-height:43px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;border-right:1px solid color-mix(in srgb,var(--cassa-accent,#78916e) 14%,rgba(208,173,103,.16));text-align:center}
 .cassa-item-meta>div:last-child{border-right:0}
 .cassa-item-meta strong{color:color-mix(in srgb,var(--cassa-accent,#78916e) 70%,#d9c993);font:700 8px var(--sans);letter-spacing:.1em}
-.cassa-item-meta span{color:#eee1c2;font:12px var(--serif)}
+.cassa-item-meta span{max-width:100%;overflow-wrap:anywhere;color:#eee1c2;font:12px var(--serif)}
 .cassa-item-body{flex:0 0 auto;padding:11px 4px 9px;color:#b1b4a6;font:11px/1.48 var(--serif)}
 .cassa-item-body p{margin:0 0 6px}
 .cassa-item-body strong{color:#e4d3a9;font-weight:600}

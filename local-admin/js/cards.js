@@ -68,6 +68,8 @@
         input("rarity", "Rarità", { placeholder: "Non comune" }) +
         input("weight", "Peso", { placeholder: "50 g" }) +
         input("cost", "Costo (mo)", { type: "number", min: 0, step: "0.01" }) +
+        input("duration", "Durata", { placeholder: "1 minuto" }) +
+        input("castingTime", "Azione", { placeholder: "1 azione bonus" }) +
         textarea("description", "Descrizione", { rows: 4 }) +
         textarea("properties", "Usi ed effetti", { rows: 5 });
     } else if (type === "creatura") {
@@ -199,7 +201,7 @@
       addSection(body, "Proprietà", data.properties);
       addFooter(card, data.category, [data.rarity, data.weight].filter(Boolean).join(" · "));
     } else if (type === "risorsa") {
-      addFacts(card, [["COSTO", formatCost(data.cost)]]);
+      addFacts(card, [["DURATA", data.duration], ["AZIONE", data.castingTime], ["COSTO", formatCost(data.cost)]]);
       addParagraphs(body, data.description);
       addSection(body, "Usi ed effetti", data.properties);
       addFooter(card, data.category || "Risorsa", [data.rarity, data.weight].filter(Boolean).join(" · "));

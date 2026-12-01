@@ -45,6 +45,15 @@ function renderCassaItem(item, { showOwner = true, useSiteFrame = false } = {}) 
     : defaults
   ).filter(([label, value]) => label && String(value ?? "").trim() && String(value).trim() !== "-"
     && (!resource || !/^(danni|gittata|portata|maestria)$/i.test(label))).slice(0, 2);
+  if (resource) {
+    for (const [label, raw] of [["DURATA", data.duration], ["AZIONE", data.castingTime]]) {
+      const value = String(raw ?? "").trim();
+      if (!value) continue;
+      const index = facts.findIndex(([factLabel]) => factLabel.toUpperCase() === label);
+      if (index >= 0) facts[index] = [label, value];
+      else facts.push([label, value]);
+    }
+  }
   const cost = cassaCost(data.cost);
   if (cost) {
     const index = facts.findIndex(([label]) => label.toLocaleUpperCase("it") === "COSTO");
