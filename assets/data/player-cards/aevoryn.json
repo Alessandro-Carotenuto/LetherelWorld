@@ -1,0 +1,17 @@
+{
+  "nome": "Aevoryn",
+  "visible": false,
+  "characterType": "PG",
+  "playerName": "Simone Boccia",
+  "ALive": true,
+  "simpleCard": false,
+  "classe": "Drago d'Argento",
+  "razza": "Drago d'Argento",
+  "background": "",
+  "descrizione": [
+    "Drago d’argento curioso fin da piccolo, Aevoryn ha trovato la sua prima casa al Rovere, dove Irina, Garret e Melanie si sono presi cura di lui. Ha studiato al Distretto della Seta sotto la guida di Taris di Luccilago, a cui è molto legato. Una volta cresciuto, è tornato a Nest ed è entrato ufficialmente nella Confraternita."
+  ],
+  "immagine": "./assets/personaggi/Players/Aevoryn.png",
+  "imprese": [],
+  "song": null
+}

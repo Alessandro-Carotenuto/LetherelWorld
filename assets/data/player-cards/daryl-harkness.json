@@ -1,0 +1,11 @@
+{
+  "simpleCard": true,
+  "nome": "Daryl Harkness",
+  "immagine": "./assets/personaggi/Extra NPC/Pirates/Daryl Harkness.png",
+  "missionIds": [
+    "il-drago-barbarossa"
+  ],
+  "sottotitolo": "Navigatore della ciurma \"Red Velvet\"",
+  "visible": true,
+  "characterType": ""
+}

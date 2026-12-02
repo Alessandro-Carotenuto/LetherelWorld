@@ -1,0 +1,11 @@
+{
+  "simpleCard": true,
+  "nome": "Edin Dalinar",
+  "immagine": "./assets/personaggi/Extra NPC/Edin Dalinar.png",
+  "missionIds": [
+    "fuoco-dentro"
+  ],
+  "sottotitolo": "Governatrice della città di Garisid",
+  "visible": true,
+  "characterType": "NPC"
+}

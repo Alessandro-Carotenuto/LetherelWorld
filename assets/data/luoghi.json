@@ -45,7 +45,8 @@
       "image": "./extra assets/cities/Limburn Full.png",
       "characters": [
         "lord-castor-sewerly.json",
-        "louise-helena-sewerly.json"
+        "louise-helena-sewerly.json",
+        "haghen-sewerly.json"
       ],
       "items": [
         {

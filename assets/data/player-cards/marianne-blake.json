@@ -1,0 +1,11 @@
+{
+  "simpleCard": true,
+  "nome": "Marianne Blake",
+  "immagine": "./assets/personaggi/Extra NPC/Pirates/Marianne Blake.png",
+  "missionIds": [
+    "il-drago-barbarossa"
+  ],
+  "sottotitolo": "Bardo della ciurma \"Red Velvet\"",
+  "visible": true,
+  "characterType": "NPC"
+}

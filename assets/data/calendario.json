@@ -14,8 +14,17 @@
     {
       "marker": "diamond",
       "text": "Lunedì 08 della Prima Luna, 271 dr",
+      "sessionGroups": [
+        {
+          "adventureId": "caccia-al-cacciatore",
+          "dates": [
+            "2026-11-25",
+            "2026-11-30"
+          ]
+        }
+      ],
       "current": true,
-      "description": "Giorno di arrivo a Nest di Reginaldo, Rin, Urikalyn, Pai Mei e Bossolo"
+      "description": "Reginaldo, Pai Mei, Rin, Urikalyn e Bossolo arrivano a Nest.\nInizio Missione: **Caccia al Cacciatore**"
     }
   ]
 }

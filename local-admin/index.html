@@ -6,19 +6,24 @@
   <meta name="theme-color" content="#141313">
   <title>Gestione locale · Letherel</title>
   <link rel="stylesheet" href="../assets/css/site.css">
-  <link rel="stylesheet" href="./css/admin.css?v=20261201-oggetti-luoghi">
-  <script src="./js/repository.js?v=20261201-selettori" defer></script>
+  <link rel="stylesheet" href="./css/admin.css?v=20261201-nome-giocatore">
+  <script src="../assets/js/shared.js?v=20261202-catalogo" defer></script>
+  <script src="../assets/js/content-catalog.js?v=20261202-catalogo-preset" defer></script>
+  <script src="./js/visibility-button.js" defer></script>
+  <script src="./js/repository.js?v=20261202-refactoring" defer></script>
   <script src="./js/file-fields.js" defer></script>
-  <script src="../assets/js/character-missions.js?v=20261201-ordine-npc" defer></script>
-  <script src="./js/players.js?v=20261201-luoghi" defer></script>
-  <script src="./js/board.js" defer></script>
-  <script src="./js/adventures.js?v=20261201-partecipanti" defer></script>
-  <script src="./js/calendar.js" defer></script>
-  <script src="./js/places.js?v=20261201-preset-luoghi" defer></script>
-  <script src="./js/info.js?v=20261201-selettori" defer></script>
-  <script src="./js/cards.js?v=20261201-durata-risorse" defer></script>
-  <script src="./js/cassa.js?v=20261201-risorse" defer></script>
-  <script src="./js/admin.js?v=20261201-luoghi" defer></script>
+  <script src="../assets/js/character-missions.js?v=20261202-catalogo" defer></script>
+  <script src="./js/character-store.js?v=20261202-refactoring" defer></script>
+  <script src="./js/players.js?v=20261202-refactoring" defer></script>
+  <script src="./js/board.js?v=20261202-refactoring" defer></script>
+  <script src="./js/adventures.js?v=20261202-aggiornamenti-json" defer></script>
+  <script src="../assets/js/calendar-sessions.js" defer></script>
+  <script src="./js/calendar.js?v=20261202-refactoring" defer></script>
+  <script src="./js/places.js?v=20261202-refactoring" defer></script>
+  <script src="./js/info.js?v=20261202-refactoring" defer></script>
+  <script src="./js/cards.js?v=20261202-refactoring" defer></script>
+  <script src="./js/cassa.js?v=20261202-refactoring" defer></script>
+  <script src="./js/admin.js?v=20261202-refactoring" defer></script>
 </head>
 <body>
   <div class="admin-shell">
@@ -38,6 +43,7 @@
         <a class="admin-nav-link" href="./music-dashboard/index.html" target="_blank" rel="noopener noreferrer"><span>♫</span>Musica ↗</a>
         <a class="admin-nav-link" href="../mapmaker/index.html" target="_blank" rel="noopener noreferrer" aria-label="Apri Mapmaker in una nuova scheda"><span aria-hidden="true">⌖</span>Mapmaker ↗</a>
         <a class="admin-nav-link" href="../battlemap-printer/index.html" target="_blank" rel="noopener noreferrer" aria-label="Apri Battlemap Printer in una nuova scheda"><span aria-hidden="true">▦</span>Battlemap ↗</a>
+        <a class="admin-nav-link" href="../token-maker/index.html" target="_blank" rel="noopener noreferrer" aria-label="Apri Token Maker in una nuova scheda"><span aria-hidden="true">&#9673;</span>Token Maker</a>
       </nav>
       <p class="admin-private-note">La pagina non invia dati online. Le modifiche vengono scritte nella cartella del progetto che selezioni.</p>
     </aside>
@@ -69,6 +75,7 @@
           <a class="admin-dashboard-card admin-dashboard-card-link" href="./music-dashboard/index.html" target="_blank" rel="noopener noreferrer"><span class="dashboard-icon">♫</span><strong>Musica e atmosfere</strong><small>Apri la dashboard musicale per gestire brani, playlist e atmosfere.</small><span class="dashboard-action">Apri player <b>↗</b></span></a>
           <a class="admin-dashboard-card admin-dashboard-card-link" href="../mapmaker/index.html" target="_blank" rel="noopener noreferrer"><span class="dashboard-icon">⌖</span><strong>Mapmaker</strong><small>Modifica i territori di Letherel ed esporta la mappa. Si apre in una nuova scheda.</small><span class="dashboard-action">Apri utility <b>↗</b></span></a>
           <a class="admin-dashboard-card admin-dashboard-card-link" href="../battlemap-printer/index.html" target="_blank" rel="noopener noreferrer"><span class="dashboard-icon">▦</span><strong>Battlemap Printer</strong><small>Dividi mappe in pagine A4 con griglia stampata in scala reale.</small><span class="dashboard-action">Apri utility <b>↗</b></span></a>
+          <a class="admin-dashboard-card admin-dashboard-card-link" href="../token-maker/index.html" target="_blank" rel="noopener noreferrer"><span class="dashboard-icon" aria-hidden="true">&#9673;</span><strong>Token Maker</strong><small>Ritaglia ritratti circolari e stampa token da 0,9 pollici su A4.</small><span class="dashboard-action">Apri utility</span></a>
         </div>
         <div class="admin-tip"><strong>Prima volta?</strong><span>Premi <em>Collega cartella</em> e seleziona la cartella principale <code>LetherelWorld</code>, quella che contiene <code>index.html</code>.</span></div>
       </section>
@@ -80,6 +87,9 @@
             <div class="admin-panel-heading"><div><span id="player-form-kicker" class="admin-kicker">Nuova scheda</span><h3 id="player-form-title">Aggiungi personaggio</h3></div><span class="panel-mark">01</span></div>
             <div class="admin-form-grid">
               <label>Nome<input name="nome" required maxlength="100" autocomplete="off" placeholder="Nome Cognome"></label>
+              <label>Tipo di personaggio<select name="characterType"><option value="">Non impostato</option><option value="PG">PG</option><option value="NPC">NPC</option></select></label>
+              <label id="player-name-field" class="form-span" hidden>Giocatore <small>Facoltativo</small><input name="playerName" maxlength="100" disabled></label>
+              <label class="alive-toggle form-span"><input type="checkbox" name="visible" checked><span><strong>Visibile sul sito</strong><small>La visibilità vale per tutte le destinazioni della scheda.</small></span></label>
               <label>Destinazione<select name="destinazione"><option value="">Distretto Rovere</option></select></label>
               <label id="player-rank-field">Rango nel Rovere<select name="rango"><option value="0">Rango 0, Affiliati</option><option value="1" selected>Rango 1</option><option value="2">Rango 2</option><option value="3">Coordinatore · Rango 3</option></select></label>
               <fieldset id="player-other-missions" class="form-span admin-fieldset" hidden><legend>Altre missioni</legend><div class="admin-form-grid compact-grid"></div></fieldset>
@@ -93,7 +103,7 @@
               <label class="form-span">Importa scheda JSON<input id="player-import" type="file" accept=".json,application/json"><small>Carica i dati nel modulo, scegli la destinazione e salva.</small></label>
               <label class="form-span" data-full-card-field>Imprese <small>Una per riga</small><textarea name="imprese" rows="3" placeholder="Prima impresa&#10;Seconda impresa"></textarea></label>
               <fieldset class="form-span admin-fieldset" data-full-card-field><legend>Mood Song <small>Lascia vuoto se non presente</small></legend><div class="admin-form-grid compact-grid"><label>Titolo<input name="song-titolo" placeholder="Titolo del brano"></label><div data-project-file="audio"><label>File audio<input name="song-file" readonly placeholder="Nessun audio selezionato"></label></div></div></fieldset>
-              <label class="alive-toggle form-span" data-full-card-field><input type="checkbox" name="ALive" checked><span><strong>Personaggio vivo</strong><small>Se disattivato, la scheda appare in bianco e nero con alone rosso.</small></span></label>
+              <label class="alive-toggle form-span"><input type="checkbox" name="ALive" checked><span><strong>Personaggio vivo</strong><small>Se disattivato, la scheda appare in bianco e nero con alone rosso.</small></span></label>
             </div>
             <div class="admin-form-footer"><p id="player-message" class="admin-message" role="status" aria-live="polite"></p><div class="form-actions"><button id="player-cancel" class="admin-button secondary" type="button" hidden>Annulla</button><button id="player-submit" class="admin-button" type="submit">Crea scheda</button></div></div>
           </form>
@@ -179,7 +189,7 @@
             <div class="admin-form-grid">
               <label>Titolo<input name="title" required maxlength="120" placeholder="Es. Nyx"></label>
               <label>Sottotitolo<input name="subtitle" maxlength="100" placeholder="Es. Proto-Avventura"></label>
-              <label class="alive-toggle form-span"><input name="showInMissionCharacters" type="checkbox" checked><span><strong>Mostra nella pagina Altri NPC</strong><small>Mostra il pulsante e la sezione di questa avventura in Altri NPC.</small></span></label>
+              <label class="alive-toggle form-span"><input name="showInMissionCharacters" type="checkbox" checked><span><strong>Mostra nella pagina Altri NPC</strong><small>Vale solo quando l’occhio dell’avventura è aperto.</small></span></label>
               <div class="form-span" data-project-file="image"><label>Immagine <small>Facoltativa</small><input name="image" readonly placeholder="Nessuna immagine selezionata"></label></div>
               <label class="form-span">Testo alternativo immagine<input name="image-alt" maxlength="240"></label>
               <fieldset class="form-span admin-fieldset adventure-participants-fieldset"><legend>Partecipanti</legend><div id="adventure-participants-list" class="adventure-participants-list"></div><button id="adventure-add-participant" class="admin-button secondary" type="button">Aggiungi partecipante</button></fieldset>
@@ -192,7 +202,7 @@
             <div class="admin-form-footer"><p id="adventure-message" class="admin-message" role="status" aria-live="polite"></p><div class="form-actions"><button id="adventure-cancel" class="admin-button secondary" type="button" hidden>Annulla</button><button id="adventure-submit" class="admin-button" type="submit">Aggiungi avventura</button></div></div>
           </form>
           <section class="admin-panel" data-requires-repository>
-            <div class="admin-panel-heading"><div><span class="admin-kicker">Elenco JSON</span><h3>Avventure pubblicate</h3></div><span id="adventure-count" class="admin-count">—</span></div>
+            <div class="admin-panel-heading"><div><span class="admin-kicker">Elenco JSON</span><h3>Avventure registrate</h3></div><span id="adventure-count" class="admin-count">—</span></div>
             <p class="admin-help">Modifica i contenuti, riordina le schede o rimuovi un’avventura dal sito.</p>
             <div id="adventure-list" class="admin-record-list" aria-live="polite"><p class="empty-state">Collega prima la cartella del progetto.</p></div>
           </section>

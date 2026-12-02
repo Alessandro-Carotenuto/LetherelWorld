@@ -1,0 +1,8 @@
+{
+  "nome": "Aemon Revachòl",
+  "simpleCard": true,
+  "immagine": "./assets/personaggi/Extra NPC/Affiliati/Aemon Revachòl.png",
+  "sottotitolo": "Messaggero & Consigliere",
+  "visible": false,
+  "characterType": "NPC"
+}

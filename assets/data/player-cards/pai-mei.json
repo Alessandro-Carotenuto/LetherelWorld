@@ -1,0 +1,17 @@
+{
+  "nome": "Pai Mei",
+  "visible": false,
+  "characterType": "PG",
+  "playerName": "Flavio Pitti",
+  "ALive": true,
+  "simpleCard": false,
+  "classe": "Monaco",
+  "razza": "Umano",
+  "background": "",
+  "descrizione": [
+    "Monaco dalle tuniche color grafite, Pai Mei ha trascorso l’infanzia in un santuario. Dopo anni di piccoli lavori nei villaggi di Letherel, ha trovato una famiglia tra i monaci di un altro santuario. Porta sempre con sé un libretto rosso in cui annota di tutto, dalla storia del mondo alle tecniche di combattimento e alle ricette di cucina."
+  ],
+  "immagine": "./assets/personaggi/Players/Pai Mei.png",
+  "imprese": [],
+  "song": null
+}

@@ -1,4 +1,6 @@
 (() => {
+  const { showsMissionCharacters } = window.LetherelContent;
+
   function collect(adventures) {
     const missions = new Map();
     const entries = Array.isArray(adventures?.adventures) ? [...adventures.adventures] : [];
@@ -6,10 +8,10 @@
       (left?.createdOrder ?? Number.MAX_SAFE_INTEGER) - (right?.createdOrder ?? Number.MAX_SAFE_INTEGER)
     );
     for (const mission of entries) {
-      const { id, title, showInMissionCharacters } = mission || {};
+      const { id, title } = mission || {};
       if (typeof id === "string" && id && typeof title === "string" && title.trim() && !missions.has(id)) {
         const npcOrder = Array.isArray(mission.npcOrder) ? mission.npcOrder : [];
-        missions.set(id, { id, title, npcOrder, showInMissionCharacters: showInMissionCharacters !== false });
+        missions.set(id, { id, title, npcOrder, showInMissionCharacters: showsMissionCharacters(mission) });
       }
     }
     return [...missions.values()];

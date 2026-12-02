@@ -4,6 +4,42 @@
   "version": 1,
   "adventures": [
     {
+      "id": "il-drago-barbarossa",
+      "title": "Il Drago Barbarossa",
+      "showInMissionCharacters": true,
+      "subtitle": "",
+      "artwork": {
+        "src": "",
+        "alt": ""
+      },
+      "participants": [],
+      "contractor": "Capitano Camille Shureyn",
+      "reward": "900 mo",
+      "sessions": "4-5",
+      "notes": "",
+      "players": [],
+      "createdOrder": 3,
+      "visible": false
+    },
+    {
+      "id": "fuoco-dentro",
+      "title": "Fuoco Dentro",
+      "showInMissionCharacters": true,
+      "subtitle": "",
+      "artwork": {
+        "src": "./assets/personaggi/Extra NPC/Edin Dalinar.png",
+        "alt": ""
+      },
+      "participants": [],
+      "contractor": "",
+      "reward": "900 mo",
+      "sessions": "4-5",
+      "notes": "",
+      "players": [],
+      "createdOrder": 4,
+      "visible": false
+    },
+    {
       "id": "caccia-al-cacciatore",
       "createdOrder": 2,
       "showInMissionCharacters": true,

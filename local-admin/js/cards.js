@@ -1,5 +1,6 @@
 (() => {
-  const PRESETS_PATH = "local-admin/schede-stampabili.json";
+  const PRESETS_PATH = window.LetherelContent.documents.presets.path;
+  const editor = LocalRepository.createEditor(PRESETS_PATH);
   const TYPE_LABELS = {
     equipaggiamento: "Equipaggiamento",
     risorsa: "Risorse",
@@ -424,12 +425,12 @@
   }
 
   async function load() {
-    if (await LocalRepository.exists(PRESETS_PATH)) {
-      const stored = await LocalRepository.readJson(PRESETS_PATH);
-      presets = Array.isArray(stored) ? stored : Array.isArray(stored.presets) ? stored.presets : [];
-    } else {
-      presets = [];
+    const stored = await editor.read({ allowMissing: true });
+    if (stored !== undefined && !window.LetherelContent.documents.presets.validate(stored)) {
+      throw new Error("Formato JSON dei preset non valido.");
     }
+    if (editor.changed && editingId) startNew();
+    presets = Array.isArray(stored) ? stored : stored?.presets ?? [];
     renderList();
   }
 
@@ -438,7 +439,7 @@
   }
 
   async function persist() {
-    await LocalRepository.writeJson(PRESETS_PATH, { version: 1, presets }, { create: true });
+    await editor.save({ version: 1, presets }, { create: true });
     renderList();
   }
 

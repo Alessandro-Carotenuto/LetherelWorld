@@ -1,0 +1,17 @@
+{
+  "nome": "Bossolo Fagtrep-Holk",
+  "visible": false,
+  "characterType": "PG",
+  "playerName": "Matteo D'Errigo",
+  "ALive": true,
+  "simpleCard": false,
+  "classe": "Chierico",
+  "razza": "Nano delle colline",
+  "background": "",
+  "descrizione": [
+    "Fabbro del clan Fagtrep-Holk e chierico di Talos, Bossolo ha due obiettivi: arricchirsi e forgiare l’arma migliore di Letherel. Da quando è sopravvissuto a una tempesta, cerca il modo di imprigionarne la furia in una delle sue creazioni. È geloso dei segreti della sua forgia, porta sempre con sé un sasso di nome Benjamin e guai a chi gli tocca la barba."
+  ],
+  "immagine": "./assets/personaggi/Players/Bossolo.png",
+  "imprese": [],
+  "song": null
+}

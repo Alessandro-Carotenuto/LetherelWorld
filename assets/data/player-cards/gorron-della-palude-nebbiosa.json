@@ -1,0 +1,11 @@
+{
+  "simpleCard": true,
+  "nome": "Gorron della Palude Nebbiosa",
+  "immagine": "./assets/personaggi/Extra NPC/Pirates/Gorron della Palude Nebbiosa.png",
+  "missionIds": [
+    "il-drago-barbarossa"
+  ],
+  "sottotitolo": "Membro della ciurma \"Red Velvet\"",
+  "visible": true,
+  "characterType": "NPC"
+}

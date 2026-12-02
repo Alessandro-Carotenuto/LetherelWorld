@@ -1,6 +1,7 @@
 (() => {
-  const PRESETS_PATH = "local-admin/schede-stampabili.json";
+  const { isItemPreset, itemPresetData, isConsumable } = window.LetherelContent;
   const CASSA_PATH = "assets/data/cassa.json";
+  const editor = LocalRepository.createEditor(CASSA_PATH);
   const form = document.getElementById("cassa-form");
   const presetSelect = document.getElementById("cassa-preset");
   const ownerInput = document.getElementById("cassa-owner");
@@ -28,10 +29,6 @@
     return window.crypto?.randomUUID?.() || `cassa-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
 
-  function isConsumable(data = {}) {
-    return data.consumable === true || /pozione|consumabil/i.test(`${data.category || ""} ${data.name || ""}`);
-  }
-
   function formatCost(value) {
     const raw = String(value ?? "").trim();
     if (!raw) return "";
@@ -45,7 +42,7 @@
   }
 
   function itemPresets() {
-    return presets.filter(preset => ["equipaggiamento", "risorsa"].includes(preset?.type) && preset.data && typeof preset.data === "object");
+    return presets.filter(isItemPreset);
   }
 
   function renderPresets(selectedId = "") {
@@ -103,15 +100,12 @@
   }
 
   async function load() {
-    const [hasPresets, hasCassa] = await Promise.all([
-      LocalRepository.exists(PRESETS_PATH),
-      LocalRepository.exists(CASSA_PATH)
+    const [available, storedCassa] = await Promise.all([
+      LocalRepository.catalog.presets(),
+      editor.read({ allowMissing: true }).then(stored => stored ?? { items: [] })
     ]);
-    const [storedPresets, storedCassa] = await Promise.all([
-      hasPresets ? LocalRepository.readJson(PRESETS_PATH) : Promise.resolve({ presets: [] }),
-      hasCassa ? LocalRepository.readJson(CASSA_PATH) : Promise.resolve({ items: [] })
-    ]);
-    presets = Array.isArray(storedPresets) ? storedPresets : Array.isArray(storedPresets.presets) ? storedPresets.presets : [];
+    if (editor.changed && editingId) resetForm();
+    presets = available;
     items = Array.isArray(storedCassa.items) ? storedCassa.items.filter(item => item && typeof item.data === "object") : [];
     renderPresets();
     renderList();
@@ -124,7 +118,7 @@
     items = nextItems;
     renderList();
     try {
-      await LocalRepository.writeJson(CASSA_PATH, { version: 1, items }, { create: true });
+      await editor.save({ version: 1, items }, { create: true });
       setMessage(successText, "success");
       return true;
     } catch (error) {
@@ -183,7 +177,7 @@
       presetId: preset.id,
       owner,
       color,
-      data: { ...preset.data, type: preset.type, cost }
+      data: { ...itemPresetData(preset), cost }
     };
     if (await persist([...items, item], "Oggetto aggiunto alla Cassa.")) resetForm();
   }

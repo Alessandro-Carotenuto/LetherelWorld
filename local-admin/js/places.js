@@ -1,7 +1,8 @@
 (() => {
   const path = "assets/data/luoghi.json";
-  const directory = "assets/data/player-cards/";
-  const presetsPath = "local-admin/schede-stampabili.json";
+  const editor = LocalRepository.createEditor(path);
+
+  const { isItemPreset, itemPresetData, isConsumable } = window.LetherelContent;
   const reserved = new Set("confraternita regno luoghi personaggi taverna calendario rovere distretti avventure info casate cassa bacheca".split(" "));
   const form = document.getElementById("place-form");
   const list = document.getElementById("place-list");
@@ -161,22 +162,17 @@
 
   async function load() {
     if (busy) return;
-    const [stored, manifest, storedPresets] = await Promise.all([
-      LocalRepository.readJson(path),
-      LocalRepository.readJson(directory + "index.json"),
-      LocalRepository.exists(presetsPath).then(exists => exists ? LocalRepository.readJson(presetsPath) : null)
+    const [stored, characters, storedPresets] = await Promise.all([
+      editor.read(),
+      LocalRepository.catalog.characters(),
+      LocalRepository.catalog.presets()
     ]);
-    if (!Array.isArray(stored?.places) || !Array.isArray(manifest)) throw new Error("Formato del registro Luoghi o delle schede non valido.");
-    const results = await Promise.allSettled(manifest.map(async file => {
-      const card = await LocalRepository.readJson(directory + file);
-      return [file, text(card.nome)];
-    }));
-    cards = new Map(results.filter(result => result.status === "fulfilled" && result.value[1])
-      .map(result => result.value).sort((left, right) => left[1].localeCompare(right[1], "it")));
-    const available = Array.isArray(storedPresets) ? storedPresets : storedPresets?.presets;
-    presets = new Map((Array.isArray(available) ? available : []).filter(preset =>
-      ["equipaggiamento", "risorsa"].includes(preset?.type) && text(preset.id) && text(preset.data?.name)
-    ).map(preset => [preset.id, preset]));
+    if (!Array.isArray(stored?.places)) throw new Error("Il JSON dei luoghi non contiene l’elenco places.");
+    cards = new Map(characters.entries.filter(entry => text(entry.data?.nome))
+      .map(({ file, data }) => [file, text(data.nome)]).sort((left, right) => left[1].localeCompare(right[1], "it")));
+    presets = new Map(storedPresets.filter(preset => isItemPreset(preset) && text(preset.data.name))
+      .map(preset => [preset.id, preset]));
+    if (editor.changed && editingId !== null) edit();
     data = stored;
     renderList();
     renderSelection();
@@ -189,7 +185,7 @@
     submit.disabled = true;
     try {
       const next = { ...data, places };
-      await LocalRepository.writeJson(path, next);
+      await editor.save(next);
       data = next;
       if (reset) edit();
       renderList();
@@ -250,8 +246,8 @@
     document.getElementById("place-add-item").addEventListener("click", () => {
       const preset = presets.get(itemPicker.value);
       if (busy || !preset || items.some(item => item.presetId === preset.id)) return;
-      const consumable = preset.data.consumable === true || /pozione|consumabil/i.test(`${preset.data.category || ""} ${preset.data.name}`);
-      items.push({ presetId: preset.id, color: consumable ? "#a92e35" : "#a0d2ff", data: { ...preset.data, type: preset.type } });
+      const consumable = isConsumable(preset.data);
+      items.push({ presetId: preset.id, color: consumable ? "#a92e35" : "#a0d2ff", data: itemPresetData(preset) });
       renderItems();
     });
   }

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#141913">
+  <title>Token Maker — Letherel</title>
+  <link rel="stylesheet" href="./token-maker.css?v=2">
+  <script src="../assets/js/print-units.js" defer></script>
+  <script src="./token-maker.js?v=4" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Letherel</strong>
+    <a href="../local-admin/index.html">Local Admin ↗</a>
+  </header>
+  <main>
+    <h1>Token Maker</h1>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="token-title">
+        <h2 id="token-title">Crea un token</h2>
+        <label class="file-button">Carica immagine<input id="portrait-file" type="file" accept="image/*"></label>
+        <div class="stage">
+          <canvas id="portrait" width="512" height="512" tabindex="0" aria-label="Anteprima del ritaglio. Usa le frecce per spostare l’immagine." hidden></canvas>
+          <p id="portrait-empty">Scegli un’immagine da ritagliare.</p>
+        </div>
+        <fieldset id="crop-settings" disabled>
+          <legend class="sr-only">Impostazioni del ritaglio</legend>
+          <div class="shape-settings">
+            <label>Forma del token
+              <select id="shape">
+                <option value="circle">Circolare</option>
+                <option value="polygon">Poligonale</option>
+              </select>
+            </label>
+            <label id="vertices-field" hidden>Numero di vertici
+              <input id="vertices" type="number" min="3" max="64" step="1" value="6">
+            </label>
+          </div>
+          <label for="zoom">Zoom <output id="zoom-value" for="zoom">100%</output></label>
+          <input id="zoom" type="range" min="0.25" max="4" step="0.01" value="1">
+          <label for="border">Bordo nero <output id="border-value" for="border">8 px</output></label>
+          <input id="border" type="range" min="0" max="64" step="1" value="8">
+          <div class="actions">
+            <button type="button" id="reset-crop">Centra immagine</button>
+            <button type="button" id="save-token">Scarica PNG</button>
+            <button type="button" id="add-token" class="primary">Aggiungi al foglio</button>
+          </div>
+        </fieldset>
+        <p id="editor-status" class="status" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="sheet-title">
+        <h2 id="sheet-title">Fogli A4</h2>
+        <p>Token da <strong>0,9″ (22,86 mm)</strong>. Per i poligoni la misura è quella del cerchio che passa per i vertici. Fino a 88 per foglio.</p>
+        <div class="actions">
+          <label class="file-button">Carica token<input id="token-files" type="file" accept="image/*" multiple></label>
+          <button type="button" id="print" class="primary" disabled>Stampa / Salva PDF</button>
+        </div>
+        <p class="print-note">Nella finestra di stampa usa A4, scala 100% e disattiva intestazioni e piè di pagina.</p>
+        <p id="sheet-status" class="status" role="status"></p>
+        <ul id="queue" class="queue" aria-label="Token nei fogli"></ul>
+        <div class="preview-controls">
+          <h3 id="sheet-count">0 token</h3>
+          <div id="pagination" class="pagination" hidden>
+            <button type="button" id="prev-page" aria-label="Foglio precedente">←</button>
+            <span id="page-number"></span>
+            <button type="button" id="next-page" aria-label="Foglio successivo">→</button>
+          </div>
+        </div>
+        <div id="sheet-preview" class="sheet-preview"><p>Aggiungi un token per vedere il foglio.</p></div>
+      </section>
+    </div>
+  </main>
+  <div id="print-pages" aria-hidden="true"></div>
+</body>
+</html>

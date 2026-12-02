@@ -1,0 +1,17 @@
+{
+  "nome": "Urikàlyn Fillèlkint",
+  "visible": false,
+  "characterType": "PG",
+  "playerName": "Nicandro Della Vedova",
+  "ALive": true,
+  "simpleCard": false,
+  "classe": "Ranger",
+  "razza": "Elfo dei boschi",
+  "background": "",
+  "descrizione": [
+    "Nato nella Foresta di Lithendor, Urikalyn è un arciere preciso e metodico, capace di cogliere dettagli che sfuggono agli altri. Ha vissuto per quasi trent’anni in solitudine tra gli alberi, sostentandosi con la caccia. È uscito dalla foresta in cerca di risposte e le sue indagini lo hanno portato sulle tracce della Confraternita."
+  ],
+  "immagine": "./assets/personaggi/Players/Urikalyn.png",
+  "imprese": [],
+  "song": null
+}

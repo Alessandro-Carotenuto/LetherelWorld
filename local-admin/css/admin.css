@@ -74,6 +74,7 @@
 .alive-toggle strong{color:#d2ccb8;font-size:10px;font-weight:500}
 .alive-toggle small{margin-top:4px;color:#81887d;font-size:9px;letter-spacing:0;line-height:1.45}
 .admin-form-grid [data-full-card-field][hidden]{display:none!important}
+.admin-form-grid #player-name-field[hidden]{display:none!important}
 .admin-form-grid #player-rank-field[hidden],
 .admin-form-grid #player-other-missions[hidden],
 .admin-form-grid .alive-toggle[hidden]{display:none!important}
@@ -99,6 +100,15 @@
 .calendar-editor-row legend{color:var(--gold-light)}
 .calendar-row-actions{display:flex;justify-content:flex-end;gap:5px;margin-top:10px}
 .calendar-editor-add{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.calendar-date-list{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:12px}
+.calendar-date-editor{display:flex;flex-wrap:wrap;align-items:end;gap:6px;max-width:100%;color:#d2ccb8;font-size:10px}
+.calendar-date-editor label{display:grid;min-width:0;gap:4px}
+.calendar-date-editor :is(input,select){min-height:37px;max-width:100%;padding:5px 8px;border:1px solid rgba(201,173,120,.27);background:#171816;color:#e5e0d2;font:12px var(--sans)}
+.calendar-group-list{display:grid;justify-items:start;gap:10px;margin-top:12px}
+.calendar-session-group{width:100%;min-width:0}
+.calendar-group-adventure{display:grid;gap:4px;color:#d2ccb8;font-size:10px}
+.calendar-group-adventure select{width:min(100%,320px);min-height:37px;padding:5px 8px;border:1px solid rgba(201,173,120,.27);background:#171816;color:#e5e0d2;font:12px var(--sans)}
+.calendar-group-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .adventures-columns{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)}
 .adventure-participants-fieldset{display:grid;gap:10px}
 .adventure-participants-list{display:grid;gap:8px}
@@ -125,6 +135,8 @@
 .record-action{display:grid;width:31px;height:31px;place-items:center;border:1px solid rgba(201,173,120,.25);background:transparent;color:#c4b991;font-size:14px;cursor:pointer}
 .record-action:hover{border-color:rgba(208,173,103,.65);background:rgba(208,173,103,.1);color:var(--gold-light)}
 .record-action:disabled{opacity:.32;cursor:default}
+.player-visibility svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.player-visibility[aria-pressed="false"]{color:#8f8b80}
 .record-action.danger:hover{border-color:rgba(197,69,73,.65);background:rgba(197,69,73,.12);color:#edaaa7}
 .empty-state{margin:0;padding:20px 10px;color:#81887d;font:12px/1.6 var(--serif);text-align:center}
 .info-editor-sections{display:grid;gap:14px;margin-top:18px}

@@ -17,5 +17,20 @@
     return stroke.segments || (stroke.points ? [stroke.points] : []);
   }
 
-  window.LetherelMapmakerGeometry = { isSeaPixel, colorParts, randomAt, strokeSegments };
+  function viewportLayout({ stageWidth, stageHeight, mapWidth, mapHeight, zoom, panX, panY }) {
+    const scale = Math.min(stageWidth / mapWidth, stageHeight / mapHeight) * zoom;
+    const width = Math.max(1, Math.round(mapWidth * scale));
+    const height = Math.max(1, Math.round(mapHeight * scale));
+    const maxPanX = Math.max(0, (width - stageWidth) / 2);
+    const maxPanY = Math.max(0, (height - stageHeight) / 2);
+    const clampedX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+    const clampedY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+    return {
+      width, height, panX: clampedX, panY: clampedY,
+      left: (stageWidth - width) / 2 + clampedX,
+      top: (stageHeight - height) / 2 + clampedY
+    };
+  }
+
+  window.LetherelMapmakerGeometry = { isSeaPixel, colorParts, randomAt, strokeSegments, viewportLayout };
 })();

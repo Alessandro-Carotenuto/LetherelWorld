@@ -1,0 +1,11 @@
+{
+  "simpleCard": true,
+  "nome": "Haghen Sewerly",
+  "immagine": "./assets/personaggi/Extra NPC/Haghen Sewerly.png",
+  "missionIds": [
+    "caccia-al-cacciatore"
+  ],
+  "sottotitolo": "Il Cacciatore Ricercato",
+  "visible": false,
+  "characterType": "NPC"
+}

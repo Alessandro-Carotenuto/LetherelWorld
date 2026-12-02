@@ -91,21 +91,88 @@
     }
 
     const selectedRoot = await window.showDirectoryPicker({ id: "letherel-local-admin", mode: "readwrite" });
-    rootHandle = selectedRoot;
     try {
-      await Promise.all([
-        readJson("assets/data/player-cards/index.json"),
-        readJson("assets/data/player-cards/roster.json"),
-        readJson("assets/data/bacheca.json"),
-        readJson("assets/data/info.json"),
-        readJson("assets/data/calendario.json")
-      ]);
+      await selectedRoot.getFileHandle("index.html");
+      const assets = await selectedRoot.getDirectoryHandle("assets");
+      await assets.getDirectoryHandle("data");
+      await selectedRoot.getDirectoryHandle("local-admin");
     } catch (error) {
-      rootHandle = null;
-      throw new Error("La cartella selezionata non sembra essere la radice di LetherelWorld: servono index.json, roster.json, bacheca.json, calendario.json e info.json.");
+      throw new Error("Seleziona la radice di LetherelWorld.", { cause: error });
     }
+    if (rootHandle) await serialize(() => { rootHandle = selectedRoot; });
+    else rootHandle = selectedRoot;
     return selectedRoot.name;
   }
 
-  window.LocalRepository = { connect, exists, pickFile, readJson, removeFile, writeJson };
+  const catalog = new window.LetherelContent.ContentCatalog(readJson);
+  let writeQueue = Promise.resolve();
+
+  function serialize(operation) {
+    const root = rootHandle;
+    const run = () => {
+      if (!root || root !== rootHandle) throw new Error("La cartella del progetto è cambiata.");
+      return operation();
+    };
+    const result = writeQueue.then(() => navigator.locks
+      ? navigator.locks.request("letherel-repository", run)
+      : run());
+    writeQueue = result.catch(() => {});
+    return result;
+  }
+
+  function updateAdventures(change, { locked = false } = {}) {
+    const update = async () => {
+      const current = await catalog.read("adventures");
+      const adventures = await change(current.adventures);
+      if (!adventures) return current;
+      const next = { ...current, adventures };
+      await writeJson(window.LetherelContent.documents.adventures.path, next);
+      return next;
+    };
+    return locked ? update() : serialize(update);
+  }
+
+  function createEditor(path) {
+    let snapshot;
+    let loadedRoot;
+    let changed = false;
+    async function readOptional(allowMissing) {
+      try {
+        return await readJson(path);
+      } catch (error) {
+        if (allowMissing && error.name === "NotFoundError") return undefined;
+        throw error;
+      }
+    }
+    return {
+      get changed() { return changed; },
+      async read({ allowMissing = false } = {}) {
+        const previousRoot = loadedRoot;
+        loadedRoot = null;
+        const root = rootHandle;
+        const value = await readOptional(allowMissing);
+        if (root !== rootHandle) throw new Error("La cartella del progetto è cambiata.");
+        const next = JSON.stringify(value);
+        changed = Boolean(previousRoot) && (previousRoot !== root || next !== snapshot);
+        snapshot = next;
+        loadedRoot = root;
+        return value;
+      },
+      save(value, options = {}) {
+        const expected = snapshot;
+        const root = loadedRoot;
+        return serialize(async () => {
+          if (root !== rootHandle) throw new Error("Riapri la sezione prima di salvare.");
+          const current = await readOptional(options.create);
+          if (JSON.stringify(current) !== expected) {
+            throw new Error("Il file è cambiato dopo il caricamento. Riapri la sezione per ricaricarlo.");
+          }
+          await writeJson(path, value, options);
+          snapshot = JSON.stringify(value);
+        });
+      }
+    };
+  }
+
+  window.LocalRepository = { connect, exists, pickFile, readJson, removeFile, writeJson, catalog, updateAdventures, serialize, createEditor };
 })();

@@ -1,0 +1,8 @@
+{
+  "nome": "Iris Jart",
+  "simpleCard": true,
+  "immagine": "./assets/personaggi/Extra NPC/Affiliati/Iris Jart.png",
+  "sottotitolo": "Messaggera & Cocchiera",
+  "visible": false,
+  "characterType": "NPC"
+}

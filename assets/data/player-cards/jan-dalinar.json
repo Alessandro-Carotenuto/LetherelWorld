@@ -1,0 +1,11 @@
+{
+  "simpleCard": true,
+  "nome": "Jan Dalinar",
+  "immagine": "./assets/personaggi/Extra NPC/Jan Dalinar.png",
+  "missionIds": [
+    "fuoco-dentro"
+  ],
+  "sottotitolo": "Guardia di Garisid",
+  "visible": true,
+  "characterType": "NPC"
+}

@@ -16,9 +16,9 @@ Sito statico per l’archivio della campagna D&D ambientata nel Regno di Lethere
 
 ## Pubblicazione con GitHub Pages
 
-Il sito usa solo HTML, CSS e JavaScript. Nelle impostazioni del repository, apri **Settings → Pages**, scegli **Deploy from a branch**, poi seleziona `main` e `/(root)`. GitHub Pages pubblicherà `index.html` e i file in `assets/`.
+Il sito usa solo HTML, CSS e JavaScript. Nelle impostazioni del repository, apri **Settings → Pages** e scegli **GitHub Actions** come sorgente. Da **Actions → Pubblica Letherel → Run workflow** puoi pubblicare la copia filtrata. In locale puoi generare la stessa copia con `python scripts/export_public.py output/sito-pubblico`, scegliendo una cartella che non esiste ancora.
 
-Il sito pubblicato è pubblico. Mantieni qui solo contenuti destinati ai giocatori.
+La copia filtrata omette i JSON di schede e avventure con occhiello chiuso e aggiorna gli elenchi che li referenziano. Il repository sorgente, la cronologia e i file multimediali restano accessibili secondo le impostazioni del repository e del sito. Conserva eventuali contenuti riservati fuori dal repository pubblico.
 
 ## Anteprima locale
 

@@ -1,0 +1,11 @@
+{
+  "simpleCard": true,
+  "nome": "Capitano Camille Shureyn",
+  "immagine": "./assets/personaggi/Extra NPC/Pirates/Capitano Camille Shureyn.png",
+  "missionIds": [
+    "il-drago-barbarossa"
+  ],
+  "sottotitolo": "Capitano della ciurma \"Red Velvet\"",
+  "visible": true,
+  "characterType": "NPC"
+}

@@ -1,8 +1,9 @@
 (() => {
   const FILE_TILE_WIDTH = 8;
   const FILE_TILE_HEIGHT = 11;
-  const A4_WIDTH = 595.2756;
-  const A4_HEIGHT = 841.8898;
+  const { a4Millimeters, pointsPerInch, millimetersToPoints } = window.LetherelPrintUnits;
+  const A4_WIDTH = millimetersToPoints(a4Millimeters.width);
+  const A4_HEIGHT = millimetersToPoints(a4Millimeters.height);
   const fileInput = document.querySelector("#image-files");
   const imageList = document.querySelector("#image-list");
   const emptyState = document.querySelector("#empty-state");
@@ -294,10 +295,10 @@
       const contentId = pageId + 1;
       const imageId = pageId + 2;
       pageIds.push(pageId);
-      const width = page.reference ? A4_WIDTH : page.widthInches * 72;
-      const height = page.reference ? A4_HEIGHT : page.heightInches * 72;
-      const sectionX = (A4_WIDTH - FILE_TILE_WIDTH * 72) / 2;
-      const sectionTop = (A4_HEIGHT - FILE_TILE_HEIGHT * 72) / 2;
+      const width = page.reference ? A4_WIDTH : page.widthInches * pointsPerInch;
+      const height = page.reference ? A4_HEIGHT : page.heightInches * pointsPerInch;
+      const sectionX = (A4_WIDTH - FILE_TILE_WIDTH * pointsPerInch) / 2;
+      const sectionTop = (A4_HEIGHT - FILE_TILE_HEIGHT * pointsPerInch) / 2;
       const x = page.reference ? 0 : sectionX;
       const y = page.reference ? 0 : A4_HEIGHT - sectionTop - height;
       let commands = `q\n${width.toFixed(4)} 0 0 ${height.toFixed(4)} ${x.toFixed(4)} ${y.toFixed(4)} cm\n/Im0 Do\nQ\n`;

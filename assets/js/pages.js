@@ -1,6 +1,8 @@
 (() => {
   const { escapeHtml } = window.LetherelShared;
 
+  const { isVisible, showsMissionCharacters } = window.LetherelContent;
+
   function renderInfoPage(data) {
     const sections = Array.isArray(data.sections) ? data.sections : [];
     const contentMarkup = sections.map(section => {
@@ -26,23 +28,59 @@
     return `<section class="page-intro"><div class="eyebrow">Regole del tavolo</div><h1 class="page-title">Info</h1><p class="page-lede">Regole e informazioni concordate per la campagna.</p></section><section class="info-section"><h2>${escapeHtml(String(data.title || "Regole aggiuntive"))}</h2>${contentMarkup || "<p>Le informazioni non sono disponibili.</p>"}</section>`;
   }
 
-  function renderCalendarPage(data) {
-    const timeline = (data.timeline || []).map(item => {
+  function renderCalendarPage(data, adventureData) {
+    const entries = (data.timeline || []).filter(item => item?.marker === "diamond" || item?.marker === "link");
+    const adventureNames = new Map((adventureData?.adventures || []).filter(Boolean)
+      .map(adventure => [adventure.id, adventure.title]));
+    const weekdayFormat = new Intl.DateTimeFormat("it-IT", { weekday: "long", timeZone: "UTC" });
+    const groupsByEntry = entries.map(item => window.LetherelCalendarSessions.readGroups(item).map(group => ({
+      ...group,
+      dates: [...new Set(group.dates.filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)))].sort()
+    })));
+    const datesByAdventure = new Map();
+    for (const { adventureId, dates } of groupsByEntry.flat()) {
+      if (!adventureId) continue;
+      if (!datesByAdventure.has(adventureId)) datesByAdventure.set(adventureId, new Set());
+      for (const date of dates) datesByAdventure.get(adventureId).add(date);
+    }
+    const numbersByAdventure = new Map([...datesByAdventure].map(([id, dates]) => [
+      id, new Map([...dates].sort().map((date, index) => [date, index + 1]))
+    ]));
+
+    function renderSessionGroup({ adventureId, dates }) {
+      if (!dates.length) return "";
+      const adventure = adventureNames.get(adventureId) || "";
+      const heading = adventure ? `<span class="calendar-session-adventure">${escapeHtml(adventure)}</span>` : "";
+      const numbers = numbersByAdventure.get(adventureId);
+      const rows = dates.map((date, index) => {
+        const [year, month, day] = date.split("-");
+        const realDate = new Date(`${date}T00:00:00Z`);
+        const weekday = Number.isFinite(realDate.getTime()) ? weekdayFormat.format(realDate) : "";
+        const label = weekday ? `${weekday[0].toLocaleUpperCase("it")}${weekday.slice(1)} ` : "";
+        return `<li><strong>Sessione ${numbers?.get(date) ?? index + 1}:</strong> <time datetime="${date}">${label}<span>${day}/${month}/${year}</span></time></li>`;
+      }).join("");
+      return `<div class="calendar-session-block">${heading}<ol>${rows}</ol></div>`;
+    }
+
+    const timeline = entries.map((item, index) => {
+      const sessions = groupsByEntry[index].map(renderSessionGroup).join("");
+      const wrapEntry = markup => `<div class="calendar-entry">${markup}${sessions ? `<div class="calendar-sessions">${sessions}</div>` : ""}</div>`;
       const text = escapeHtml(String(item.text || ""));
-      if (item.marker === "link") return `<div class="calendar-connector"><span class="calendar-connector-line" aria-hidden="true"></span><em class="calendar-connector-label">${text}</em></div>`;
-      if (item.marker !== "diamond") return "";
+      if (item.marker === "link") return wrapEntry(`<div class="calendar-connector"><em class="calendar-connector-label">${text}</em></div>`);
 
       const current = item.current === true;
       const description = String(item.description || "").trim();
-      const descriptionMarkup = description ? `<span class="calendar-event-description">${escapeHtml(description)}</span>` : "";
-      return `<div class="calendar-event${current ? " calendar-event-current" : ""}"${current ? ' aria-current="date"' : ""}><span class="calendar-diamond" aria-hidden="true"></span><div class="calendar-event-copy"><div class="calendar-event-heading"><span class="calendar-event-date">${text}</span>${current ? `<span class="calendar-current-label"><span class="calendar-current-dot" aria-hidden="true"></span>${escapeHtml(data.currentLabel || "Tempo attuale")}</span>` : ""}</div>${descriptionMarkup}</div></div>`;
+      const descriptionMarkup = description
+        ? `<span class="calendar-event-description">${escapeHtml(description).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")}</span>`
+        : "";
+      return wrapEntry(`<div class="calendar-event${current ? " calendar-event-current" : ""}"${current ? ' aria-current="date"' : ""}><span class="calendar-diamond" aria-hidden="true"></span><div class="calendar-event-copy"><div class="calendar-event-heading"><span class="calendar-event-date">${text}</span>${current ? `<span class="calendar-current-label"><span class="calendar-current-dot" aria-hidden="true"></span>${escapeHtml(data.currentLabel || "Tempo attuale")}</span>` : ""}</div>${descriptionMarkup}</div></div>`);
     }).join("");
 
     return `<article class="lore-copy"><h1>Calendario</h1><p>A Letherel il tempo si conta come nel mondo reale, fino alle settimane.</p><p>Le settimane sono raggruppate in 13 cicli lunari ogni anno, numerati in ordine: Prima Luna, Seconda Luna, Terza Luna, Quarta Luna, Quinta Luna, Sesta Luna, Settima Luna, Ottava Luna, Nona Luna, Decima Luna, Undicesima Luna, Penultima Luna e Ultima Luna.</p></article><section class="calendar-timeline" aria-label="Linea temporale">${timeline}</section>`;
   }
 
   function renderAdventurePage(data, participantHref = () => "") {
-    const entries = Array.isArray(data.adventures) ? data.adventures : [];
+    const entries = Array.isArray(data.adventures) ? data.adventures.filter(adventure => adventure && isVisible(adventure)) : [];
     const cards = entries.map(adventure => {
       const artwork = adventure.artwork || {};
       const image = artwork.src
@@ -56,13 +94,14 @@
             const name = escapeHtml(person.name);
             const label = person.inactive ? `<s>${name}</s>` : name;
             const href = person.characterRef ? participantHref(person.characterRef, adventure.id) : "";
+            if (href === null) return "";
             return href ? `<a class="adventure-participant-link" href="${escapeHtml(href)}">${label}</a>` : label;
-          });
+          }).filter(Boolean);
         return names.length ? `<li><strong>${group}:</strong> ${names.join(", ")}</li>` : "";
       }).filter(Boolean);
       const participantsMarkup = participantLines.length ? `<h3>Partecipanti:</h3><ul>${participantLines.join("")}</ul>` : "";
       const subtitle = String(adventure.subtitle || "").trim();
-      const npcLink = adventure.showInMissionCharacters === true && typeof adventure.id === "string" && adventure.id.trim()
+      const npcLink = showsMissionCharacters(adventure) && typeof adventure.id === "string" && adventure.id.trim()
         ? `<div class="adventure-npc-action"><a class="button secondary" href="#personaggi/${encodeURIComponent(window.LetherelCharacterMissions.anchorFor(adventure.id))}">Altri NPC</a></div>`
         : "";
       const detail = (label, value) => String(value ?? "").trim() ? `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>` : "";

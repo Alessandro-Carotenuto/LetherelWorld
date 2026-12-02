@@ -1,5 +1,6 @@
 (() => {
   const infoPath = "assets/data/info.json";
+  const editor = LocalRepository.createEditor(infoPath);
   const form = document.getElementById("info-form");
   const titleInput = document.getElementById("info-title");
   const sectionsRoot = document.getElementById("info-sections");
@@ -70,7 +71,7 @@
   }
 
   async function load() {
-    const data = await LocalRepository.readJson(infoPath);
+    const data = await editor.read();
     if (!data || typeof data.title !== "string" || !Array.isArray(data.sections)) {
       throw new Error("Il JSON di Info deve contenere un titolo e l’elenco delle sottosezioni.");
     }
@@ -91,7 +92,7 @@
           if (item.href && !validHref(item.href)) throw new Error(`Il link della voce “${item.text}” deve iniziare con http://, https://, /, ./, ../ o #.`);
         });
       });
-      await LocalRepository.writeJson(infoPath, nextInfo);
+      await editor.save(nextInfo);
       render(nextInfo);
       setMessage("Contenuti della pagina Info aggiornati.", "success");
     } catch (error) {

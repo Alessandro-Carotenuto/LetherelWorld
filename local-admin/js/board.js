@@ -1,5 +1,6 @@
 (() => {
   const boardPath = "assets/data/bacheca.json";
+  const editor = LocalRepository.createEditor(boardPath);
   const form = document.getElementById("mission-form");
   const list = document.getElementById("mission-list");
   const count = document.getElementById("mission-count");
@@ -32,7 +33,8 @@
   }
 
   async function load() {
-    board = await LocalRepository.readJson(boardPath);
+    board = await editor.read();
+    if (editor.changed && editingIndex !== null) resetEditor();
     if (!board?.page || !Array.isArray(board.missions)) throw new Error("Il JSON della Bacheca non ha la struttura prevista.");
     render();
   }
@@ -170,7 +172,7 @@
       if (editingIndex == null) missions.push(mission);
       else missions[editingIndex] = mission;
       const nextBoard = { ...board, missions };
-      await LocalRepository.writeJson(boardPath, nextBoard);
+      await editor.save(nextBoard);
       resetEditor();
       setMessage(previous ? `Missione “${mission.title}” aggiornata.` : `Missione “${mission.title}” aggiunta.`, "success");
       await load();
@@ -184,7 +186,7 @@
     if (!mission || !window.confirm(`Rimuovere “${mission.title}” dalla Bacheca?`)) return;
     const nextBoard = { ...board, missions: board.missions.filter((_, itemIndex) => itemIndex !== index) };
     try {
-      await LocalRepository.writeJson(boardPath, nextBoard);
+      await editor.save(nextBoard);
       if (editingIndex === index) resetEditor();
       else if (editingIndex != null && editingIndex > index) editingIndex -= 1;
       setMessage(`Missione “${mission.title}” rimossa.`, "success");
@@ -200,7 +202,7 @@
     const missions = [...board.missions];
     [missions[index], missions[target]] = [missions[target], missions[index]];
     try {
-      await LocalRepository.writeJson(boardPath, { ...board, missions });
+      await editor.save({ ...board, missions });
       if (editingIndex === index) editingIndex = target;
       else if (editingIndex === target) editingIndex = index;
       await load();

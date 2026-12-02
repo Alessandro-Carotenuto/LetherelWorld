@@ -20,22 +20,37 @@
     });
   }
 
+  const editors = {
+    players: window.PlayerAdmin, places: window.PlacesAdmin, board: window.BoardAdmin,
+    adventures: window.AdventuresAdmin, calendar: window.CalendarAdmin, cards: window.CardsAdmin,
+    cassa: window.CassaAdmin, info: window.InfoAdmin
+  };
+  const initializationErrors = new Map();
+  let activeView = "dashboard";
+  let viewRevision = 0;
+
   async function openView(view) {
+    activeView = view;
+    const revision = ++viewRevision;
     viewPanels.forEach(panel => { panel.hidden = panel.dataset.panel !== view; });
     viewButtons.forEach(button => button.classList.toggle("active", button.dataset.view === view));
     title.textContent = viewTitles[view] || viewTitles.dashboard;
     if (!connected) return;
+    const panel = viewPanels.find(item => item.dataset.panel === view);
+    const sections = [...(panel?.querySelectorAll("[data-requires-repository]") || [])];
+    if (panel?.matches("[data-requires-repository]")) sections.push(panel);
+    const setReady = ready => sections.forEach(section => {
+      section.inert = !ready;
+      section.setAttribute("aria-disabled", String(!ready));
+    });
+    showMessage("");
+    setReady(false);
     try {
-      if (view === "players") await PlayerAdmin.load();
-      if (view === "places") await PlacesAdmin.load();
-      if (view === "board") await BoardAdmin.load();
-      if (view === "adventures") await AdventuresAdmin.load();
-      if (view === "calendar") await CalendarAdmin.load();
-      if (view === "cards") await CardsAdmin.load();
-      if (view === "cassa") await CassaAdmin.load();
-      if (view === "info") await InfoAdmin.load();
+      if (initializationErrors.has(view)) throw initializationErrors.get(view);
+      await editors[view]?.load();
+      if (revision === viewRevision) setReady(true);
     } catch (error) {
-      showMessage(`Lettura dei dati non riuscita: ${error.message}`, "error");
+      if (revision === viewRevision) showMessage(`Lettura dei dati non riuscita: ${error.message}`, "error");
     }
   }
 
@@ -48,10 +63,8 @@
       connected = true;
       connectionLabel.textContent = `Cartella collegata: ${folderName}`;
       connectionLabel.title = folderName;
-      await Promise.all([PlayerAdmin.load(), BoardAdmin.load(), AdventuresAdmin.load(), CalendarAdmin.load(), CardsAdmin.load(), CassaAdmin.load(), InfoAdmin.load()]);
-      if (viewPanels.some(panel => panel.dataset.panel === "places" && !panel.hidden)) await PlacesAdmin.load();
       setRepositoryReady(true);
-      showMessage("Cartella pronta. Le modifiche verranno scritte nei file del progetto.", "success");
+      await openView(activeView);
     } catch (error) {
       if (error.name === "AbortError") {
         showMessage("Selezione annullata. Nessun file è stato modificato.");
@@ -68,14 +81,14 @@
   }
 
   function init() {
-    PlayerAdmin.init();
-    PlacesAdmin.init();
-    BoardAdmin.init();
-    AdventuresAdmin.init();
-    CalendarAdmin.init();
-    CardsAdmin.init();
-    CassaAdmin.init();
-    InfoAdmin.init();
+    for (const [view, editor] of Object.entries(editors)) {
+      try {
+        if (!editor) throw new Error(`Modulo ${viewTitles[view]} non caricato.`);
+        editor.init();
+      } catch (error) {
+        initializationErrors.set(view, error);
+      }
+    }
     setRepositoryReady(false);
     viewButtons.forEach(button => button.addEventListener("click", () => openView(button.dataset.view)));
     connectButton.addEventListener("click", connect);

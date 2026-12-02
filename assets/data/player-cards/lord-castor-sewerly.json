@@ -5,5 +5,8 @@
   "missionIds": [
     "caccia-al-cacciatore"
   ],
-  "sottotitolo": "Nobile, Governatore della città di Limburn"
+  "sottotitolo": "Nobile, Governatore della città di Limburn",
+  "visible": true,
+  "characterType": "",
+  "ALive": true
 }

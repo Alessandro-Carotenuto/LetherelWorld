@@ -1,10 +1,11 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const stage = $('#map-stage'), image = $('#map-image'), canvas = $('#paint-layer'), ctx = canvas.getContext('2d');
-  const { isSeaPixel, colorParts, randomAt, strokeSegments } = window.LetherelMapmakerGeometry;
+  const { isSeaPixel, colorParts, randomAt, strokeSegments, viewportLayout } = window.LetherelMapmakerGeometry;
   const { presetStates, legacyPresetColors } = window.LETHEREL_MAPMAKER_PRESET;
   const { width: portalWidth, height: portalHeight, points: portalPoints } = window.LETHEREL_MAPMAKER_PORTALS;
-  const { download, exportProject, parseProject } = window.LetherelMapmakerFiles;
+  const { exportProject, parseProject, normalizeStateColors, normalizeLocations, restoreMissingAreaLabels } = window.LetherelMapmakerFiles;
+  const { areaExportBounds, exportRegion } = window.LetherelMapmakerImageExport;
   const paintCanvas = document.createElement('canvas'), paintCtx = paintCanvas.getContext('2d');
   const paintHistoryCanvas = document.createElement('canvas'), paintHistoryCtx = paintHistoryCanvas.getContext('2d');
   const eraseCanvas = document.createElement('canvas'), eraseCtx = eraseCanvas.getContext('2d');
@@ -34,46 +35,6 @@
 
   function id() { return `state-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; }
   function selectedState() { return project.states.find(state => state.id === selectedId); }
-  function normalizeStateColors() {
-    let nextCode = Math.max(presetStates.length, ...project.states.map(state => state.code || 0)) + 1;
-    delete project.opacity;
-    project.states.forEach(state => {
-      const baseIndex = presetStates.findIndex(([key]) => state.id === `base-${key}`);
-      if (baseIndex >= 0) {
-        if (state.color?.toLowerCase() === legacyPresetColors[baseIndex]) {
-          state.color = presetStates[baseIndex][2];
-          project.strokes?.filter(stroke => stroke.stateId === state.id && stroke.color?.toLowerCase() === legacyPresetColors[baseIndex]).forEach(stroke => { stroke.color = state.color; });
-        }
-        state.baseColor = presetStates[baseIndex][2];
-        state.code = baseIndex + 1;
-      } else {
-        state.baseColor ??= null;
-        state.code ??= nextCode++;
-      }
-    });
-  }
-  function normalizeLocations() {
-    if (!Array.isArray(project.locations)) project.locations = [];
-    if (typeof project.locationsVisible !== 'boolean') project.locationsVisible = true;
-    if (typeof project.labelsVisible !== 'boolean') project.labelsVisible = true;
-    if (typeof project.portalsVisible !== 'boolean') project.portalsVisible = true;
-    for (const location of project.locations) {
-      if (typeof location.visible !== 'boolean') location.visible = true;
-      location.iconSize = Number.isFinite(location.iconSize) ? Math.max(16, Math.min(120, location.iconSize)) : 44;
-      location.labelSize = Number.isFinite(location.labelSize) ? Math.max(10, Math.min(80, location.labelSize)) : 24;
-      if (!['top', 'bottom', 'right', 'left'].includes(location.labelPosition)) location.labelPosition = 'bottom';
-      location.labelOffsetX = Number.isFinite(location.labelOffsetX) ? Math.max(-400, Math.min(400, location.labelOffsetX)) : 0;
-      location.labelOffsetY = Number.isFinite(location.labelOffsetY) ? Math.max(-400, Math.min(400, location.labelOffsetY)) : 0;
-    }
-  }
-  function restoreMissingAreaLabels() {
-    if (project.map !== BASE_MAP || project.labels.length || !project.states.some(state => state.id.startsWith('base-'))) return false;
-    const availableStates = new Set(project.states.map(state => state.id));
-    project.labels = window.LETHEREL_MAPMAKER_BASE_LABELS
-      .filter(label => availableStates.has(label.stateId))
-      .map(label => ({ ...label }));
-    return project.labels.length > 0;
-  }
   function say(text) { $('#save-status').textContent = text; }
   function save() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(project)); say('Salvato automaticamente'); }
@@ -82,12 +43,12 @@
   function applyViewport() {
     if (!project.width || !project.height) return;
     const stageWidth = stage.clientWidth, stageHeight = stage.clientHeight;
-    const scale = Math.min(stageWidth / project.width, stageHeight / project.height) * previewZoom;
-    const width = Math.max(1, Math.round(project.width * scale)), height = Math.max(1, Math.round(project.height * scale));
-    const maxPanX = Math.max(0, (width - stageWidth) / 2), maxPanY = Math.max(0, (height - stageHeight) / 2);
-    previewPanX = Math.max(-maxPanX, Math.min(maxPanX, previewPanX));
-    previewPanY = Math.max(-maxPanY, Math.min(maxPanY, previewPanY));
-    const left = (stageWidth - width) / 2 + previewPanX, top = (stageHeight - height) / 2 + previewPanY;
+    const { width, height, left, top, panX, panY } = viewportLayout({
+      stageWidth, stageHeight, mapWidth: project.width, mapHeight: project.height,
+      zoom: previewZoom, panX: previewPanX, panY: previewPanY
+    });
+    previewPanX = panX;
+    previewPanY = panY;
     for (const layer of [image, canvas, labelsLayer]) {
       layer.style.width = `${width}px`; layer.style.height = `${height}px`;
       layer.style.left = `${left}px`; layer.style.top = `${top}px`;
@@ -831,8 +792,8 @@
   }
   function select(stateId) { selectedId = stateId; renderStates(); }
   function renderAll() {
-    normalizeLocations();
-    if (restoreMissingAreaLabels()) save();
+    normalizeLocations(project);
+    if (restoreMissingAreaLabels(project, BASE_MAP, window.LETHEREL_MAPMAKER_BASE_LABELS)) save();
     $('#show-all-labels').checked = project.labelsVisible;
     $('#show-portals').checked = project.portalsVisible;
     if ((tool === 'location' || tool === 'location-label') && !project.locations.some(item => item.id === selectedLocationId)) { selectedLocationId = null; setTool('brush'); }
@@ -870,28 +831,11 @@
   function exportImage() {
     if (!project.map) { alert('Carica prima la mappa di base.'); return; }
     const exportScale = project.width * project.height <= 8e6 ? 2 : 1;
-    exportRegion({ x: 0, y: 0, width: project.width, height: project.height }, exportScale, 'letherel-mappa.png');
-  }
-  function areaExportBounds(state, marginPercent) {
-    if (!currentOwnerPixels || !state || currentOwnerPixels.length !== project.width * project.height) return null;
-    let minX = project.width, minY = project.height, maxX = -1, maxY = -1;
-    for (let index = 0; index < currentOwnerPixels.length; index++) {
-      if (currentOwnerPixels[index] !== state.code) continue;
-      const x = index % project.width, y = (index / project.width) | 0;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-    if (maxX < 0) return null;
-    const padX = Math.max(24, Math.ceil((maxX - minX + 1) * marginPercent / 100));
-    const padY = Math.max(24, Math.ceil((maxY - minY + 1) * marginPercent / 100));
-    const x = Math.max(0, minX - padX), y = Math.max(0, minY - padY);
-    return { x, y, width: Math.min(project.width, maxX + 1 + padX) - x, height: Math.min(project.height, maxY + 1 + padY) - y };
+    exportRegion({ image, canvas, labelsLayer }, { x: 0, y: 0, width: project.width, height: project.height }, exportScale, 'letherel-mappa.png');
   }
   function areaExportChoice() {
     const state = project.states.find(item => item.id === $('#export-area-select').value);
-    const bounds = areaExportBounds(state, Number($('#export-margin').value));
+    const bounds = areaExportBounds(project, currentOwnerPixels, state, Number($('#export-margin').value));
     if (!bounds) return null;
     const requestedScale = Number($('#export-zoom').value);
     // Limit memory use for very large territories while keeping the chosen zoom when possible.
@@ -905,41 +849,6 @@
     $('#advanced-export-summary').textContent = !currentOwnerPixels ? 'Attendi il calcolo dei territori prima di esportare.'
       : !choice ? 'L’area selezionata non contiene territori visibili.'
         : `Ritaglio ${choice.bounds.width} × ${choice.bounds.height} px · PNG ${choice.bounds.width * choice.scale} × ${choice.bounds.height * choice.scale} px · zoom ${choice.scale}×${choice.scale < choice.requestedScale ? ' (limitato per le dimensioni del file)' : ''}.`;
-  }
-  function exportRegion(bounds, exportScale, filename) {
-    if (!image.complete || !image.naturalWidth) { alert('Attendi il caricamento della mappa.'); return; }
-    const { x, y, width, height } = bounds;
-    const out = document.createElement('canvas'); out.width = width * exportScale; out.height = height * exportScale;
-    const outCtx = out.getContext('2d');
-    if (!outCtx) { alert('Il ritaglio è troppo grande per il browser.'); return; }
-    // Smooth enlarged raster artwork; text and symbols are still drawn from SVG at export resolution.
-    outCtx.imageSmoothingEnabled = filename !== 'letherel-mappa.png' && exportScale > 2;
-    outCtx.imageSmoothingQuality = 'high';
-    outCtx.drawImage(image, x, y, width, height, 0, 0, out.width, out.height);
-    outCtx.drawImage(canvas, x, y, width, height, 0, 0, out.width, out.height);
-    const labelScale = exportScale >= 3 ? exportScale
-      : Math.max(exportScale, Math.min(3, Math.floor(Math.sqrt(32e6 / (width * height)))));
-    const exportLabels = labelsLayer.cloneNode(true);
-    exportLabels.removeAttribute('style');
-    exportLabels.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
-    exportLabels.setAttribute('width', String(width * labelScale));
-    exportLabels.setAttribute('height', String(height * labelScale));
-    const svg = new XMLSerializer().serializeToString(exportLabels);
-    const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-    const labelImage = new Image();
-    labelImage.onload = () => {
-      if (labelScale > exportScale) {
-        const sharpLabels = document.createElement('canvas');
-        sharpLabels.width = width * labelScale; sharpLabels.height = height * labelScale;
-        sharpLabels.getContext('2d').drawImage(labelImage, 0, 0);
-        outCtx.imageSmoothingEnabled = true; outCtx.imageSmoothingQuality = 'high';
-        outCtx.drawImage(sharpLabels, 0, 0, out.width, out.height);
-      } else outCtx.drawImage(labelImage, 0, 0, out.width, out.height);
-      URL.revokeObjectURL(svgUrl);
-      out.toBlob(blob => blob ? download(blob, filename) : alert('Impossibile creare il PNG a questa risoluzione.'), 'image/png');
-    };
-    labelImage.onerror = () => { URL.revokeObjectURL(svgUrl); alert('Non è stato possibile esportare le etichette.'); };
-    labelImage.src = svgUrl;
   }
   $('#add-state').addEventListener('click', () => { $('#state-name').value = ''; $('#state-dialog').showModal(); $('#state-name').focus(); });
   $('#state-form').addEventListener('submit', event => { if (event.submitter?.value === 'cancel') return; event.preventDefault(); const name = $('#state-name').value.trim(); if (!name) return; addState(name, $('#state-color').value); $('#state-dialog').close(); });
@@ -1015,7 +924,7 @@
     const slug = choice.state.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'area';
     $('#advanced-export-dialog').close();
-    exportRegion(choice.bounds, choice.scale, `letherel-${slug}-${choice.scale}x.png`);
+    exportRegion({ image, canvas, labelsLayer }, choice.bounds, choice.scale, `letherel-${slug}-${choice.scale}x.png`);
   });
   function zoomFromCenter(factor) {
     const rect = stage.getBoundingClientRect();
@@ -1065,7 +974,7 @@
   });
   window.addEventListener('blur', () => { spaceHeld = false; stage.classList.toggle('panning-ready', panMode); });
   $('#open-project').addEventListener('click', () => $('#project-upload').click());
-  $('#project-upload').addEventListener('change', event => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { project = parseProject(reader.result); normalizeStateColors(); selectedId = project.states[0]?.id || null; renderAll(); save(); } catch { alert('Il file non è un progetto Mapmaker valido.'); } }; reader.readAsText(file); event.target.value = ''; });
+  $('#project-upload').addEventListener('change', event => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { project = parseProject(reader.result); normalizeStateColors(project, presetStates, legacyPresetColors); selectedId = project.states[0]?.id || null; renderAll(); save(); } catch { alert('Il file non è un progetto Mapmaker valido.'); } }; reader.readAsText(file); event.target.value = ''; });
   window.addEventListener('resize', fitCanvas);
   image.addEventListener('load', () => {
     // Older projects can have the blue dots baked into their uploaded image.
@@ -1099,7 +1008,7 @@
       project.map = BASE_MAP;
       currentOwnerPixels = null;
       project.mapName = 'Letherel · Stati e confini';
-      restoreMissingAreaLabels();
+      restoreMissingAreaLabels(project, BASE_MAP, window.LETHEREL_MAPMAKER_BASE_LABELS);
       $('#canvas-label').textContent = project.mapName;
       $('#map-dimensions').textContent = `${project.width} × ${project.height} px`;
       image.dataset.source = BASE_MAP;
@@ -1116,7 +1025,7 @@
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved?.states && saved?.strokes && saved?.labels && (saved.states.length > 0 || saved.map)) {
       project = saved; if (project.map === './assets/territori-base.png') project.map = BASE_MAP;
-      normalizeStateColors();
+      normalizeStateColors(project, presetStates, legacyPresetColors);
       selectedId = project.states[0]?.id || null;
     }
   } catch { /* archivio locale non leggibile: usa il preset base */ }

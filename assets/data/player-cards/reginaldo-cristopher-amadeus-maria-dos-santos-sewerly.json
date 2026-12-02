@@ -1,0 +1,17 @@
+{
+  "nome": "Reginaldo Cristopher Amadeus Maria Dos Santos Sewerly",
+  "visible": false,
+  "characterType": "PG",
+  "playerName": "Vincenzo De Luca",
+  "ALive": true,
+  "simpleCard": false,
+  "classe": "Mago",
+  "razza": "Gnomo delle rocce",
+  "background": "",
+  "descrizione": [
+    "Di un ramo secondario di un ramo secondario dei Sewerly, Reginaldo è un mago gnomo dalla mascella squadrata e dal vocione inconfondibile. Va matto per gli enigmi e può incaponirsi per ore pur di risolverne uno. Gira per il Regno da dieci anni, su consiglio di un sedicente «psicologo», e trova ancora più semplice decifrare un incantesimo che attaccare bottone."
+  ],
+  "immagine": "./assets/personaggi/Players/Reginaldo Portrait.jpeg",
+  "imprese": [],
+  "song": null
+}

@@ -1,5 +1,7 @@
-const { escapeHtml, loadJson } = window.LetherelShared;
+const { escapeHtml, fetchJson, loadJson } = window.LetherelShared;
 const { collect: collectCharacterMissions, assignmentIds: characterMissionIds } = window.LetherelCharacterMissions;
+const { ContentCatalog, isVisible, isItemPreset, itemPresetData } = window.LetherelContent;
+const contentCatalog = new ContentCatalog(path => fetchJson("./" + path));
 const districts=["Distretto Rovere","Distretto Avorio","Distretto Berillo","Distretto Corniola","Distretto del Destino","Distretto delle Evocazioni","Distretto di Ferro","Distretto delle Giostre","Distretto Hex","Distretto Idra","Distretto Jinn","Distretto di Kalite","Distretto Lapislazzuli","Distretto del Marmo","Distretto delle Nymphae","Distretto d'Oro","Distretto di Platino","Distretto di Quarzo","Distretto Serrato","Distretto delle Tombe","Distretto Unicorno","Distretto di Vetro","Distretto dei Warlock","Distretto Xanto","Distretto Yucca","Distretto Zaffiro"];
 let roster={};
 let rosterReady=false;
@@ -16,7 +18,7 @@ const pages={
   <section class="page-intro"><div class="eyebrow">Nest</div><h1 class="page-title">Distretto Rovere</h1><p class="page-lede">Il distretto Rovere della città di Nest, è un distretto situato nella zona centrale della città, tra viuzze popolari nella piazza del distretto in passato veniva stoccato e accumulato legname, e divenne tradizione commerciarne diversi tipi, tra cui, principalmente, legno di Rovere.</p></section><p class="source-note">Come in tutti i distretti della Confraternita, ci sono sia membri di Rango 1 che di Rango 2.<br>Tradizionalmente, l'unico membro considerato di Rango 3 è il coordinatore del distretto.</p><nav class="page-actions rovere-actions" aria-label="Sezioni del Distretto Rovere"><a class="button" href="#cassa">Cassa distretto</a><a class="button secondary" href="#bacheca">Bacheca</a><a class="button secondary" href="#taverna">Giochi da Taverna</a></nav>${Object.keys(roster).map(rank=>`<section class="rank-block"><h2 class="rank-title">${rank==='3'?'Coordinatore':rank==='0'?'Rango 0, Affiliati':`Rango ${rank}`}</h2><div class="roster-grid" data-roster-rank="${rank}"></div></section>`).join("")}`},
  personaggi:{label:"Altri NPC",render:()=>`<section class="page-intro"><h1 class="page-title">Altri NPC</h1></section><div data-character-missions></div>`},
  taverna:{label:"Giochi da taverna",render:()=>`<section class="page-intro"><div class="eyebrow">Distretto Rovere</div><h1 class="page-title">Giochi da taverna</h1></section><div class="game-tabs" role="tablist" aria-label="Giochi da taverna">${games.map((g,i)=>`<button class="game-tab" role="tab" id="tab-${i}" aria-controls="gamePanel" aria-selected="${i===0}" data-game="${i}">${g.name}</button>`).join("")}</div><section class="game-panel" id="gamePanel" role="tabpanel" aria-labelledby="tab-0"></section>`},
- calendario:{label:"Calendario",render:()=>window.LetherelSitePages.renderCalendarPage(calendarData)},
+ calendario:{label:"Calendario",render:()=>window.LetherelSitePages.renderCalendarPage(calendarData, adventureData)},
  regno:{label:"Storia di Letherel",render:()=>`<article class="world-copy world-map-page">${window.regnoContent||""}</article>`},
  luoghi:{label:"Luoghi del mondo",render:()=>window.LetherelSitePages.renderPlacesPage(places)},
  avventure:{label:"Avventure",render:()=>window.LetherelSitePages.renderAdventurePage(adventureData, adventureParticipantHref)},
@@ -80,7 +82,7 @@ function slugify(value){return value.toLocaleLowerCase("it").normalize("NFD").re
 function characterAnchor(name){return `personaggio-${slugify(name)}`;}
 function houseAnchor(name){return `casata-${slugify(name)}`;}
 function splitLongLoreParagraphs(root){root.querySelectorAll("p").forEach(paragraph=>{if(paragraph.children.length||paragraph.textContent.length<700)return;const sentences=paragraph.textContent.match(/[^.!?]+[.!?]+(?:[”’"])?|[^.!?]+$/g)||[paragraph.textContent];if(sentences.length<4)return;const chunks=[];let chunk="";for(const sentence of sentences){chunk+=sentence;if(chunk.length>=420){chunks.push(chunk.trim());chunk="";}}if(chunk.trim())chunks.push(chunk.trim());if(chunks.length<2)return;const fragment=document.createDocumentFragment();for(const text of chunks){const p=document.createElement("p");p.textContent=text;fragment.append(p);}paragraph.replaceWith(fragment);});}
-function linkLoreReferences(root){const characterNames=Object.values(roster).flat(),houseNames=houses.map(house=>house.name),targets=[...characterNames.map(name=>({name,href:`#rovere/${characterAnchor(name)}`})),...houseNames.map(name=>({name,href:`#casate/${houseAnchor(name)}`}))].sort((a,b)=>b.name.length-a.name.length);root.querySelectorAll("a[href^='#']").forEach(link=>{const raw=link.textContent.trim(),label=raw.includes("|")?raw.slice(raw.lastIndexOf("|")+1).trim():raw;link.textContent=label;const character=characterNames.find(name=>name.toLocaleLowerCase("it")===label.toLocaleLowerCase("it")),house=houseNames.find(name=>name.toLocaleLowerCase("it")===label.toLocaleLowerCase("it"));if(character)link.href=`#rovere/${characterAnchor(character)}`;else if(house)link.href=`#casate/${houseAnchor(house)}`;});if(!targets.length)return;const pattern=new RegExp(targets.map(item=>item.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"giu"),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){if(!node.nodeValue.trim()||node.parentElement.closest("a,script,style,h1,h2,h3,h4,nav,button,.house-copy > strong"))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}}),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){const text=node.nodeValue,fragment=document.createDocumentFragment();let cursor=0,match;pattern.lastIndex=0;while((match=pattern.exec(text))){if(match.index>cursor)fragment.append(document.createTextNode(text.slice(cursor,match.index)));const target=targets.find(item=>item.name.toLocaleLowerCase("it")===match[0].toLocaleLowerCase("it"));if(target){const a=document.createElement("a");a.href=target.href;a.textContent=match[0];fragment.append(a);}else fragment.append(document.createTextNode(match[0]));cursor=match.index+match[0].length;}if(cursor){if(cursor<text.length)fragment.append(document.createTextNode(text.slice(cursor)));node.replaceWith(fragment);}}}
+function linkLoreReferences(root){const characterNames=Object.values(roster).flat().filter(name => { const card = window.roverePlayerCards?.[playerNameKey(name)]; return card && isVisible(card); }),houseNames=houses.map(house=>house.name),targets=[...characterNames.map(name=>({name,href:`#rovere/${characterAnchor(name)}`})),...houseNames.map(name=>({name,href:`#casate/${houseAnchor(name)}`}))].sort((a,b)=>b.name.length-a.name.length);root.querySelectorAll("a[href^='#']").forEach(link=>{const raw=link.textContent.trim(),label=raw.includes("|")?raw.slice(raw.lastIndexOf("|")+1).trim():raw;link.textContent=label;const character=characterNames.find(name=>name.toLocaleLowerCase("it")===label.toLocaleLowerCase("it")),house=houseNames.find(name=>name.toLocaleLowerCase("it")===label.toLocaleLowerCase("it"));if(character)link.href=`#rovere/${characterAnchor(character)}`;else if(house)link.href=`#casate/${houseAnchor(house)}`;});if(!targets.length)return;const pattern=new RegExp(targets.map(item=>item.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"giu"),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){if(!node.nodeValue.trim()||node.parentElement.closest("a,script,style,h1,h2,h3,h4,nav,button,.house-copy > strong"))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}}),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){const text=node.nodeValue,fragment=document.createDocumentFragment();let cursor=0,match;pattern.lastIndex=0;while((match=pattern.exec(text))){if(match.index>cursor)fragment.append(document.createTextNode(text.slice(cursor,match.index)));const target=targets.find(item=>item.name.toLocaleLowerCase("it")===match[0].toLocaleLowerCase("it"));if(target){const a=document.createElement("a");a.href=target.href;a.textContent=match[0];fragment.append(a);}else fragment.append(document.createTextNode(match[0]));cursor=match.index+match[0].length;}if(cursor){if(cursor<text.length)fragment.append(document.createTextNode(text.slice(cursor)));node.replaceWith(fragment);}}}
 function renderGame(index=0){const game=games[index],detail=window.tavernaContent[index],images=detail?.images||[],galleryMarkup=images.map(image=>`<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt||game.name)}" loading="lazy">`).join(""),gallery=galleryMarkup?`<div class="game-gallery${images.length===1?' single-image':''}">${galleryMarkup}</div>`:"",panel=document.getElementById("gamePanel");if(!panel)return;panel.setAttribute("aria-labelledby",`tab-${index}`);panel.innerHTML=`<div class="eyebrow">${game.name}</div><h2>${game.name}</h2>${gallery}${(detail?.sections||[]).map(section=>`<section class="game-section">${section.title?`<h3>${escapeHtml(section.title)}</h3>`:''}${(section.text||[]).map(line=>`<p>${escapeHtml(line)}</p>`).join("")}${section.images?.length?`<div class="game-gallery${section.images.length===1?" single-image":""}">${section.images.map(image=>`<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt||game.name)}" loading="lazy">`).join("")}</div>`:""}${section.list?.length?`<ul>${section.list.map(line=>`<li>${escapeHtml(line)}</li>`).join("")}</ul>`:''}${(section.after||[]).map(line=>`<p>${escapeHtml(line)}</p>`).join("")}</section>`).join("")}`;document.querySelectorAll(".game-tab").forEach((tab,i)=>tab.setAttribute("aria-selected",String(i===index)));}
 function playerNameKey(value){return String(value||"").toLocaleLowerCase("it").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/'\s+/g,"'").replace(/\s+/g," ").trim();}
 function renderRovereRoster(root) {
@@ -93,6 +95,7 @@ function renderRovereRoster(root) {
         console.warn("[player-cards] JSON mancante per " + name + ".");
         continue;
       }
+      if (!isVisible(player)) continue;
       const options = { anchor: characterAnchor(name) };
       if (player.simpleCard === true) {
         if (!simpleGrid) {
@@ -107,29 +110,17 @@ function renderRovereRoster(root) {
         insertCard(container, player, options);
       }
     }
+    if (!container.childElementCount) container.closest(".rank-block").hidden = true;
   }
 }
 const playerCardsByFile = new Map();
 
 async function loadPlayerCardData() {
-  const loadOptions = { cache: "no-store" };
   try {
-    const response = await fetch("./assets/data/player-cards/index.json", loadOptions);
-    if (!response.ok) throw new Error(`Manifest JSON non disponibile (HTTP ${response.status}).`);
-    const files = await response.json();
-    if (!Array.isArray(files)) throw new Error("Il manifest delle schede giocatore non contiene un elenco.");
-    const entries = await Promise.all(files.map(async file => {
-      try {
-        const result = await fetch("./assets/data/player-cards/" + file, loadOptions);
-        if (!result.ok) throw new Error(`HTTP ${result.status}`);
-        return [file, await result.json()];
-      } catch (error) {
-        console.warn(`[player-cards] Impossibile caricare ${file}.`, error);
-        return [file, null];
-      }
-    }));
-    for (const [file, player] of entries) {
-      if (player?.nome) playerCardsByFile.set(file, player);
+    const { entries } = await contentCatalog.characters();
+    for (const { file, data: player, error } of entries) {
+      if (error) console.warn(`[player-cards] Impossibile caricare ${file}.`, error);
+      else if (player?.nome) playerCardsByFile.set(file, player);
     }
   } catch (error) {
     console.warn("[player-cards] Schede JSON non caricate.", error);
@@ -138,7 +129,9 @@ async function loadPlayerCardData() {
 }
 
 function adventureParticipantHref(file, adventureId) {
+  if (!window.roverePlayerCards) return null;
   const player = playerCardsByFile.get(file);
+  if (!isVisible(player)) return null;
   if (!player) return "";
   const assigned = characterMissionIds(player);
   const visible = collectCharacterMissions(adventureData).filter(mission =>
@@ -149,7 +142,9 @@ function adventureParticipantHref(file, adventureId) {
   const key = playerNameKey(player.nome);
   const rosterName = Object.values(roster).flat().find(name => playerNameKey(name) === key);
   if (rosterName) return `#rovere/${encodeURIComponent(characterAnchor(rosterName))}`;
-  return visible.length ? missionUrl(visible[0].id) : "";
+  if (visible.length) return missionUrl(visible[0].id);
+  const place = places.find(entry => !Object.hasOwn(pages, entry.id) && Array.isArray(entry.characters) && entry.characters.includes(file));
+  return place ? `#${encodeURIComponent(place.id)}/${encodeURIComponent(characterAnchor(player.nome))}` : "";
 }
 
 function missionCharacterAnchor(id, name) {
@@ -160,7 +155,7 @@ let rovereRenderRevision=0;
 function ensurePlayerCardData(){if(window.roverePlayerCards)return Promise.resolve();if(!playerCardDataPromise)playerCardDataPromise=loadPlayerCardData();return playerCardDataPromise;}
 
 function renderMissionCharacters(root) {
-  const cards = Object.values(window.roverePlayerCards || {});
+  const cards = Object.values(window.roverePlayerCards || {}).filter(isVisible);
   const missions = collectCharacterMissions(adventureData).filter(mission => mission.showInMissionCharacters);
   const archive = root.querySelector("[data-character-missions]");
   if (!missions.length) {
@@ -191,7 +186,10 @@ function renderMissionCharacters(root) {
     }
   }
 }
-async function loadRosterData(){roster=await loadJson("./assets/data/player-cards/roster.json",{context:"player-cards",resource:"Roster",validate:data=>!!data&&typeof data==="object"&&!Array.isArray(data),invalidMessage:"Il roster JSON non contiene i ranghi.",fallback:{}});}
+async function loadRosterData() {
+  try { roster = await contentCatalog.read("roster"); }
+  catch (error) { console.warn("[roster] JSON non caricato.", error); }
+}
 async function loadCalendarData(){calendarData=await loadJson("./assets/data/calendario.json",{context:"calendario",resource:"Calendario",validate:data=>!!data&&typeof data==="object"&&Array.isArray(data.timeline),invalidMessage:"Il JSON del calendario non contiene gli elementi della timeline.",fallback:{currentLabel:"Tempo attuale",timeline:[]}});}
 
 async function loadInfoData(){infoData=await loadJson("./assets/data/info.json",{context:"info",resource:"Info",validate:data=>!!data&&typeof data.title==="string"&&Array.isArray(data.sections),invalidMessage:"Il JSON di Info non contiene titolo e sottosezioni.",fallback:{title:"Regole aggiuntive",sections:[]}});}
@@ -200,16 +198,14 @@ let places = [];
 const placesById = new Map();
 
 async function loadPlaceItemPresets() {
-  const data = await loadJson("./local-admin/schede-stampabili.json", {
-    context: "oggetti dei luoghi",
-    validate: data => Array.isArray(data) || Array.isArray(data?.presets),
-    invalidMessage: "Il JSON delle carte non contiene l'elenco dei preset.",
-    fallback: []
-  });
-  const presets = Array.isArray(data) ? data : data.presets;
-  return new Map(presets.filter(preset =>
-    preset?.id && ["equipaggiamento", "risorsa"].includes(preset.type) && preset.data?.name
-  ).map(preset => [preset.id, preset]));
+  try {
+    const presets = await contentCatalog.presets();
+    return new Map(presets.filter(preset => isItemPreset(preset) && preset.data.name)
+      .map(preset => [preset.id, preset]));
+  } catch (error) {
+    console.warn("[oggetti dei luoghi] Preset non caricati.", error);
+    return new Map();
+  }
 }
 
 async function loadPlacesData() {
@@ -226,7 +222,7 @@ async function loadPlacesData() {
     if (!Array.isArray(place.items)) return place;
     const items = place.items.map(item => {
       const preset = presets.get(item?.presetId);
-      return preset ? { ...item, data: { ...preset.data, type: preset.type } } : item;
+      return preset ? { ...item, data: itemPresetData(preset) } : item;
     });
     return { ...place, items };
   });
@@ -238,18 +234,159 @@ function renderPlaceCharacters(root, place) {
   if (!grid) return;
   for (const file of place.characters) {
     const card = playerCardsByFile.get(file);
-    if (card) window.insertPlayerCard(grid, { ...card, simpleCard: true }, { anchor: characterAnchor(card.nome) });
+    if (card && isVisible(card)) window.insertPlayerCard(grid, { ...card, simpleCard: true }, { anchor: characterAnchor(card.nome) });
   }
   grid.parentElement.hidden = !grid.childElementCount;
 }
 
-async function loadAdventuresData(){adventureData=await loadJson("./assets/data/avventure.json",{context:"avventure",resource:"Avventure",validate:data=>!!data&&Array.isArray(data.adventures),invalidMessage:"Il JSON delle Avventure non contiene l’elenco adventures.",fallback:{district:"Distretto Rovere",title:"Avventure",adventures:[]}});}
+async function loadAdventuresData() {
+  try { adventureData = await contentCatalog.read("adventures"); }
+  catch (error) { console.warn("[adventures] JSON non caricato.", error); }
+}
 function formatAudioTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return "0:00";const minutes=Math.floor(seconds/60),remainder=String(Math.floor(seconds%60)).padStart(2,"0");return `${minutes}:${remainder}`;}
 function updateMoodPlayer(player){const audio=player.querySelector(".mood-audio"),button=player.querySelector(".mood-play"),seek=player.querySelector(".mood-seek"),current=player.querySelector(".mood-current"),total=player.querySelector(".mood-total"),playing=!audio.paused,duration=Number.isFinite(audio.duration)?audio.duration:0,progress=duration?audio.currentTime/duration:0;button.innerHTML=`<span aria-hidden="true">${playing?"Ⅱ":"▶"}</span>`;button.setAttribute("aria-label",`${playing?"Metti in pausa":"Riproduci"} Mood Song: ${player.dataset.character}`);button.setAttribute("aria-pressed",String(playing));player.classList.toggle("is-playing",playing);seek.value=String(Math.round(progress*1000));seek.disabled=!duration;seek.style.setProperty("--audio-progress",`${progress*100}%`);current.textContent=formatAudioTime(audio.currentTime);total.textContent=formatAudioTime(duration);}
 function bindMoodPlayers(root){const players=[...root.querySelectorAll(".mood-player")];players.forEach(player=>{const audio=player.querySelector(".mood-audio"),update=()=>updateMoodPlayer(player),info=player.querySelector(".mood-info"),popup=player.querySelector(".mood-song-popup");let dismissTimer;const hidePopup=()=>{clearTimeout(dismissTimer);popup.hidden=true;info.setAttribute("aria-expanded","false");},scheduleHide=()=>{clearTimeout(dismissTimer);dismissTimer=setTimeout(hidePopup,1000);},showPopup=()=>{clearTimeout(dismissTimer);popup.hidden=false;info.setAttribute("aria-expanded","true");};audio.addEventListener("play",()=>{players.forEach(other=>{const otherAudio=other.querySelector(".mood-audio");if(otherAudio!==audio)otherAudio.pause();});update();});["pause","timeupdate","loadedmetadata","durationchange","ended"].forEach(type=>audio.addEventListener(type,update));info.addEventListener("click",event=>{event.stopPropagation();popup.hidden?showPopup():hidePopup();});info.addEventListener("mouseleave",scheduleHide);popup.addEventListener("mouseenter",()=>clearTimeout(dismissTimer));popup.addEventListener("mouseleave",scheduleHide);popup.addEventListener("click",event=>event.stopPropagation());player.querySelector(".mood-play").addEventListener("click",async()=>{hidePopup();if(audio.paused){try{await audio.play();}catch{update();}}else audio.pause();});player.querySelector(".mood-seek").addEventListener("input",event=>{if(audio.duration)audio.currentTime=(Number(event.currentTarget.value)/1000)*audio.duration;});update();});if(!document.body.dataset.moodPopupCloseBound){document.body.dataset.moodPopupCloseBound="true";document.addEventListener("click",event=>{if(event.target.closest?.(".mood-info, .mood-song-popup"))return;document.querySelectorAll(".mood-song-popup:not([hidden])").forEach(popup=>{popup.hidden=true;popup.closest(".mood-player")?.querySelector(".mood-info")?.setAttribute("aria-expanded","false");});});document.addEventListener("keydown",event=>{if(event.key==="Escape")document.querySelectorAll(".mood-song-popup:not([hidden])").forEach(popup=>{popup.hidden=true;popup.closest(".mood-player")?.querySelector(".mood-info")?.setAttribute("aria-expanded","false");});});}}
 function removeObsidianFooter(root){root.querySelectorAll("h1,h2,h3,h4").forEach(heading=>{if(!/^collegamenti$/i.test(heading.textContent.trim()))return;let item=heading.nextElementSibling;while(item&&!/^H[1-4]$/.test(item.tagName)){const next=item.nextElementSibling;item.remove();item=next;}heading.remove();});root.querySelectorAll("p").forEach(paragraph=>{if(!/^tags?\s*:/i.test(paragraph.textContent.trim()))return;const divider=paragraph.previousElementSibling;if(divider?.matches("p")&&/^[-—_]{3,}$/.test(divider.textContent.trim()))divider.remove();paragraph.remove();});}
 function closeMenu(){document.getElementById("sidebar").classList.remove("open");document.getElementById("sidebarScrim").classList.remove("show");document.getElementById("menuButton").setAttribute("aria-expanded","false");}
-function render(){if(!rosterReady)return;const renderRevision=++rovereRenderRevision;let hash,anchorTarget="";const rawRoute=location.hash.slice(1)||"confraternita",separator=rawRoute.indexOf("/");try{hash=decodeURIComponent(separator<0?rawRoute:rawRoute.slice(0,separator));if(separator>=0&&["regno","rovere","casate","personaggi"].includes(hash))anchorTarget=decodeURIComponent(rawRoute.slice(separator+1));}catch{hash="confraternita";anchorTarget="";}const place=Object.hasOwn(pages,hash)?null:placesById.get(hash);const page=place?{label:place.name,render:()=>window.LetherelSitePages.renderPlacePage(place,item=>renderCassaItem(item,{showOwner:false,useSiteFrame:true}))}:pages[hash]||pages.confraternita;content.querySelectorAll(".mood-audio").forEach(audio=>audio.pause());content.innerHTML=page.render();if(place&&Array.isArray(place.characters)&&place.characters.length){ensurePlayerCardData().then(()=>{if(renderRevision===rovereRenderRevision)renderPlaceCharacters(content,place);});}if(hash==="avventure"&&!window.roverePlayerCards&&adventureData.adventures.some(adventure=>Array.isArray(adventure.participants)&&adventure.participants.some(person=>person?.characterRef))){ensurePlayerCardData().then(()=>{if(renderRevision===rovereRenderRevision)content.innerHTML=page.render();});}if(hash==="bacheca")window.LetherelBacheca.render(content,()=>renderRevision===rovereRenderRevision);if(hash==="rovere"){ensurePlayerCardData().then(()=>{if(renderRevision!==rovereRenderRevision)return;renderRovereRoster(content);bindMoodPlayers(content);if(anchorTarget)requestAnimationFrame(()=>document.getElementById(anchorTarget)?.scrollIntoView({behavior:"smooth",block:"start"}));});}else if(hash==="personaggi"){ensurePlayerCardData().then(()=>{if(renderRevision!==rovereRenderRevision)return;renderMissionCharacters(content);if(anchorTarget)requestAnimationFrame(()=>document.getElementById(anchorTarget)?.scrollIntoView({behavior:"smooth",block:"start"}));});}else bindMoodPlayers(content);removeObsidianFooter(content);if(hash==="confraternita"){const lore=content.querySelector(".lore-copy"),origins=[...lore.querySelectorAll("h2")].find(heading=>/^origini$/i.test(heading.textContent.trim())),current=[...lore.querySelectorAll("h2")].find(heading=>/^organizzazione attuale$/i.test(heading.textContent.trim())),intro=current?.nextElementSibling,location=intro?.nextElementSibling;if(origins&&location?.tagName==="P"){const art=document.createElement("img"),image=window.siteImages.inline?.regnoFondazione;art.className="confraternity-foundation-art";art.src=image?.src||"./assets/regno/regno-fondazione-confraternita.png";art.alt=image?.alt||"La fondazione della Confraternita tra le rovine.";art.loading="lazy";origins.after(art);const crest=document.createElement("img");crest.className="confraternity-current-crest";crest.src="./assets/salvati/Confraternita.png";crest.alt="Stemma della Confraternita";location.before(crest);}}if(hash==="regno"){const world=content.querySelector(".world-copy"),rawIndex=world?.querySelector(":scope > p");world?.querySelectorAll("[data-inline-image]").forEach(marker=>{const image=window.siteImages.inline?.[marker.dataset.inlineImage];if(!image)return;const figure=document.createElement("img");figure.className="lore-inline-image lore-inline-image-"+(image.align||"right")+(image.size?" lore-inline-image-"+image.size:"");figure.src=image.src;figure.alt=image.alt||"";figure.loading="lazy";marker.replaceWith(figure);});world?.querySelectorAll("[data-image-placeholder]").forEach(marker=>{const figure=document.createElement("div");figure.className="image-placeholder world-image-placeholder"+(marker.dataset.align?" lore-inline-image lore-inline-image-"+marker.dataset.align:"");figure.setAttribute("role","img");figure.setAttribute("aria-label",marker.dataset.imagePlaceholder||"Immagine del Regno di Letherel");marker.replaceWith(figure);});if(rawIndex?.textContent.trim().startsWith("###### Indice")){const links=[...rawIndex.querySelectorAll("a")],nav=document.createElement("nav");nav.className="world-index";nav.setAttribute("aria-label","Indice del Regno");nav.innerHTML=`<h2>Indice</h2><ol>${links.map(link=>{const target=(link.getAttribute("href")||"").replace(/^#/ ,"").split("|").pop().trim();return `<li><a href="#regno/${encodeURIComponent(target)}">${link.textContent.replace(/^\s*\d+\.\s*/,"").split("|").pop().trim()}</a></li>`;}).join("")}</ol>`;rawIndex.replaceWith(nav);}}content.querySelectorAll(".world-copy, .lore-copy, .member-description, .member-achievements, .house-copy").forEach(loreRoot=>{splitLongLoreParagraphs(loreRoot);linkLoreReferences(loreRoot);});crumb.textContent=page.label;document.title=`${page.label} · Letherel`;document.querySelectorAll("[data-route]").forEach(link=>link.classList.toggle("active",link.dataset.route===hash));if(hash==="taverna")renderGame(0);closeMenu();content.focus({preventScroll:true});if(anchorTarget&&hash!=="rovere"&&hash!=="personaggi")requestAnimationFrame(()=>document.getElementById(anchorTarget)?.scrollIntoView({behavior:"smooth",block:"start"}));}
+function parseRoute(raw = location.hash.slice(1)) {
+  const separator = raw.indexOf("/");
+  try {
+    const page = decodeURIComponent(separator < 0 ? raw : raw.slice(0, separator)) || "confraternita";
+    const anchor = separator < 0 ? "" : decodeURIComponent(raw.slice(separator + 1));
+    return { page, anchor };
+  } catch {
+    return { page: "confraternita", anchor: "" };
+  }
+}
+
+function scrollToAnchor(anchor, revision) {
+  if (!anchor) return;
+  requestAnimationFrame(() => {
+    if (revision === rovereRenderRevision) {
+      document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+}
+
+function decorateConfraternity() {
+  const lore = content.querySelector(".lore-copy");
+  if (!lore) return;
+  const headings = [...lore.querySelectorAll("h2")];
+  const origins = headings.find(heading => /^origini$/i.test(heading.textContent.trim()));
+  const current = headings.find(heading => /^organizzazione attuale$/i.test(heading.textContent.trim()));
+  const location = current?.nextElementSibling?.nextElementSibling;
+  if (!origins || location?.tagName !== "P") return;
+
+  const image = window.siteImages.inline?.regnoFondazione;
+  const art = document.createElement("img");
+  art.className = "confraternity-foundation-art";
+  art.src = image?.src || "./assets/regno/regno-fondazione-confraternita.png";
+  art.alt = image?.alt || "La fondazione della Confraternita tra le rovine.";
+  art.loading = "lazy";
+  origins.after(art);
+
+  const crest = document.createElement("img");
+  crest.className = "confraternity-current-crest";
+  crest.src = "./assets/salvati/Confraternita.png";
+  crest.alt = "Stemma della Confraternita";
+  location.before(crest);
+}
+
+function decorateWorld() {
+  const world = content.querySelector(".world-copy");
+  if (!world) return;
+  const rawIndex = world.querySelector(":scope > p");
+  world.querySelectorAll("[data-inline-image]").forEach(marker => {
+    const image = window.siteImages.inline?.[marker.dataset.inlineImage];
+    if (!image) return;
+    const figure = document.createElement("img");
+    figure.className = `lore-inline-image lore-inline-image-${image.align || "right"}`;
+    if (image.size) figure.classList.add(`lore-inline-image-${image.size}`);
+    figure.src = image.src;
+    figure.alt = image.alt || "";
+    figure.loading = "lazy";
+    marker.replaceWith(figure);
+  });
+  world.querySelectorAll("[data-image-placeholder]").forEach(marker => {
+    const figure = document.createElement("div");
+    figure.className = "image-placeholder world-image-placeholder";
+    if (marker.dataset.align) figure.classList.add("lore-inline-image", `lore-inline-image-${marker.dataset.align}`);
+    figure.setAttribute("role", "img");
+    figure.setAttribute("aria-label", marker.dataset.imagePlaceholder || "Immagine del Regno di Letherel");
+    marker.replaceWith(figure);
+  });
+  if (!rawIndex?.textContent.trim().startsWith("###### Indice")) return;
+  const nav = document.createElement("nav");
+  nav.className = "world-index";
+  nav.setAttribute("aria-label", "Indice del Regno");
+  nav.innerHTML = "<h2>Indice</h2><ol></ol>";
+  const list = nav.querySelector("ol");
+  for (const link of rawIndex.querySelectorAll("a")) {
+    const target = (link.getAttribute("href") || "").replace(/^#/, "").split("|").pop().trim();
+    const item = document.createElement("li");
+    const indexLink = document.createElement("a");
+    indexLink.href = `#regno/${encodeURIComponent(target)}`;
+    indexLink.textContent = link.textContent.replace(/^\s*\d+\.\s*/, "").split("|").pop().trim();
+    item.append(indexLink);
+    list.append(item);
+  }
+  rawIndex.replaceWith(nav);
+}
+
+function decorateLore(hash) {
+  if (hash === "confraternita") decorateConfraternity();
+  if (hash === "regno") decorateWorld();
+  content.querySelectorAll(".world-copy, .lore-copy, .member-description, .member-achievements, .house-copy")
+    .forEach(root => {
+      splitLongLoreParagraphs(root);
+      linkLoreReferences(root);
+    });
+}
+
+let previousRoute = "";
+
+async function render() {
+  if (!rosterReady) return;
+  const revision = ++rovereRenderRevision;
+  const isCurrent = () => revision === rovereRenderRevision;
+  previousRoute = location.hash.slice(1);
+  const { page: hash, anchor } = parseRoute();
+  const place = Object.hasOwn(pages, hash) ? null : placesById.get(hash);
+  const page = place
+    ? { label: place.name, render: () => window.LetherelSitePages.renderPlacePage(place,
+        item => renderCassaItem(item, { showOwner: false, useSiteFrame: true })) }
+    : pages[hash] || pages.confraternita;
+
+  content.querySelectorAll(".mood-audio").forEach(audio => audio.pause());
+  const hasAdventureReferences = hash === "avventure" && adventureData.adventures.some(adventure =>
+    Array.isArray(adventure.participants) && adventure.participants.some(person => person?.characterRef));
+  content.innerHTML = page.render();
+  removeObsidianFooter(content);
+  crumb.textContent = page.label;
+  document.title = `${page.label} · Letherel`;
+  document.querySelectorAll("[data-route]").forEach(link => link.classList.toggle("active", link.dataset.route === hash));
+  closeMenu();
+  content.focus({ preventScroll: true });
+
+  if (hash === "bacheca") window.LetherelBacheca.render(content, isCurrent);
+  if (hash === "taverna") renderGame(0);
+
+  const hasPlaceCharacters = Array.isArray(place?.characters) && place.characters.length > 0;
+  const hasLore = Boolean(content.querySelector(".world-copy, .lore-copy, .member-description, .member-achievements, .house-copy"));
+  if (hash === "rovere" || hash === "personaggi" || hasPlaceCharacters || hasAdventureReferences || hasLore) {
+    await ensurePlayerCardData();
+    if (!isCurrent()) return;
+  }
+  if (hash === "rovere") renderRovereRoster(content);
+  if (hash === "personaggi") renderMissionCharacters(content);
+  if (hasPlaceCharacters) renderPlaceCharacters(content, place);
+  if (hasAdventureReferences) content.innerHTML = page.render();
+
+  decorateLore(hash);
+  bindMoodPlayers(content);
+  scrollToAnchor(anchor, revision);
+}
+
 function initRovereMenu(){
   const group=document.getElementById("rovereNavGroup"),toggle=group.querySelector(".nav-group-toggle");
   let openTimer,closeTimer;
@@ -264,5 +401,43 @@ function initRovereMenu(){
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&group.classList.contains("is-open")){const returnFocus=toggle.offsetParent===null?group.querySelector(".nav-group-label>a"):toggle;returnFocus.focus();close();}});
 }
 window.addEventListener("hashchange",render);
-window.addEventListener("popstate",render);
-window.addEventListener("DOMContentLoaded",async()=>{await Promise.all([loadRosterData(),loadCalendarData(),loadInfoData(),loadCassaData(),loadAdventuresData(),loadPlacesData()]);rosterReady=true;initRovereMenu();render();document.getElementById("menuButton").addEventListener("click",()=>{const sidebar=document.getElementById("sidebar"),open=sidebar.classList.toggle("open");document.getElementById("sidebarScrim").classList.toggle("show",open);document.getElementById("menuButton").setAttribute("aria-expanded",String(open));});document.getElementById("sidebarScrim").addEventListener("click",closeMenu);content.addEventListener("click",event=>{const worldLink=event.target.closest("#content a[href^='#']");if(worldLink){const href=(worldLink.getAttribute("href")||"").replace(/^#/ ,"");let targetPage,target;if(Object.hasOwn(pages,href)||placesById.has(href)){event.preventDefault();history.pushState(null,"",`#${href}`);render();return;}if(href.includes("/")){[targetPage,target]=href.split(/\/(.+)/,2);}else if(worldLink.closest(".world-copy, .world-index")){targetPage="regno";target=href;}if(targetPage&&["regno","rovere","casate","personaggi"].includes(targetPage)){event.preventDefault();const anchorId=decodeURIComponent(target);history.pushState(null,"",`#${targetPage}/${encodeURIComponent(anchorId)}`);const heading=targetPage==="personaggi"&&content.querySelector("[data-character-missions]")&&document.getElementById(anchorId);if(heading)heading.scrollIntoView({behavior:"smooth",block:"start"});else render();return;}}const tab=event.target.closest(".game-tab");if(tab)renderGame(Number(tab.dataset.game));});});
+window.addEventListener("DOMContentLoaded", async () => {
+  await Promise.all([loadRosterData(), loadCalendarData(), loadInfoData(), loadCassaData(), loadAdventuresData(), loadPlacesData()]);
+  rosterReady = true;
+  initRovereMenu();
+  render();
+  const menuButton = document.getElementById("menuButton");
+  menuButton.addEventListener("click", () => {
+    const open = document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("sidebarScrim").classList.toggle("show", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+  });
+  document.getElementById("sidebarScrim").addEventListener("click", closeMenu);
+  content.addEventListener("click", event => {
+    const link = event.target.closest("a[href^='#']");
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      const raw = link.hash.slice(1);
+      const route = parseRoute(raw);
+      if (raw && !raw.includes("/") && link.closest(".world-copy, .world-index")
+          && !Object.hasOwn(pages, route.page) && !placesById.has(route.page)) {
+        event.preventDefault();
+        const target = parseRoute(`regno/${raw}`).anchor;
+        history.pushState(null, "", `#regno/${encodeURIComponent(target)}`);
+        render();
+        return;
+      }
+      if (Object.hasOwn(pages, route.page) || placesById.has(route.page)) {
+        event.preventDefault();
+        history.pushState(null, "", link.hash);
+        const anchor = route.page === parseRoute(previousRoute).page && document.getElementById(route.anchor);
+        if (anchor) {
+          previousRoute = link.hash.slice(1);
+          scrollToAnchor(route.anchor, rovereRenderRevision);
+        } else render();
+        return;
+      }
+    }
+    const tab = event.target.closest(".game-tab");
+    if (tab) renderGame(Number(tab.dataset.game));
+  });
+});

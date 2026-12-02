@@ -1,9 +1,10 @@
 (() => {
-  const manifestPath = "assets/data/player-cards/index.json";
-  const rosterPath = "assets/data/player-cards/roster.json";
-  const adventuresPath = "assets/data/avventure.json";
-  const placesPath = "assets/data/luoghi.json";
+  const { documents, characterPath, isVisible } = window.LetherelContent;
+  const { escapeHtml } = window.LetherelShared;
+  const visibilityButton = window.LetherelVisibilityButton;
+  const rosterPath = documents.roster.path;
   const { collect, assignmentIds, sortCharacters } = window.LetherelCharacterMissions;
+  const { normalize, saveCharacter, removeCharacter } = window.LetherelCharacterStore;
   const form = document.getElementById("player-form");
   const list = document.getElementById("player-list");
   const count = document.getElementById("player-count");
@@ -14,6 +15,10 @@
   const cancelButton = document.getElementById("player-cancel");
   const simpleCardToggle = form.elements.namedItem("simpleCard");
   const subtitleInput = form.elements.namedItem("sottotitolo");
+  const visibilityInput = form.elements.namedItem("visible");
+  const characterTypeInput = form.elements.namedItem("characterType");
+  const playerNameInput = form.elements.namedItem("playerName");
+  const playerNameField = document.getElementById("player-name-field");
   const destination = form.elements.namedItem("destinazione");
   const rankInput = form.elements.namedItem("rango");
   const rankField = document.getElementById("player-rank-field");
@@ -21,27 +26,12 @@
   const missionCheckboxes = extraMissions.querySelector("div");
   const importInput = document.getElementById("player-import");
   const fullCardFields = [...form.querySelectorAll("[data-full-card-field]")];
-  let manifest = [];
   let roster = {};
   let players = [];
   let editingFile = null;
+  let editingSnapshot;
   let adventures;
   let missions = [];
-
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[character]));
-  }
-
-  function normalize(value) {
-    return String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
-  }
-
-  function slugify(value) {
-    return normalize(value).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  }
 
   function lines(value) {
     return String(value ?? "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
@@ -62,6 +52,12 @@
       field.hidden = simple;
       field.querySelectorAll("input, select, textarea, button").forEach(control => { control.disabled = simple; });
     });
+  }
+
+  function syncPlayerNameField() {
+    const isPlayer = characterTypeInput.value === "PG";
+    playerNameField.hidden = !isPlayer;
+    playerNameInput.disabled = !isPlayer;
   }
 
   function selectedMissionIds() {
@@ -118,80 +114,32 @@
     return sortCharacters(assigned, npcOrder);
   }
 
-  async function updateAdventureCharacterReferences(previous, next, oldFile, newFile) {
-    if (!previous) return;
-    const previousIds = assignmentIds(previous);
-    const nextIds = assignmentIds(next);
-    const affected = previousIds.filter(id => previous.nome !== next?.nome || !nextIds.includes(id));
-    const fileChanged = oldFile !== newFile;
-    if (!affected.length && !fileChanged) return;
-
-    const current = await LocalRepository.readJson(adventuresPath);
-    let changed = false;
-    const entries = current.adventures.map(adventure => {
-      const updates = {};
-      if (affected.includes(adventure.id) && Array.isArray(adventure.npcOrder) && adventure.npcOrder.includes(previous.nome)) {
-        updates.npcOrder = nextIds.includes(adventure.id)
-          ? adventure.npcOrder.map(name => name === previous.nome ? next.nome : name)
-          : adventure.npcOrder.filter(name => name !== previous.nome);
-      }
-      if (fileChanged && Array.isArray(adventure.participants) && adventure.participants.some(person => person?.characterRef === oldFile)) {
-        updates.participants = adventure.participants.map(person => {
-          if (person?.characterRef !== oldFile) return person;
-          if (newFile) return { ...person, characterRef: newFile };
-          const { characterRef, ...participant } = person;
-          return participant;
-        });
-      }
-      if (!Object.keys(updates).length) return adventure;
-      changed = true;
-      return { ...adventure, ...updates };
-    });
-    if (changed) await LocalRepository.writeJson(adventuresPath, { ...current, adventures: entries });
-  }
-
-  async function updateCharacterReferences(previous, next, oldFile, newFile) {
-    let originalPlaces;
-    if (previous && oldFile !== newFile && await LocalRepository.exists(placesPath)) {
-      const current = await LocalRepository.readJson(placesPath);
-      let changed = false;
-      const places = current.places.map(place => {
-        if (!Array.isArray(place.characters) || !place.characters.includes(oldFile)) return place;
-        changed = true;
-        const characters = newFile
-          ? [...new Set(place.characters.map(file => file === oldFile ? newFile : file))]
-          : place.characters.filter(file => file !== oldFile);
-        return { ...place, characters };
-      });
-      if (changed) {
-        await LocalRepository.writeJson(placesPath, { ...current, places });
-        originalPlaces = current;
-      }
-    }
-    try {
-      await updateAdventureCharacterReferences(previous, next, oldFile, newFile);
-    } catch (error) {
-      if (originalPlaces) await LocalRepository.writeJson(placesPath, originalPlaces);
-      throw error;
-    }
-  }
-
   async function load() {
     const selected = destination.selectedIndex < 0 ? null : selectedMissionIds();
-    [manifest, roster, adventures] = await Promise.all([
-      LocalRepository.readJson(manifestPath),
-      LocalRepository.readJson(rosterPath),
-      LocalRepository.readJson(adventuresPath)
+    const catalog = LocalRepository.catalog;
+    const [characters, nextRoster, nextAdventures] = await Promise.all([
+      catalog.characters(), catalog.read("roster"), catalog.read("adventures")
     ]);
-    if (!Array.isArray(manifest) || !roster || typeof roster !== "object") {
-      throw new Error("Manifest o roster non hanno il formato previsto.");
-    }
-    players = await Promise.all(manifest.map(async file => ({
-      file,
-      data: await LocalRepository.readJson(`assets/data/player-cards/${file}`)
-    })));
+    const unreadable = characters.entries.find(entry => entry.error);
+    if (unreadable) throw unreadable.error;
+    players = characters.entries;
+    roster = nextRoster;
+    adventures = nextAdventures;
     renderDestinations(selected);
     render();
+  }
+
+  function renderRecord({ file, data }, placement, moveControls = "") {
+    const name = escapeHtml(data.nome || file);
+    const type = ["PG", "NPC"].includes(data.characterType) ? `${data.characterType} · ` : "";
+    return `<article class="record-row">
+      <div class="record-copy"><strong>${name}</strong><small>${type}${escapeHtml(placement)} · ${escapeHtml(file)}</small></div>
+      <div class="record-actions">${moveControls}
+        ${visibilityButton(data, data.nome || file, "data-toggle-player", file)}
+        <button type="button" class="record-action" data-edit-player="${escapeHtml(file)}" aria-label="Modifica ${name}" title="Modifica">✎</button>
+        <button type="button" class="record-action danger" data-remove-player="${escapeHtml(file)}" aria-label="Rimuovi ${name}" title="Rimuovi">×</button>
+      </div>
+    </article>`;
   }
 
   function render() {
@@ -207,19 +155,13 @@
         const player = playerByName.get(normalize(name));
         if (!player) return `<article class="record-row record-row-missing"><div class="record-copy"><strong>${escapeHtml(name)}</strong><small>${escapeHtml(rankLabel(rank))} · JSON non trovato</small></div></article>`;
         listedFiles.add(player.file);
-        return `<article class="record-row">
-          <div class="record-copy"><strong>${escapeHtml(player.data.nome || player.file)}</strong><small>${escapeHtml(rankLabel(rank))} · ${escapeHtml(player.file)}</small></div>
-          <div class="record-actions"><button type="button" class="record-action" data-move-player="${escapeHtml(player.file)}" data-player-rank="${escapeHtml(rank)}" data-delta="-1" aria-label="Sposta ${escapeHtml(name)} su" title="Sposta su" ${index === 0 ? "disabled" : ""}>↑</button><button type="button" class="record-action" data-move-player="${escapeHtml(player.file)}" data-player-rank="${escapeHtml(rank)}" data-delta="1" aria-label="Sposta ${escapeHtml(name)} giù" title="Sposta giù" ${index === names.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="record-action" data-edit-player="${escapeHtml(player.file)}" aria-label="Modifica ${escapeHtml(name)}" title="Modifica">✎</button><button type="button" class="record-action danger" data-remove-player="${escapeHtml(player.file)}" aria-label="Rimuovi ${escapeHtml(name)}" title="Rimuovi">×</button></div>
-        </article>`;
+        const controls = `<button type="button" class="record-action" data-move-player="${escapeHtml(player.file)}" data-player-rank="${escapeHtml(rank)}" data-delta="-1" aria-label="Sposta ${escapeHtml(name)} su" title="Sposta su" ${index === 0 ? "disabled" : ""}>↑</button><button type="button" class="record-action" data-move-player="${escapeHtml(player.file)}" data-player-rank="${escapeHtml(rank)}" data-delta="1" aria-label="Sposta ${escapeHtml(name)} giù" title="Sposta giù" ${index === names.length - 1 ? "disabled" : ""}>↓</button>`;
+        return renderRecord(player, rankLabel(rank), controls);
       }).join("");
       if (!rows) return "";
       const heading = rank === "3" ? "Coordinatore · Rango 3" : rankLabel(rank);
       return `<section class="record-section"><h4>${escapeHtml(heading)}</h4><div class="record-section-list">${rows}</div></section>`;
     }).join("");
-    const renderRecord = ({ file, data }, placement, moveControls = "") => `<article class="record-row">
-      <div class="record-copy"><strong>${escapeHtml(data.nome || file)}</strong><small>${escapeHtml(placement)} · ${escapeHtml(file)}</small></div>
-      <div class="record-actions">${moveControls}<button type="button" class="record-action" data-edit-player="${escapeHtml(file)}" aria-label="Modifica ${escapeHtml(data.nome || file)}" title="Modifica">✎</button><button type="button" class="record-action danger" data-remove-player="${escapeHtml(file)}" aria-label="Rimuovi ${escapeHtml(data.nome || file)}" title="Rimuovi">×</button></div>
-    </article>`;
     const missionSections = missions.map(({ id, title, npcOrder }) => {
       const cards = orderedMissionCards(id, npcOrder);
       if (!cards.length) return "";
@@ -243,7 +185,9 @@
 
   function resetEditor() {
     editingFile = null;
+    editingSnapshot = undefined;
     form.reset();
+    syncPlayerNameField();
     renderDestinations();
     formTitle.textContent = "Aggiungi personaggio";
     formKicker.textContent = "Nuova scheda";
@@ -254,6 +198,10 @@
   function populateFields(player) {
     form.elements.namedItem("nome").value = player.nome || "";
     subtitleInput.value = player.sottotitolo || "";
+    visibilityInput.checked = isVisible(player);
+    characterTypeInput.value = ["PG", "NPC"].includes(player.characterType) ? player.characterType : "";
+    playerNameInput.value = player.playerName || "";
+    syncPlayerNameField();
     form.elements.namedItem("rango").value = rankOf(player.nome) === "?" ? "1" : rankOf(player.nome);
     form.elements.namedItem("classe").value = player.classe || "";
     form.elements.namedItem("razza").value = player.razza || "";
@@ -273,6 +221,7 @@
     if (!current) return;
     const player = current.data;
     editingFile = file;
+    editingSnapshot = player;
     populateFields(player);
     formTitle.textContent = `Modifica ${player.nome}`;
     formKicker.textContent = "Scheda esistente";
@@ -296,6 +245,9 @@
       if (existing) {
         edit(existing.file);
         if (!Object.hasOwn(player, "missionIds")) player.missionIds = assignmentIds(existing.data);
+        for (const field of ["visible", "characterType", "playerName", "ALive"]) {
+          if (!Object.hasOwn(player, field)) player[field] = existing.data[field];
+        }
       } else resetEditor();
       populateFields(player);
       setMessage("Scheda importata nel modulo. Scegli la destinazione e salva.", "success");
@@ -310,6 +262,9 @@
     const nome = String(values.get("nome") || "").trim();
     const immagine = String(values.get("immagine") || "").trim().replace(/\\/g, "/");
     const sottotitolo = fieldValue("sottotitolo");
+    const visibility = { visible: visibilityInput.checked, characterType: characterTypeInput.value };
+    const ALive = form.elements.namedItem("ALive").checked;
+    const playerName = characterTypeInput.value === "PG" ? playerNameInput.value.trim() : "";
     if ((simpleCard || missionIds.length) && !immagine) throw new Error("Scegli un'immagine per la scheda.");
     if (simpleCard || missionIds.length) {
       const card = missionIds.length
@@ -317,7 +272,9 @@
         : { nome, simpleCard: true, immagine };
       if (sottotitolo) card.sottotitolo = sottotitolo;
       else delete card.sottotitolo;
-      return card;
+      if (playerName) card.playerName = playerName;
+      else delete card.playerName;
+      return { ...card, ...visibility, ALive };
     }
     const songTitle = fieldValue("song-titolo");
     const songFile = fieldValue("song-file");
@@ -326,8 +283,10 @@
     }
     return {
       nome,
+      ...visibility,
+      ...(playerName ? { playerName } : {}),
       ...(sottotitolo ? { sottotitolo } : {}),
-      ALive: form.elements.namedItem("ALive").checked,
+      ALive,
       simpleCard: false,
       classe: fieldValue("classe"),
       razza: fieldValue("razza"),
@@ -337,22 +296,6 @@
       imprese: lines(fieldValue("imprese")),
       song: songTitle && songFile ? { titolo: songTitle, file: songFile } : null
     };
-  }
-
-  function rosterAfterChange(previousName, nextName, nextRank) {
-    const oldRank = rankOf(previousName);
-    const oldIndex = Array.isArray(roster[oldRank])
-      ? roster[oldRank].findIndex(name => normalize(name) === normalize(previousName))
-      : -1;
-    const nextRoster = Object.fromEntries(Object.entries(roster).map(([rank, names]) => [
-      rank,
-      Array.isArray(names) ? names.filter(name => normalize(name) !== normalize(previousName)) : []
-    ]));
-    if (nextRank === null) return nextRoster;
-    if (!Array.isArray(nextRoster[nextRank])) nextRoster[nextRank] = [];
-    if (oldRank === nextRank && oldIndex >= 0) nextRoster[nextRank].splice(Math.min(oldIndex, nextRoster[nextRank].length), 0, nextName);
-    else nextRoster[nextRank].push(nextName);
-    return nextRoster;
   }
 
   async function save(event) {
@@ -369,38 +312,7 @@
       const player = buildPlayer(values, missionIds, previous?.data);
       const name = player.nome;
       const rank = missionIds.length ? null : String(values.get("rango") || "1");
-      const slug = slugify(name);
-      if (!name || !slug) throw new Error("Inserisci un nome valido.");
-      if (players.some(item => item.file !== editingFile && normalize(item.data.nome) === normalize(name))) {
-        throw new Error("Esiste già un personaggio con questo nome.");
-      }
-      const file = `${slug}.json`;
-      const renamed = Boolean(previous && file !== editingFile);
-      if ((renamed || !previous) && (manifest.includes(file) || await LocalRepository.exists(`assets/data/player-cards/${file}`))) {
-        throw new Error(`Esiste già il file ${file}. Scegli un nome diverso o rinomina il file esistente.`);
-      }
-
-      const nextManifest = previous
-        ? manifest.map(item => item === editingFile ? file : item)
-        : [...manifest, file];
-      const nextRoster = previous
-        ? rosterAfterChange(previous.data.nome, name, rank)
-        : rank === null ? roster : { ...roster, [rank]: [...(Array.isArray(roster[rank]) ? roster[rank] : []), name] };
-      const previousFile = editingFile;
-      try {
-        await LocalRepository.writeJson(`assets/data/player-cards/${file}`, player, { create: !previous || renamed });
-        await LocalRepository.writeJson(manifestPath, nextManifest);
-        if (nextRoster !== roster) await LocalRepository.writeJson(rosterPath, nextRoster);
-        if (renamed) await LocalRepository.removeFile(`assets/data/player-cards/${previousFile}`);
-        await updateCharacterReferences(previous?.data, player, previousFile, file);
-      } catch (error) {
-        const rollback = [LocalRepository.writeJson(manifestPath, manifest)];
-        if (nextRoster !== roster) rollback.push(LocalRepository.writeJson(rosterPath, roster));
-        if (previous) rollback.push(LocalRepository.writeJson(`assets/data/player-cards/${previousFile}`, previous.data, { create: true }));
-        if (!previous || renamed) rollback.push(LocalRepository.removeFile(`assets/data/player-cards/${file}`));
-        await Promise.allSettled(rollback);
-        throw error;
-      }
+      await saveCharacter(player, rank, editingFile, editingSnapshot);
       resetEditor();
       const placement = missionIds.length ? "alle missioni selezionate" : `al ${rankLabel(rank)}`;
       setMessage(previous ? `${name} aggiornato.` : `${name} aggiunto ${placement}.`, "success");
@@ -417,25 +329,8 @@
     if (!player || !window.confirm(`Rimuovere ${player.data.nome} dall'archivio e cancellare ${file}? Immagine e audio resteranno nella cartella.`)) return;
     submitButton.disabled = true;
 
-    const nextManifest = manifest.filter(item => item !== file);
-    const nextRoster = Object.fromEntries(Object.entries(roster).map(([rank, names]) => [
-      rank,
-      Array.isArray(names) ? names.filter(name => normalize(name) !== normalize(player.data.nome)) : []
-    ]));
     try {
-      await LocalRepository.removeFile(`assets/data/player-cards/${file}`);
-      try {
-        await LocalRepository.writeJson(manifestPath, nextManifest);
-        await LocalRepository.writeJson(rosterPath, nextRoster);
-        await updateCharacterReferences(player.data, null, file, null);
-      } catch (error) {
-        await Promise.allSettled([
-          LocalRepository.writeJson(`assets/data/player-cards/${file}`, player.data, { create: true }),
-          LocalRepository.writeJson(manifestPath, manifest),
-          LocalRepository.writeJson(rosterPath, roster)
-        ]);
-        throw error;
-      }
+      await removeCharacter(file);
       if (editingFile === file) resetEditor();
       setMessage(`${player.data.nome} rimosso dall'archivio.`, "success");
       await load();
@@ -448,15 +343,21 @@
 
   async function move(file, rank, delta) {
     const player = players.find(item => item.file === file);
-    const names = Array.isArray(roster[rank]) ? [...roster[rank]] : null;
-    if (!player || !names) return;
-    const index = names.findIndex(name => normalize(name) === normalize(player.data.nome));
-    const target = index + delta;
-    if (index < 0 || target < 0 || target >= names.length) return;
-    [names[index], names[target]] = [names[target], names[index]];
-    const nextRoster = { ...roster, [rank]: names };
+    if (!player) return;
     try {
-      await LocalRepository.writeJson(rosterPath, nextRoster);
+      const nextRoster = await LocalRepository.serialize(async () => {
+        const current = await LocalRepository.catalog.read("roster");
+        const names = Array.isArray(current[rank]) ? [...current[rank]] : null;
+        if (!names) return null;
+        const index = names.findIndex(name => normalize(name) === normalize(player.data.nome));
+        const target = index + delta;
+        if (index < 0 || target < 0 || target >= names.length) return null;
+        [names[index], names[target]] = [names[target], names[index]];
+        const updated = { ...current, [rank]: names };
+        await LocalRepository.writeJson(rosterPath, updated);
+        return updated;
+      });
+      if (!nextRoster) return;
       roster = nextRoster;
       render();
       setMessage(`${player.data.nome} spostato nella sezione ${rankLabel(rank)}.`, "success");
@@ -470,17 +371,20 @@
     if (!player) return;
     submitButton.disabled = true;
     try {
-      const current = await LocalRepository.readJson(adventuresPath);
-      const mission = collect(current).find(item => item.id === id);
-      if (!mission) throw new Error("L'avventura non è più nel registro.");
-      const names = orderedMissionCards(id, mission.npcOrder).map(card => card.nome);
-      const index = names.indexOf(player.data.nome);
-      const target = index + delta;
-      if (index < 0 || target < 0 || target >= names.length) return;
-      [names[index], names[target]] = [names[target], names[index]];
-      const entries = current.adventures.map(adventure => adventure.id === id ? { ...adventure, npcOrder: names } : adventure);
-      const updated = { ...current, adventures: entries };
-      await LocalRepository.writeJson(adventuresPath, updated);
+      let mission;
+      let moved = false;
+      const updated = await LocalRepository.updateAdventures(current => {
+        mission = collect({ adventures: current }).find(item => item.id === id);
+        if (!mission) throw new Error("L'avventura non è più nel registro.");
+        const names = orderedMissionCards(id, mission.npcOrder).map(card => card.nome);
+        const index = names.indexOf(player.data.nome);
+        const target = index + delta;
+        if (index < 0 || target < 0 || target >= names.length) return null;
+        [names[index], names[target]] = [names[target], names[index]];
+        moved = true;
+        return current.map(adventure => adventure.id === id ? { ...adventure, npcOrder: names } : adventure);
+      });
+      if (!moved) return;
       adventures = updated;
       missions = collect(updated);
       render();
@@ -495,7 +399,41 @@
     }
   }
 
+  async function toggleVisibility(button) {
+    const file = button.dataset.togglePlayer;
+    const player = players.find(item => item.file === file);
+    if (!player) return;
+    submitButton.disabled = true;
+    try {
+      const path = characterPath(file);
+      const updated = await LocalRepository.serialize(async () => {
+        const current = await LocalRepository.readJson(path);
+        const next = { ...current, visible: !isVisible(current) };
+        await LocalRepository.writeJson(path, next);
+        return next;
+      });
+      const visible = updated.visible;
+      player.data = updated;
+      if (editingFile === file) {
+        visibilityInput.checked = visible;
+        editingSnapshot = { ...editingSnapshot, visible };
+      }
+      const buttons = [...list.querySelectorAll("[data-toggle-player]")].filter(item => item.dataset.togglePlayer === file);
+      const index = buttons.indexOf(button);
+      render();
+      const updatedButtons = [...list.querySelectorAll("[data-toggle-player]")].filter(item => item.dataset.togglePlayer === file);
+      updatedButtons[index]?.focus();
+      setMessage(visible ? "Scheda visibile sul sito." : "Scheda nascosta sul sito.", "success");
+    } catch (error) {
+      setMessage(`Visibilità non aggiornata: ${error.message}`, "error");
+    } finally {
+      submitButton.disabled = false;
+    }
+  }
+
   function init() {
+    characterTypeInput.addEventListener("change", syncPlayerNameField);
+    syncPlayerNameField();
     simpleCardToggle.addEventListener("change", syncSimpleCardFields);
     destination.addEventListener("change", () => {
       renderExtraMissions(selectedMissionIds().slice(1));
@@ -510,7 +448,9 @@
       const editButton = event.target.closest("[data-edit-player]");
       const removeButton = event.target.closest("[data-remove-player]");
       const moveButton = event.target.closest("[data-move-player]");
-      if (editButton) edit(editButton.dataset.editPlayer);
+      const visibilityButton = event.target.closest("[data-toggle-player]");
+      if (visibilityButton) toggleVisibility(visibilityButton);
+      else if (editButton) edit(editButton.dataset.editPlayer);
       else if (removeButton) remove(removeButton.dataset.removePlayer);
       else if (moveButton?.hasAttribute("data-player-mission")) moveInMission(moveButton.dataset.movePlayer, moveButton.dataset.playerMission, Number(moveButton.dataset.delta));
       else if (moveButton) move(moveButton.dataset.movePlayer, moveButton.dataset.playerRank, Number(moveButton.dataset.delta));

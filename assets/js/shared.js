@@ -9,12 +9,15 @@
     }[character]));
   }
 
+  async function fetchJson(url, resource = url) {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error(`${resource} JSON non disponibile (HTTP ${response.status}).`);
+    return response.json();
+  }
+
   async function loadJson(url, { context, resource = context, validate, invalidMessage, fallback }) {
     try {
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) throw new Error(`${resource} JSON non disponibile (HTTP ${response.status}).`);
-
-      const data = await response.json();
+      const data = await fetchJson(url, resource);
       if (validate && !validate(data)) throw new Error(invalidMessage);
       return data;
     } catch (error) {
@@ -23,5 +26,5 @@
     }
   }
 
-  window.LetherelShared = { escapeHtml, loadJson };
+  window.LetherelShared = { escapeHtml, fetchJson, loadJson };
 })();

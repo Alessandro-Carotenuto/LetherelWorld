@@ -49,6 +49,13 @@
     const achievements = Array.isArray(player.imprese) ? player.imprese : [];
     const image = typeof player.immagine === "string" ? player.immagine.trim().replace(/\\/g, "/") : "";
     const statusClass = player.ALive === false ? " member-dead" : "";
+    const playerClass = player.characterType === "PG" ? " member-player" : "";
+    const playerName = playerClass ? String(player.playerName ?? "").trim() : "";
+    const background = String(player.background ?? "").trim();
+    const hasBackground = background && !/^(?:[-–—]+|n\s*[./]\s*d\.?|non disponibile)$/i.test(background);
+    const backgroundRow = player.characterType !== "PG" || hasBackground
+      ? `<div><dt>Background</dt><dd>${escapeHtml(background || "-")}</dd></div>`
+      : "";
     const layoutClass = options.fullWidth || options.coordinator ? " member-fullwidth" : "";
     const coordinatorClass = options.coordinator ? " member-coordinator" : "";
     const imageMarkup = image
@@ -56,10 +63,11 @@
       : `<i class="image-placeholder" role="img" aria-label="Ritratto non disponibile per ${escapeHtml(name)}"></i>`;
     if (player.simpleCard === true) {
       const subtitle = typeof player.sottotitolo === "string" ? player.sottotitolo.trim() : "";
-      return `<article class="member simple-card${layoutClass}${statusClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}">
+      return `<article class="member simple-card${layoutClass}${statusClass}${playerClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}">
         <header class="simple-card-heading">
           <h3 class="simple-card-name">${escapeHtml(name)}</h3>
           ${subtitle ? `<p class="simple-card-subtitle">${escapeHtml(subtitle)}</p>` : ""}
+          ${playerName ? `<p class="simple-card-player">Giocatore: ${escapeHtml(playerName)}</p>` : ""}
         </header>
         ${image ? `<img class="simple-card-portrait" src="${escapeHtml(image)}" alt="Ritratto di ${escapeHtml(name)}" loading="lazy">` : `<i class="image-placeholder" role="img" aria-label="Ritratto non disponibile per ${escapeHtml(name)}"></i>`}
       </article>`;
@@ -68,14 +76,15 @@
       ? `<div class="member-achievements"><h4>Imprese</h4><ul>${achievements.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>`
       : "";
 
-    return `<article class="member${layoutClass}${coordinatorClass}${statusClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}">
+    return `<article class="member${layoutClass}${coordinatorClass}${statusClass}${playerClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}">
       ${imageMarkup}
       <div class="member-copy">
         <h3>${escapeHtml(name)}</h3>
         <dl class="member-facts">
+          ${playerName ? `<div><dt>Giocatore</dt><dd>${escapeHtml(playerName)}</dd></div>` : ""}
           <div><dt>Classe</dt><dd>${formatClass(player.classe)}</dd></div>
           <div><dt>Razza</dt><dd>${escapeHtml(player.razza || "—")}</dd></div>
-          <div><dt>Background</dt><dd>${escapeHtml(player.background || "—")}</dd></div>
+          ${backgroundRow}
         </dl>
         <div class="member-description">${descriptions.map(line => `<p>${escapeHtml(line)}</p>`).join("")}${renderSong(player.song, name)}</div>
       </div>
