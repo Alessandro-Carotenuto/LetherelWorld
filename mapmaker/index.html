@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151b1d">
   <title>Mapmaker · Letherel</title>
-  <link rel="stylesheet" href="./css/mapmaker.css?v=20261205-interactive">
-  <link rel="stylesheet" href="../assets/css/interactive-map.css">
+  <link rel="stylesheet" href="./css/mapmaker.css?v=20261206-zoom">
+  <link rel="stylesheet" href="../assets/css/interactive-map.css?v=20261206-zoom-icone">
   <script src="../assets/js/map-marker.js" defer></script>
   <script src="./js/preset.js" defer></script>
   <script src="../assets/js/interactive-map.js?v=20261205-filtri" defer></script>
@@ -18,7 +18,8 @@
   <script src="./js/project-files.js?v=20261202-moduli" defer></script>
   <script src="./js/image-export.js" defer></script>
   <script src="./js/mapmaker.js?v=20261205-interactive" defer></script>
-  <script src="./js/interactive.js?v=20261205-filtri" defer></script>
+  <script src="./js/interactive-viewport.js?v=20261206-zoom-icone" defer></script>
+  <script src="./js/interactive.js?v=20261206-percorsi" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -106,8 +107,19 @@
       </section>
     </aside>
     <section class="canvas-panel interactive-preview" aria-label="Anteprima della mappa interattiva">
-      <p class="interactive-status" id="interactive-status" role="status"></p>
-      <div id="interactive-preview"></div>
+      <div class="canvas-toolbar interactive-toolbar" id="interactive-toolbar">
+        <p class="interactive-status" id="interactive-status" role="status"></p>
+        <div class="map-zoom-controls" role="group" aria-label="Zoom anteprima interattiva">
+          <button data-zoom="out" type="button" aria-label="Riduci zoom" disabled>−</button>
+          <output data-zoom="level">100%</output>
+          <button data-zoom="in" type="button" aria-label="Aumenta zoom">+</button>
+          <button data-zoom="reset" type="button" title="Adatta la mappa">Adatta</button>
+          <button data-zoom="pan" type="button" aria-pressed="false" title="Trascina per spostare la mappa">Sposta</button>
+          <button data-zoom="icons" class="active" type="button" aria-pressed="true" title="Ingrandisci le icone con la mappa">Zoom icone</button>
+        </div>
+        <div class="canvas-instructions">Rotella per zoom · Spazio per spostare</div>
+      </div>
+      <div class="interactive-viewport" id="interactive-viewport"><div id="interactive-preview"></div></div>
       <p class="small-copy">Puoi aprire un JSON interattivo o importare i luoghi di un progetto Mapmaker. <a href="../index.html#luoghi" target="_blank" rel="noopener">Apri Luoghi del mondo ↗</a></p>
     </section>
     <input id="interactive-upload" type="file" accept=".json,application/json" hidden>

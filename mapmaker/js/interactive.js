@@ -5,6 +5,7 @@
   const byId = id => document.getElementById(id);
   const field = name => byId(`interactive-${name}`);
   const map = field("preview");
+  const stage = field("viewport");
   const list = field("list");
   const layerToggle = field("show-markers");
   const pagePicker = field("place");
@@ -12,6 +13,7 @@
   const positionButton = field("position");
   const saveButton = field("save");
   const tabs = [byId("cartography-tab"), field("tab")];
+  const adminView = new URLSearchParams(location.search).get("admin") === "1";
   const storageKey = "letherel-interactive-map-draft";
   const filename = dataPath.split("/").at(-1);
   let data = blank();
@@ -22,6 +24,8 @@
   let loading;
   let backingFile;
   let renderMap;
+  let adminTools;
+  let releaseViewport;
 
   function report(message) {
     field("status").textContent = message;
@@ -33,6 +37,7 @@
 
   function renderPreview() {
     renderMap(data, places, { onSelect: selectMarker, selectedId });
+    adminTools?.update(data);
   }
 
   function rememberDraft() {
@@ -55,6 +60,7 @@
   }
 
   function setPlacing(active) {
+    if (active) adminTools?.cancelInteraction();
     if (placing && !active) report("");
     placing = active;
     map.classList.toggle("placing", active);
@@ -108,10 +114,22 @@
 
   async function load() {
     renderMap = mount(map, `../${imagePath}`);
+    releaseViewport = window.LetherelInteractiveViewport.mount({
+      stage, map, toolbar: field("toolbar"), panel: field("panel")
+    });
     report("Carico la mappa interattiva…");
-    const [site, catalog] = await Promise.allSettled([
-      loadJson(dataPath).then(normalize), loadJson("assets/data/luoghi.json")
+    const [site, catalog, admin] = await Promise.allSettled([
+      loadJson(dataPath).then(normalize),
+      loadJson("assets/data/luoghi.json"),
+      adminView ? import(new URL("../local-admin/js/map-tools.js?v=20261206-percorsi", document.baseURI).href) : null
     ]);
+    if (admin.status === "fulfilled" && admin.value) {
+      adminTools = admin.value.mountMapTools({
+        map, stage, pointAt, download,
+        sidebar: field("panel").querySelector(".sidebar"),
+        cancelPlacement: () => setPlacing(false)
+      });
+    }
     if (site.status === "fulfilled") {
       for (const { id, house } of site.value.markers) knownHouses.set(id, house);
     }
@@ -125,7 +143,8 @@
     } catch { /* Il file del sito resta disponibile anche senza una bozza valida. */ }
     setData(draft || (site.status === "fulfilled" ? site.value : blank()));
     for (const input of [field("add"), list, layerToggle, field("export"), saveButton]) input.disabled = false;
-    if (draft) report("Bozza locale ripristinata.");
+    if (admin.status === "rejected") report("Strumenti di Local Admin non disponibili. Apri Mapmaker dal sito locale.");
+    else if (draft) report("Bozza locale ripristinata.");
     else if (site.status === "rejected") report("Mappa del sito non disponibile. Apri un JSON o avvia LetherelWorld in locale.");
     else report("");
   }
@@ -141,7 +160,11 @@
     field("actions").hidden = index === 0;
     if (focus) tabs[index].focus();
     if (index === 1) loading ||= load();
-    else document.dispatchEvent(new Event("mapmaker:cartographyshown"));
+    else {
+      releaseViewport?.();
+      adminTools?.cancelInteraction();
+      document.dispatchEvent(new Event("mapmaker:cartographyshown"));
+    }
   }
 
   tabs.forEach((tab, index) => {
@@ -202,13 +225,14 @@
   field("panel").addEventListener("keydown", event => {
     if (event.key === "Escape" && placing) setPlacing(false);
   });
+  function pointAt(event, rect = map.getBoundingClientRect()) {
+    const coordinate = (value, start, size) => Math.round(Math.max(0, Math.min(1, (value - start) / size)) * 1e8) / 1e8;
+    return { x: coordinate(event.clientX, rect.left, rect.width), y: coordinate(event.clientY, rect.top, rect.height) };
+  }
+
   map.addEventListener("click", event => {
     if (!placing) return;
-    const marker = selectedMarker();
-    const rect = map.getBoundingClientRect();
-    const coordinate = (value, start, size) => Math.round(Math.max(0, Math.min(1, (value - start) / size)) * 1e8) / 1e8;
-    marker.x = coordinate(event.clientX, rect.left, rect.width);
-    marker.y = coordinate(event.clientY, rect.top, rect.height);
+    Object.assign(selectedMarker(), pointAt(event));
     setPlacing(false);
     renderPreview();
     report("Posizione aggiornata.");
@@ -285,4 +309,6 @@
       saveButton.disabled = false;
     }
   });
+
+  if (location.hash === "#interactive") showTab(1);
 })();

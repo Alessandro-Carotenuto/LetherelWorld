@@ -1,0 +1,68 @@
+.admin-portal-panel {
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-portal-panel h2 { margin: 0 0 3px; font: 20px/1.2 var(--serif); }
+.admin-portal-panel label > .text-input { margin-top: 5px; }
+.admin-portal-panel .interactive-fields label { min-width: 0; }
+.admin-map-portals { position: absolute; inset: 0; pointer-events: none; }
+.with-admin-tools .interactive-map-markers { z-index: 1; }
+.interactive-map .admin-portal-pin {
+  --icon-size: calc(5px * var(--map-zoom, 1) * var(--pin-scale, 1));
+  width: max(16px, var(--icon-size));
+  height: max(16px, var(--icon-size));
+}
+.admin-portal-dot {
+  display: block;
+  border: 1px solid #eef5ff;
+  border-radius: 50%;
+  background: #193bdb;
+  box-shadow: 0 0 4px #0e195f80;
+}
+.admin-portal-pin .interactive-pin-name { color: #e6f1ff; background: #182b59; border-color: #9dc5ff; }
+.interactive-map.admin-map-picking, .interactive-map.admin-map-picking .interactive-pin { cursor: crosshair; }
+.admin-distance-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #111);
+}
+.admin-distance-overlay polyline { fill: none; stroke: #f7d372; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 6 3; }
+.admin-distance-overlay circle {
+  r: calc(9.8px * var(--pin-scale, 1));
+  fill: #fff4d0;
+  stroke: #252525;
+  stroke-width: 1.05;
+}
+.admin-distance-tag {
+  z-index: 4;
+  max-width: min(230px, 70cqw);
+  opacity: 1;
+  transform: translate(-50%, 8px);
+}
+.admin-distance-tag.beside-line { transform: translate(8px, -50%); }
+.admin-distance-travel { display: block; margin-top: 2px; color: #d7c8a9; font-size: .9em; }
+.admin-distance-travel:empty { display: none; }
+
+.admin-map-ruler {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.admin-ruler-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.admin-ruler-row label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--text); font-size: 11px; }
+.admin-ruler-row .text-input { width: auto; max-width: 150px; }
+.admin-ruler-row input[type="checkbox"] { accent-color: var(--accent); }
+.admin-ruler-row .button[aria-pressed="true"] { border-color: var(--accent); background: #304550; color: #fff; }
+.admin-ruler-row button:disabled { cursor: default; opacity: .48; }
+.admin-ruler-result { margin: 8px 0; color: var(--gold); }
+.admin-map-ruler details { color: var(--muted); }
+.admin-map-ruler summary { cursor: pointer; }
+.admin-map-ruler form { margin-top: 8px; }
+.admin-ruler-status { margin: 8px 0 0; color: var(--accent); }
+.admin-ruler-status:empty, .admin-ruler-result:empty { display: none; }

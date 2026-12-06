@@ -93,6 +93,30 @@
       "x": 0.34284148,
       "y": 0.56845812,
       "iconSize": 20,
+      "visible": true,
+      "showName": false,
+      "placeId": ""
+    },
+    {
+      "id": "pin-1796575506325-iilhsum",
+      "name": "Yarim",
+      "type": "mountains",
+      "house": "Lavender",
+      "x": 0.78801843,
+      "y": 0.56547703,
+      "iconSize": 28,
+      "visible": false,
+      "showName": false,
+      "placeId": ""
+    },
+    {
+      "id": "pin-1796575543317-6biincz",
+      "name": "Distretto della Seta",
+      "type": "city",
+      "house": "",
+      "x": 0.79907834,
+      "y": 0.3279438,
+      "iconSize": 28,
       "visible": false,
       "showName": false,
       "placeId": ""

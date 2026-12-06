@@ -11,6 +11,12 @@ Il tool scrive localmente i file scelti tramite il selettore del browser. Puoi c
 
 Il browser chiede accesso alla cartella. Non vengono inviati dati online. Dopo le modifiche, ricarica il sito per vedere gli aggiornamenti. Per pubblicarli su GitHub Pages, controlla e invia i file modificati come fai normalmente.
 
+## Mappa privata e distanze
+
+Apri **Mapmaker** da Local Admin. In **INTERACTIVE** puoi mostrare o nascondere i portali, dare loro un nome e modificarne la posizione. Per impostare la scala, premi **Misura distanza**, scegli due punti a distanza nota e salva il valore con la sua unità in **Scala e impostazioni**. **Aggancia a luoghi e portali** centra i punti sui marcatori vicini. Dopo aver scelto due punti, usa **Ctrl + clic sinistro** per aggiungere altre tappe al percorso.
+
+Il browser ripristina l’ultima scala e le impostazioni dei portali. Puoi trasferirle con **Esporta impostazioni** e **Importa impostazioni**. Il file privato è separato dal JSON della mappa pubblica.
+
 Usa i pulsanti freccia per cambiare l’ordine dei personaggi dentro ogni rango e delle missioni nella Bacheca. Rimuovere un personaggio elimina il suo JSON; non elimina immagini o file audio associati.
 
 ## Carte stampabili

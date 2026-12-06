@@ -82,7 +82,15 @@
 .interactive-fields small,.interactive-status{color:var(--muted)}
 .interactive-status{min-height:20px;margin:0 0 10px}
 .interactive-marker-actions{display:flex;justify-content:space-between;gap:8px}
-.interactive-preview .interactive-map{max-width:1440px}
+.interactive-toolbar .interactive-status{min-height:0;margin:0}
+.interactive-toolbar .interactive-status:empty{display:none}
+.interactive-toolbar .map-zoom-controls button:disabled{opacity:.5;cursor:default}
+.interactive-viewport{position:relative;width:100%;max-width:1440px;overflow:hidden}
+.interactive-viewport .interactive-map{position:absolute}
+.interactive-viewport .interactive-map .interactive-map-image{height:100%}
+.interactive-viewport.panning-ready{touch-action:none}
+.interactive-viewport.panning-ready,.interactive-viewport.panning-ready *{cursor:grab!important}
+.interactive-viewport.panning,.interactive-viewport.panning *{cursor:grabbing!important}
 .interactive-preview a{color:var(--accent)}
 .interactive-map.placing{cursor:crosshair}
 .interactive-map.placing .interactive-pin{pointer-events:none}

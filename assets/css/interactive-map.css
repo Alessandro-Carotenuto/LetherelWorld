@@ -17,7 +17,7 @@
 .interactive-map-markers { position: absolute; inset: 0; pointer-events: none; }
 
 .interactive-map .interactive-pin {
-  --icon-size: clamp(13px, var(--pin-size), 64px);
+  --icon-size: clamp(13px, calc(var(--pin-size) * var(--pin-scale, 1)), 64px);
   position: absolute;
   display: grid;
   place-items: center;
