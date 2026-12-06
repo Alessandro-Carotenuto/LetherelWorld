@@ -12,4 +12,12 @@ Ogni luogo ha due cursori indipendenti: **Dimensione simbolo** (16–120 px) e *
 
 Nella sezione **Luoghi sulla mappa**, premi **+ Aggiungi luogo** in cima alla barra laterale, scegli il simbolo **Città**, **Monti** o **Foresta** e scrivi il nome nel campo dell'etichetta. Premi **Posiziona** e clicca sulla mappa; in seguito **Sposta** permette di cambiare posizione. Puoi lasciare il nome vuoto per mostrare solo il simbolo o eliminare un luogo dalla lista. **Mostra il livello dei luoghi** accende o spegne tutti i simboli e le relative etichette, anche nel PNG esportato. I luoghi e la visibilità sono inclusi nel salvataggio automatico e nel file progetto JSON; i vecchi progetti si aprono con il livello vuoto e visibile.
 
-La cartella non dipende dalla dashboard in `local-admin` e non modifica i dati del sito: serve a preparare mappe autonome da usare come immagini. La mappa chiara del preset conserva costa e fiumi sotto i colori; geometria politica, colori ed etichette restano modificabili nel progetto.
+La scheda **Cartografia** serve a preparare mappe autonome da usare come immagini. La mappa chiara del preset conserva costa e fiumi sotto i colori. Geometria politica, colori ed etichette restano modificabili nel progetto.
+
+## Interactive
+
+Avvia il sito con `Avvia-LetherelWorld.bat` e apri la scheda **Interactive** del Mapmaker per modificare l’atlante di **Luoghi del mondo**. La mappa usa lo sfondo classico senza marcatori. Puoi posizionare e nascondere i luoghi, cambiare simbolo e dimensione e scegliere quali nomi mostrare sempre. Il campo **Casata** assegna il luogo al relativo filtro dell’atlante.
+
+I marcatori si collegano automaticamente alle pagine dei luoghi con lo stesso nome. Se il nome sulla mappa è diverso, scegli la pagina nel menu **Pagina del luogo**. Le pagine dei luoghi si gestiscono da Local Admin.
+
+**Salva nel sito** scrive `assets/data/mappa-interattiva.json` nella cartella LetherelWorld collegata. Ricarica **Luoghi del mondo** per vedere la modifica in locale. **Esporta JSON** scarica una copia riapribile con **Apri JSON**, che accetta anche i luoghi dei progetti della scheda **Cartografia**.

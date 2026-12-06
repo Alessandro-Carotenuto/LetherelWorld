@@ -1,0 +1,101 @@
+{
+  "markersVisible": true,
+  "markers": [
+    {
+      "id": "state-1795611262959-dcdcb",
+      "name": "Limburn",
+      "type": "city",
+      "house": "Sewerly",
+      "x": 0.14193548,
+      "y": 0.65251079,
+      "iconSize": 20,
+      "visible": true,
+      "showName": false,
+      "placeId": ""
+    },
+    {
+      "id": "state-1795612824232-ow6ho",
+      "name": "Ralendan",
+      "type": "city",
+      "house": "Sewerly",
+      "x": 0.15100305,
+      "y": 0.65724222,
+      "iconSize": 20,
+      "visible": false,
+      "showName": false,
+      "placeId": ""
+    },
+    {
+      "id": "state-1795697105056-clvin",
+      "name": "Lithendor",
+      "type": "forest",
+      "house": "Tikle",
+      "x": 0.23036135,
+      "y": 0.50104634,
+      "iconSize": 20,
+      "visible": true,
+      "showName": false,
+      "placeId": "foresta-lithendor"
+    },
+    {
+      "id": "state-1795697158367-l7omz",
+      "name": "Galor",
+      "type": "city",
+      "house": "Dalinar",
+      "x": 0.39447005,
+      "y": 0.30464895,
+      "iconSize": 16,
+      "visible": false,
+      "showName": false,
+      "placeId": ""
+    },
+    {
+      "id": "state-1795697217575-6x0nk",
+      "name": "Venador",
+      "type": "city",
+      "house": "Dalinar",
+      "x": 0.40230415,
+      "y": 0.30218185,
+      "iconSize": 16,
+      "visible": false,
+      "showName": false,
+      "placeId": ""
+    },
+    {
+      "id": "state-1795699713627-5igdq",
+      "name": "Nest",
+      "type": "city",
+      "house": "Confraternita",
+      "x": 0.13635382,
+      "y": 0.46912753,
+      "iconSize": 25,
+      "visible": true,
+      "showName": true,
+      "placeId": ""
+    },
+    {
+      "id": "state-1795699753771-jdqtc",
+      "name": "Alabaster",
+      "type": "city",
+      "house": "Alaven",
+      "x": 0.5366466,
+      "y": 0.63023938,
+      "iconSize": 44,
+      "visible": true,
+      "showName": true,
+      "placeId": ""
+    },
+    {
+      "id": "state-1796011901942-iguh9",
+      "name": "Rovoscuro",
+      "type": "city",
+      "house": "Tusk",
+      "x": 0.34284148,
+      "y": 0.56845812,
+      "iconSize": 20,
+      "visible": false,
+      "showName": false,
+      "placeId": ""
+    }
+  ]
+}

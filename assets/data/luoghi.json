@@ -36,7 +36,11 @@
             "description": "Non si sa esattamente \"con cosa\" sia corretto questo potente intruglio di caffeina concentrata in altra caffeina, ma sotto il suo effetto si ottiene un poderoso impeto iperattivo per poco tempo, prima di avere un enorme crash di energie e sonno. Per **1m** si ottiene:\n**+1 CA**\n**+2 TxC**\n**+3 Danni**\nDopo un minuto l'effetto svanisce e si ottengono **2 livelli di sfinimento**"
           }
         }
-      ]
+      ],
+      "population": 350000,
+      "description": "Nest è la seconda città più popolosa di Letherel, centro delle attività della confraternita con i suoi 26 distretti interni. La città è ovviamente fortificata e può resistere ad assalti e assedi, ma nonostante la sua estensione e imponenza, tende a esserlo molto meno di città anche più piccole. La maggior parte delle costruzioni sono in una combinazione di legno e roccia, che dà un aspetto più familiare che rigido alle case del luogo, come fosse un gigantesco villaggio un po' armato, più che una capitale.",
+      "authority": "La Confraternita",
+      "activitiesAndResources": "Supporto ad attività della Confraternita"
     },
     {
       "id": "limburn",
@@ -79,7 +83,11 @@
             "properties": "Sconosciute"
           }
         }
-      ]
+      ],
+      "population": 7000,
+      "races": "Principalmente Umani",
+      "authority": "Lord Castor Sewerly",
+      "nearestPortal": "3 ore e 30 minuti (a piedi)"
     },
     {
       "id": "foresta-lithendor",

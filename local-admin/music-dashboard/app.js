@@ -13,7 +13,7 @@ const app = {
     currentTrackIndex: -1,
     isPlaying: false,
     isShuffle: false,
-    isLoop: false,
+    loopMode: 'off',
     fadeInterval: null,
     collapsedFolders: new Set(),
     ambienceSounds: [],
@@ -762,8 +762,7 @@ const app = {
         };
 
         this.currentPlaylist = tempPlaylist;
-        this.currentTrackIndex = trackIndex;
-        this.play();
+        this.playTrack(trackIndex);
     },
 
     // Play track
@@ -780,7 +779,10 @@ const app = {
 
         // Update loop button
         const loopBtn = document.getElementById('loopBtn');
-        loopBtn.classList.toggle('active', this.isLoop);
+        const loopLabels = { off: 'Loop: spento', track: 'Loop: brano', playlist: 'Loop: playlist' };
+        loopBtn.textContent = loopLabels[this.loopMode];
+        loopBtn.classList.toggle('active', this.loopMode !== 'off');
+        loopBtn.setAttribute('aria-pressed', String(this.loopMode !== 'off'));
 
         // Update now playing
         if (this.currentPlaylist && this.currentTrackIndex >= 0 &&

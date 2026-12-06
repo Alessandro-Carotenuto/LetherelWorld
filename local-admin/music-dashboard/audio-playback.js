@@ -6,11 +6,11 @@ const audioPlayback = {
         }
 
         this.currentTrackIndex = index;
-        this.play();
+        this.play(true);
     },
 
     // Play
-    play() {
+    play(restart = false) {
         if (!this.currentPlaylist || this.currentPlaylist.tracks.length === 0) return;
 
         const track = this.currentPlaylist.tracks[this.currentTrackIndex];
@@ -19,8 +19,20 @@ const audioPlayback = {
             alert('Collega la cartella Musica che contiene questo brano.');
             return;
         }
-        this.audio.src = source;
-        this.audio.play();
+        if (this.audio.getAttribute('src') !== source) {
+            this.audio.src = source;
+        } else if (restart) {
+            this.audio.currentTime = 0;
+        }
+        this.audio.loop = this.loopMode === 'track';
+        const attempt = this.audio.play();
+        this.playAttempt = attempt;
+        attempt.catch(error => {
+            if (this.playAttempt !== attempt || error.name === 'AbortError') return;
+            this.isPlaying = false;
+            this.updateUI();
+            console.warn('Riproduzione non riuscita.', error);
+        });
         this.isPlaying = true;
         this.updateUI();
     },
@@ -62,7 +74,7 @@ const audioPlayback = {
         } else {
             this.currentTrackIndex++;
             if (this.currentTrackIndex >= this.currentPlaylist.tracks.length) {
-                if (this.isLoop) {
+                if (this.loopMode === 'playlist') {
                     this.currentTrackIndex = 0;
                 } else {
                     this.stop();
@@ -71,7 +83,7 @@ const audioPlayback = {
             }
         }
 
-        this.play();
+        this.play(true);
     },
 
     // Previous track
@@ -83,9 +95,9 @@ const audioPlayback = {
         } else {
             this.currentTrackIndex--;
             if (this.currentTrackIndex < 0) {
-                this.currentTrackIndex = this.isLoop ? this.currentPlaylist.tracks.length - 1 : 0;
+                this.currentTrackIndex = this.loopMode === 'playlist' ? this.currentPlaylist.tracks.length - 1 : 0;
             }
-            this.play();
+            this.play(true);
         }
     },
 
@@ -102,7 +114,9 @@ const audioPlayback = {
 
     // Toggle loop
     toggleLoop() {
-        this.isLoop = !this.isLoop;
+        const modes = ['off', 'track', 'playlist'];
+        this.loopMode = modes[(modes.indexOf(this.loopMode) + 1) % modes.length];
+        this.audio.loop = this.loopMode === 'track';
         this.updateUI();
     },
 

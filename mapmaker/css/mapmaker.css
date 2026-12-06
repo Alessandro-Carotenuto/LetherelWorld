@@ -65,3 +65,25 @@
 .location-card.is-hidden .location-summary-name{opacity:.55}
 
 .sidebar > *{flex-shrink:0}
+
+.top-actions[hidden],.layout[hidden],.interactive-fields[hidden]{display:none}
+.workspace-tabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line);background:#171e20}
+.workspace-tabs button{min-height:42px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.workspace-tabs button[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--text);font-weight:700}
+.layout{min-height:calc(100vh - 115px)}
+.interactive-controls,.interactive-fields{display:grid;gap:8px;min-width:0}
+.interactive-controls h1{margin:0 0 6px;font:22px/1.18 var(--serif)}
+.interactive-controls>label,.interactive-fields>label{color:#c4d0cb;font-size:11px}
+.interactive-controls select[size]{height:auto;padding:3px}
+.interactive-controls select[size] option{padding:4px 6px}
+.interactive-fields{margin:10px 0 0;padding:12px;border:1px solid var(--line)}
+.interactive-fields legend{padding:0 5px;color:var(--muted)}
+.interactive-fields input[type=range]{margin:0 0 5px}
+.interactive-fields small,.interactive-status{color:var(--muted)}
+.interactive-status{min-height:20px;margin:0 0 10px}
+.interactive-marker-actions{display:flex;justify-content:space-between;gap:8px}
+.interactive-preview .interactive-map{max-width:1440px}
+.interactive-preview a{color:var(--accent)}
+.interactive-map.placing{cursor:crosshair}
+.interactive-map.placing .interactive-pin{pointer-events:none}
+@media(min-width:651px){.sidebar{max-height:calc(100vh - 115px)}}

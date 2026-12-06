@@ -1,11 +1,13 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const stage = $('#map-stage'), image = $('#map-image'), canvas = $('#paint-layer'), ctx = canvas.getContext('2d');
+  const cartographyPanel = $('#cartography-panel');
   const { isSeaPixel, colorParts, randomAt, strokeSegments, viewportLayout } = window.LetherelMapmakerGeometry;
   const { presetStates, legacyPresetColors } = window.LETHEREL_MAPMAKER_PRESET;
   const { width: portalWidth, height: portalHeight, points: portalPoints } = window.LETHEREL_MAPMAKER_PORTALS;
   const { exportProject, parseProject, normalizeStateColors, normalizeLocations, restoreMissingAreaLabels } = window.LetherelMapmakerFiles;
   const { areaExportBounds, exportRegion } = window.LetherelMapmakerImageExport;
+  const { createSymbol } = window.LetherelMapMarker;
   const paintCanvas = document.createElement('canvas'), paintCtx = paintCanvas.getContext('2d');
   const paintHistoryCanvas = document.createElement('canvas'), paintHistoryCtx = paintHistoryCanvas.getContext('2d');
   const eraseCanvas = document.createElement('canvas'), eraseCtx = eraseCanvas.getContext('2d');
@@ -612,24 +614,9 @@
       if (!location.visible || !Number.isFinite(location.x) || !Number.isFinite(location.y)) continue;
       const marker = document.createElementNS(ns, 'g');
       marker.setAttribute('transform', `translate(${location.x} ${location.y})`);
-      const icon = document.createElementNS(ns, 'g');
+      const icon = createSymbol(location.type);
       icon.setAttribute('transform', `scale(${location.iconSize / 44})`);
-      const halo = document.createElementNS(ns, 'circle');
-      halo.setAttribute('r', '22'); halo.setAttribute('fill', '#f2f4ed'); halo.setAttribute('fill-opacity', '.94');
-      halo.setAttribute('stroke', '#26313a'); halo.setAttribute('stroke-width', '2');
-      icon.append(halo);
-      const symbol = document.createElementNS(ns, 'path');
-      const shapes = {
-        city: 'M -14 12 V -7 H -10 V -11 H -6 V -7 H -2 V -13 H 2 V -7 H 6 V -11 H 10 V -7 H 14 V 12 Z M -4 12 V 3 A 4 4 0 0 1 4 3 V 12',
-        mountains: 'M -17 12 L -6 -12 L 2 4 L 8 -8 L 18 12 Z M -10 0 L -6 -7 L -2 0 M 5 1 L 8 -3 L 11 1',
-        forest: 'M -10 -8 L -15 0 H -13 L -17 8 H -3 L -7 0 H -5 Z M -10 8 V 14 M 10 -8 L 5 0 H 7 L 3 8 H 17 L 13 0 H 15 Z M 10 8 V 14 M 0 -14 L -6 -2 H -4 L -9 10 H 9 L 4 -2 H 6 Z M 0 10 V 16'
-      };
-      symbol.setAttribute('d', shapes[location.type] || shapes.city);
-      if (location.type === 'mountains') symbol.setAttribute('transform', 'scale(0.92)');
-      symbol.setAttribute('fill', { city: '#c9a977', mountains: '#aeb8b9', forest: '#8aaa87' }[location.type] || '#c9a977');
-      symbol.setAttribute('stroke', '#26313a'); symbol.setAttribute('stroke-width', '2');
-      symbol.setAttribute('stroke-linecap', 'round'); symbol.setAttribute('stroke-linejoin', 'round');
-      icon.append(symbol); marker.append(icon);
+      marker.append(icon);
       if (location.name) {
         const name = document.createElementNS(ns, 'text');
         const layout = locationLabelLayout(location);
@@ -965,7 +952,7 @@
   stage.addEventListener('pointercancel', finishPan);
   stage.addEventListener('lostpointercapture', finishPan);
   window.addEventListener('keydown', event => {
-    if (event.code !== 'Space' || event.target.closest?.('input,select,textarea,button,[contenteditable]')) return;
+    if (cartographyPanel.hidden || event.code !== 'Space' || event.target.closest?.('input,select,textarea,button,[contenteditable]')) return;
     event.preventDefault(); spaceHeld = true; stage.classList.add('panning-ready');
   });
   window.addEventListener('keyup', event => {
@@ -976,6 +963,7 @@
   $('#open-project').addEventListener('click', () => $('#project-upload').click());
   $('#project-upload').addEventListener('change', event => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { project = parseProject(reader.result); normalizeStateColors(project, presetStates, legacyPresetColors); selectedId = project.states[0]?.id || null; renderAll(); save(); } catch { alert('Il file non è un progetto Mapmaker valido.'); } }; reader.readAsText(file); event.target.value = ''; });
   window.addEventListener('resize', fitCanvas);
+  document.addEventListener('mapmaker:cartographyshown', applyViewport);
   image.addEventListener('load', () => {
     // Older projects can have the blue dots baked into their uploaded image.
     // Restore the clean image embedded in Base-Map.json; keep their edits and layer settings.
@@ -1020,7 +1008,7 @@
     say('Calcolo confini…'); buildLandMask(); fitCanvas();
   });
   neutralImage.addEventListener('load', () => { if (baseOwnerPixels && project.map === BASE_MAP) { buildEditableBaseLayers(); renderStrokes(); } });
-  window.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); $('#undo').click(); } });
+  window.addEventListener('keydown', event => { if (!cartographyPanel.hidden && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); $('#undo').click(); } });
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved?.states && saved?.strokes && saved?.labels && (saved.states.length > 0 || saved.map)) {

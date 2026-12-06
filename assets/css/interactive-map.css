@@ -1,0 +1,89 @@
+.interactive-map {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.interactive-map .interactive-map-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  user-select: none;
+}
+
+.interactive-map-markers { position: absolute; inset: 0; pointer-events: none; }
+
+.interactive-map .interactive-pin {
+  --icon-size: clamp(13px, var(--pin-size), 64px);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: max(22px, var(--icon-size));
+  height: max(22px, var(--icon-size));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.interactive-pin-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  filter: drop-shadow(0 1px 2px #18202980);
+  transition: transform 170ms ease, filter 170ms ease;
+  pointer-events: none;
+}
+
+.interactive-pin-name {
+  --label-scale: .85;
+  --label-text: #fff3d4;
+  --label-background: #232322;
+  position: absolute;
+  top: calc(50% + var(--icon-size) / 2 + 2px);
+  left: 50%;
+  width: max-content;
+  max-width: min(160px, 35cqw);
+  padding: 2px 6px;
+  border: 1px solid #a68c5c;
+  border-radius: 3px;
+  color: var(--label-text);
+  background: var(--label-background);
+  font: 600 clamp(10px, 1.25cqw, 15px)/1.2 Georgia, serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transform: translate(-50%, -4px) scale(var(--label-scale));
+  transform-origin: top center;
+  transition: opacity 170ms ease, transform 170ms ease;
+  pointer-events: none;
+}
+
+.interactive-pin-name.without-page {
+  color: var(--label-background);
+  background: var(--label-text);
+}
+.interactive-pin.always-name .interactive-pin-name { --label-scale: 1; }
+.interactive-pin:is(a, .always-name) { z-index: 1; }
+.interactive-pin:is(:hover, :focus) { z-index: 2; }
+.interactive-pin:is(.always-name, :hover, :focus) .interactive-pin-name {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(var(--label-scale));
+}
+.interactive-pin:is(:hover, :focus) .interactive-pin-icon {
+  transform: translateY(-3px) scale(1.3);
+  filter: brightness(1.13) drop-shadow(0 2px 3px #4c38159c);
+}
+.interactive-pin:focus-visible { outline: 2px solid #fff3d4; outline-offset: 3px; border-radius: 50%; }
+.interactive-pin.selected .interactive-pin-icon { outline: 2px solid #fff3d4; outline-offset: 2px; border-radius: 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive-pin-icon, .interactive-pin-name { transition: none; }
+  .interactive-pin:is(:hover, :focus) .interactive-pin-icon { transform: none; }
+}

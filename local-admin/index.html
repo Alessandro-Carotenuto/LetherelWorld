@@ -19,7 +19,7 @@
   <script src="./js/adventures.js?v=20261202-aggiornamenti-json" defer></script>
   <script src="../assets/js/calendar-sessions.js" defer></script>
   <script src="./js/calendar.js?v=20261202-refactoring" defer></script>
-  <script src="./js/places.js?v=20261202-refactoring" defer></script>
+  <script src="./js/places.js?v=20261206-avventure-luoghi" defer></script>
   <script src="./js/info.js?v=20261202-refactoring" defer></script>
   <script src="./js/cards.js?v=20261202-refactoring" defer></script>
   <script src="./js/cassa.js?v=20261202-refactoring" defer></script>
@@ -157,7 +157,19 @@
             <div class="admin-form-grid">
               <label>Nome<input name="name" required maxlength="120"></label>
               <label>Zona<small>Scegli una zona esistente o scrivi il nome di una nuova.</small><input name="zone" list="place-zones" required maxlength="100"><datalist id="place-zones"></datalist></label>
+              <label>Popolazione <small>Facoltativa. Il sito aggiunge ≈ prima del numero.</small><input name="population" type="number" min="0" step="1" inputmode="numeric" placeholder="7000"></label>
+              <label>Razze <small>Facoltativo</small><input name="races" type="text"></label>
+              <label>Autorità locale<input name="authority" type="text"></label>
+              <label>Portale più vicino<input name="nearestPortal" type="text"></label>
+              <label class="form-span">Attività e risorse<textarea name="activitiesAndResources" rows="2"></textarea></label>
+              <label class="form-span">Descrizione <small>Facoltativa. Separa i paragrafi con una riga vuota.</small><textarea name="description" rows="4"></textarea></label>
               <div class="form-span" data-project-file="image"><label>Immagine <small>Facoltativa</small><input name="image" readonly placeholder="Nessuna immagine selezionata"></label></div>
+              <fieldset class="admin-fieldset form-span">
+                <legend>Avventure collegate</legend>
+                <label>Avventura del registro<select id="place-adventure-picker"></select></label>
+                <button type="button" class="admin-button secondary" id="place-add-adventure">Aggiungi avventura</button>
+                <ol class="admin-record-list" id="place-adventures"></ol>
+              </fieldset>
               <fieldset class="admin-fieldset form-span">
                 <legend>Personaggi</legend>
                 <label>Scheda del personaggio<select id="place-character-picker"></select></label>

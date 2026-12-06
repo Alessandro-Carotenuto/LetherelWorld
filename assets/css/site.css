@@ -366,7 +366,28 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
 .influence-column>h2:after{display:none}
 .influence-sides.single .influence-side{grid-column:1/-1;align-items:center}
 .influence-sides.single .influence-place-button{width:min(100%,240px)}
-.luoghi-world .luoghi-map,.place-page .nest-map{
+.place-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 20px 0 0;
+}
+.place-facts > div {
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.place-facts dt { color: var(--gold); font-size: 11px; }
+.place-facts dd { margin: 4px 0 0; color: var(--gold-light); font: 16px/1.45 var(--serif); overflow-wrap: anywhere; white-space: pre-line; }
+.place-description { max-width: 72ch; margin-top: 20px; color: var(--ink); font: 16px/1.65 var(--serif); overflow-wrap: anywhere; }
+.place-description p { margin: 0; }
+.place-description p + p { margin-top: 12px; }
+.place-adventures { margin-top: 20px; }
+.place-adventures h2 { margin: 0; color: var(--gold); font: 11px var(--sans); }
+.place-adventures ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; padding: 0; list-style: none; }
+.place-adventures a { color: var(--gold-light); font: 16px/1.45 var(--serif); text-decoration: underline; text-underline-offset: 3px; }
+.adventure-entry[id] { scroll-margin-top: 90px; }
+.place-page .nest-map{
   display:block;
   width:auto;
   height:auto;
@@ -376,7 +397,52 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
   box-shadow:none;
   object-fit:contain;
 }
-.luoghi-world .luoghi-map{max-height:85vh}
+.luoghi-world .luoghi-map{width:min(100%,1440px,151.6vh);margin:0 auto 32px}
+.luoghi-world .atlas-filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  width: min(100%, 1440px, 151.6vh);
+  margin: 0 auto 12px;
+}
+.atlas-house-filter { display: grid; gap: 5px; font-size: 12px; color: var(--gold-light); }
+.atlas-house-filter select {
+  min-width: 175px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #23201b;
+  color: var(--gold-light);
+  font: inherit;
+}
+.atlas-type-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+.atlas-type-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #211f1b;
+  color: #b4aa96;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.atlas-type-filters svg { width: 20px; height: 20px; filter: grayscale(1); opacity: .65; }
+.atlas-type-filters button[aria-pressed="true"] {
+  border-color: #b79960;
+  background: #3b3020;
+  color: #fff3d4;
+  box-shadow: 0 0 10px #d5ab4f33, inset 0 0 6px #d5ab4f26;
+}
+.atlas-type-filters button[aria-pressed="true"] svg { filter: none; opacity: 1; }
+.atlas-filters :is(button, select):focus-visible { outline: 2px solid #fff3d4; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .atlas-type-filters button { transition: none; } }
 
 .calendar-timeline:has(.calendar-sessions){max-width:780px}
 .calendar-timeline:has(.calendar-sessions) .calendar-entry{display:grid;grid-template-columns:minmax(0,1fr) clamp(155px,35%,230px);align-items:center;gap:12px}

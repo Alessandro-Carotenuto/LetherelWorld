@@ -79,6 +79,8 @@
     return `<article class="lore-copy"><h1>Calendario</h1><p>A Letherel il tempo si conta come nel mondo reale, fino alle settimane.</p><p>Le settimane sono raggruppate in 13 cicli lunari ogni anno, numerati in ordine: Prima Luna, Seconda Luna, Terza Luna, Quarta Luna, Quinta Luna, Sesta Luna, Settima Luna, Ottava Luna, Nona Luna, Decima Luna, Undicesima Luna, Penultima Luna e Ultima Luna.</p></article><section class="calendar-timeline" aria-label="Linea temporale">${timeline}</section>`;
   }
 
+  const adventureAnchor = id => `avventura-${id}`;
+
   function renderAdventurePage(data, participantHref = () => "") {
     const entries = Array.isArray(data.adventures) ? data.adventures.filter(adventure => adventure && isVisible(adventure)) : [];
     const cards = entries.map(adventure => {
@@ -108,7 +110,10 @@
       const players = Array.isArray(adventure.players) ? adventure.players.filter(Boolean) : [];
       const playersMarkup = players.length ? `<div class="adventure-players"><strong>Giocatori</strong><span>${players.map(escapeHtml).join(", ")}</span></div>` : "";
 
-      return `<article class="adventure-entry">${image}<div class="adventure-details"><h2><span>${escapeHtml(adventure.title || "Avventura")}</span>${subtitle ? `<small>(${escapeHtml(subtitle)})</small>` : ""}</h2>${participantsMarkup}${npcLink}${detail("Contraente", adventure.contractor)}${detail("Ricompensa", adventure.reward)}${detail("Sessioni", adventure.sessions)}${detail("Note", adventure.notes)}${playersMarkup}</div></article>`;
+      const anchor = typeof adventure.id === "string" && adventure.id.trim()
+        ? ` id="${escapeHtml(adventureAnchor(adventure.id))}"`
+        : "";
+      return `<article class="adventure-entry"${anchor}>${image}<div class="adventure-details"><h2><span>${escapeHtml(adventure.title || "Avventura")}</span>${subtitle ? `<small>(${escapeHtml(subtitle)})</small>` : ""}</h2>${participantsMarkup}${npcLink}${detail("Contraente", adventure.contractor)}${detail("Ricompensa", adventure.reward)}${detail("Sessioni", adventure.sessions)}${detail("Note", adventure.notes)}${playersMarkup}</div></article>`;
     }).join("");
 
     return `<section class="page-intro"><div class="eyebrow">${escapeHtml(data.district || "Distretto Rovere")}</div><h1 class="page-title">${escapeHtml(data.title || "Avventure")}</h1></section>${cards || '<p class="empty-state">Nessuna avventura pubblicata.</p>'}`;
@@ -128,10 +133,46 @@
       ).join("")}</div>`).join("");
       return `<section class="influence-column"><h2>${escapeHtml(zone)}</h2><div class="influence-sides${entries.length === 1 ? " single" : ""}">${links}</div></section>`;
     }).join("");
-    return `<article class="world-map-page luoghi-world"><section class="page-intro"><div class="eyebrow">Il Mondo</div><h1 class="page-title">Luoghi del mondo</h1><p class="page-lede">Atlante dei luoghi di Letherel.</p></section><img class="lore-inline-image lore-inline-image-full world-map-full luoghi-map" src="./assets/regno/luoghi-del-mondo-26-11.png?v=20261126" alt="Mappa di Letherel con i luoghi del mondo"><div class="influence-grid">${columns}</div></article>`;
+    return `<article class="world-map-page luoghi-world"><section class="page-intro"><div class="eyebrow">Il Mondo</div><h1 class="page-title">Luoghi del mondo</h1><p class="page-lede">Atlante dei luoghi di Letherel.</p></section><div class="luoghi-map" data-interactive-map></div><div class="influence-grid">${columns}</div></article>`;
   }
 
-  function renderPlacePage(place, renderItem) {
+  function renderPlaceAdventureLinks(ids, adventures) {
+    if (!Array.isArray(ids) || !ids.length) return "";
+    const visible = new Map(adventures.filter(adventure => adventure?.id && isVisible(adventure))
+      .map(adventure => [adventure.id, adventure]));
+    const links = [...new Set(ids)].map(id => {
+      const adventure = visible.get(id);
+      if (!adventure) return "";
+      const href = `#avventure/${encodeURIComponent(adventureAnchor(id))}`;
+      return `<li><a href="${href}">${escapeHtml(adventure.title || "Avventura")}</a></li>`;
+    }).join("");
+    return links
+      ? `<nav class="place-adventures" aria-label="Avventure collegate"><h2>Avventure collegate</h2><ul>${links}</ul></nav>`
+      : "";
+  }
+
+  function renderPlacePage(place, renderItem, adventures = []) {
+    const population = Number.isSafeInteger(place.population) && place.population >= 0
+      ? `≈\u00a0${place.population.toLocaleString("it-IT", { useGrouping: "always" })}`
+      : "";
+    const factEntries = [
+      ["Popolazione", population],
+      ["Razze", place.races],
+      ["Autorità locale", place.authority],
+      ["Attività e risorse", place.activitiesAndResources],
+      ["Portale più vicino", place.nearestPortal]
+    ].map(([label, value]) => {
+      const text = typeof value === "string" ? value.trim() : "";
+      return text ? `<div><dt>${label}</dt><dd>${escapeHtml(text)}</dd></div>` : "";
+    }).join("");
+    const facts = factEntries ? `<dl class="place-facts">${factEntries}</dl>` : "";
+    const paragraphs = typeof place.description === "string"
+      ? place.description.split(/\r?\n\s*\r?\n/).map(paragraph => paragraph.trim()).filter(Boolean)
+      : [];
+    const description = paragraphs.length
+      ? `<div class="place-description">${paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join("")}</div>`
+      : "";
+
     const imagePath = typeof place.image === "string" ? place.image.replace(/\\/g, "/") : "";
     const image = /^\.\/(?!\/)/.test(imagePath)
       ? `<img class="lore-inline-image lore-inline-image-full nest-map" src="${escapeHtml(imagePath)}" alt="${escapeHtml(place.name)}" loading="lazy">`
@@ -143,7 +184,14 @@
     const knownItems = items.length
       ? `<section class="rank-block place-items"><h2 class="rank-title">Oggetti Noti</h2><div class="cassa-card-grid">${items.map(renderItem).join("")}</div></section>`
       : "";
-    return `<article class="world-map-page place-page"><section class="page-intro"><div class="eyebrow">${escapeHtml(place.zone)}</div><h1 class="page-title">${escapeHtml(place.name)}</h1></section>${image}${characters}${knownItems}</article>`;
+    return `<article class="world-map-page place-page">
+      <section class="page-intro">
+        <div class="eyebrow">${escapeHtml(place.zone)}</div>
+        <h1 class="page-title">${escapeHtml(place.name)}</h1>
+        ${facts}${description}${renderPlaceAdventureLinks(place.adventureIds, adventures)}
+      </section>
+      ${image}${characters}${knownItems}
+    </article>`;
   }
 
   window.LetherelSitePages = { renderInfoPage, renderCalendarPage, renderAdventurePage, renderPlacesPage, renderPlacePage };

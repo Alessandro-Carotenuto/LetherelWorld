@@ -1,6 +1,7 @@
 const { escapeHtml, fetchJson, loadJson } = window.LetherelShared;
 const { collect: collectCharacterMissions, assignmentIds: characterMissionIds } = window.LetherelCharacterMissions;
 const { ContentCatalog, isVisible, isItemPreset, itemPresetData } = window.LetherelContent;
+const interactiveMap = window.LetherelInteractiveMap;
 const contentCatalog = new ContentCatalog(path => fetchJson("./" + path));
 const districts=["Distretto Rovere","Distretto Avorio","Distretto Berillo","Distretto Corniola","Distretto del Destino","Distretto delle Evocazioni","Distretto di Ferro","Distretto delle Giostre","Distretto Hex","Distretto Idra","Distretto Jinn","Distretto di Kalite","Distretto Lapislazzuli","Distretto del Marmo","Distretto delle Nymphae","Distretto d'Oro","Distretto di Platino","Distretto di Quarzo","Distretto Serrato","Distretto delle Tombe","Distretto Unicorno","Distretto di Vetro","Distretto dei Warlock","Distretto Xanto","Distretto Yucca","Distretto Zaffiro"];
 let roster={};
@@ -196,6 +197,16 @@ async function loadInfoData(){infoData=await loadJson("./assets/data/info.json",
 async function loadCassaData(){const data=await loadJson("./assets/data/cassa.json",{context:"cassa",resource:"Cassa",validate:data=>!!data&&Array.isArray(data.items),invalidMessage:"Il JSON della Cassa non contiene l’elenco degli oggetti.",fallback:null});cassaItems=(data?.items||[]).filter(item=>item&&typeof item.data==="object"&&!Array.isArray(item.data));try{const frameResponse=await fetch("./assets/cassa-card-frame.svg");if(frameResponse.ok)cassaFrameTemplate=await frameResponse.text();}catch{cassaFrameTemplate="";}}
 let places = [];
 const placesById = new Map();
+let atlasPromise;
+
+function loadInteractiveMap() {
+  atlasPromise ||= fetchJson("./" + interactiveMap.dataPath).then(interactiveMap.normalize).catch(error => {
+    console.warn("[mappa interattiva] Marcatori non caricati.", error);
+    atlasPromise = null;
+    return interactiveMap.blank();
+  });
+  return atlasPromise;
+}
 
 async function loadPlaceItemPresets() {
   try {
@@ -354,7 +365,7 @@ async function render() {
   const place = Object.hasOwn(pages, hash) ? null : placesById.get(hash);
   const page = place
     ? { label: place.name, render: () => window.LetherelSitePages.renderPlacePage(place,
-        item => renderCassaItem(item, { showOwner: false, useSiteFrame: true })) }
+        item => renderCassaItem(item, { showOwner: false, useSiteFrame: true }), adventureData.adventures) }
     : pages[hash] || pages.confraternita;
 
   content.querySelectorAll(".mood-audio").forEach(audio => audio.pause());
@@ -367,9 +378,17 @@ async function render() {
   document.querySelectorAll("[data-route]").forEach(link => link.classList.toggle("active", link.dataset.route === hash));
   closeMenu();
   content.focus({ preventScroll: true });
+  if (place && !anchor) window.scrollTo({ top: 0, behavior: "instant" });
 
   if (hash === "bacheca") window.LetherelBacheca.render(content, isCurrent);
   if (hash === "taverna") renderGame(0);
+  if (hash === "luoghi") {
+    const map = content.querySelector("[data-interactive-map]");
+    const renderMap = interactiveMap.mount(map, "./" + interactiveMap.imagePath);
+    loadInteractiveMap().then(atlas => {
+      if (isCurrent()) interactiveMap.mountFilters(map, atlas, filtered => renderMap(filtered, places));
+    });
+  }
 
   const hasPlaceCharacters = Array.isArray(place?.characters) && place.characters.length > 0;
   const hasLore = Boolean(content.querySelector(".world-copy, .lore-copy, .member-description, .member-achievements, .house-copy"));

@@ -69,10 +69,16 @@ def export_data(destination):
     write_json(destination, DATA / "calendario.json", calendar)
 
     places = read_json(DATA / "luoghi.json")
+    public_adventure_ids = {adventure["id"] for adventure in adventures}
     preset_ids = set()
     for place in places["places"]:
         if isinstance(place.get("characters"), list):
             place["characters"] = [name for name in place["characters"] if name not in hidden_files]
+        if isinstance(place.get("adventureIds"), list):
+            place["adventureIds"] = [
+                adventure_id for adventure_id in place["adventureIds"]
+                if isinstance(adventure_id, str) and adventure_id in public_adventure_ids
+            ]
         for item in place.get("items") or []:
             if isinstance(item, dict) and item.get("presetId"):
                 preset_ids.add(item["presetId"])

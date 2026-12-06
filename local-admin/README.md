@@ -5,6 +5,7 @@ Apri `index.html` in Chrome o Edge, premi **Collega cartella** e seleziona la ca
 Il tool scrive localmente i file scelti tramite il selettore del browser. Puoi creare, modificare e rimuovere schede e missioni:
 
 - Personaggi: `assets/data/player-cards/*.json`, `index.json` e `roster.json`.
+- Luoghi: `assets/data/luoghi.json`. I dettagli facoltativi e i link alle avventure visibili compaiono sopra la mappa del luogo.
 - Bacheca: `assets/data/bacheca.json`.
 - Info: `assets/data/info.json`, con titolo, sottotitoli, paragrafi ed elenchi puntati.
 

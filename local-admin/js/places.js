@@ -2,7 +2,7 @@
   const path = "assets/data/luoghi.json";
   const editor = LocalRepository.createEditor(path);
 
-  const { isItemPreset, itemPresetData, isConsumable } = window.LetherelContent;
+  const { isVisible, isItemPreset, itemPresetData, isConsumable } = window.LetherelContent;
   const reserved = new Set("confraternita regno luoghi personaggi taverna calendario rovere distretti avventure info casate cassa bacheca".split(" "));
   const form = document.getElementById("place-form");
   const list = document.getElementById("place-list");
@@ -10,6 +10,8 @@
   const zones = document.getElementById("place-zones");
   const picker = document.getElementById("place-character-picker");
   const selectedList = document.getElementById("place-characters");
+  const adventurePicker = document.getElementById("place-adventure-picker");
+  const adventureList = document.getElementById("place-adventures");
   const itemPicker = document.getElementById("place-item-picker");
   const itemList = document.getElementById("place-items");
   const importer = document.getElementById("place-import");
@@ -19,11 +21,14 @@
   const field = name => form.elements.namedItem(name);
   let data = { places: [] };
   let cards = new Map();
+  let adventures = new Map();
   let presets = new Map();
   let selected = [];
+  let selectedAdventures = [];
   let items = [];
   let editingId = null;
   let busy = false;
+  const textFields = ["races", "description", "authority", "activitiesAndResources", "nearestPortal"];
 
   function report(text, kind = "") {
     message.textContent = text;
@@ -36,6 +41,19 @@
 
   function key(value) {
     return value.normalize("NFC").toLocaleLowerCase("it");
+  }
+
+  function readPopulation(value) {
+    if (typeof value === "string") {
+      const digits = value.trim();
+      if (!digits) return undefined;
+      value = /^\d+$/.test(digits) ? Number(digits) : NaN;
+    }
+    if (value == null) return undefined;
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new Error("Inserisci la popolazione come numero intero da 0 in su, senza separatori.");
+    }
+    return value;
   }
 
   function buildPlace(raw, entries, existingId = null) {
@@ -58,11 +76,25 @@
     if (raw.characters != null && !Array.isArray(raw.characters)) throw new Error("Il campo characters deve essere una lista di schede JSON.");
     const characters = [...new Set((raw.characters || []).map(text))];
     if (characters.some(file => !/^[^/\\]+\.json$/i.test(file))) throw new Error("Usa i nomi dei file JSON delle schede in characters.");
-    const rawItems = raw.items ?? entries.find(place => place.id === id)?.items ?? [];
+    const previous = entries.find(place => place.id === id);
+    const rawItems = raw.items ?? previous?.items ?? [];
     if (!Array.isArray(rawItems) || rawItems.some(item => !text(item?.presetId) || !text(item.data?.name))) {
       throw new Error("Ogni oggetto deve avere un presetId e una scheda con il nome.");
     }
-    return { id, name, zone, image, characters, items: rawItems };
+    const { population = previous?.population, adventureIds = previous?.adventureIds ?? [] } = raw;
+    if (!Array.isArray(adventureIds) || adventureIds.some(id => !text(id))) {
+      throw new Error("Il campo adventureIds deve essere una lista di identificativi di avventure.");
+    }
+    const linkedAdventures = [...new Set(adventureIds.map(text))];
+    const details = Object.fromEntries(textFields.map(name => [
+      name, text(Object.hasOwn(raw, name) ? raw[name] : previous?.[name]) || undefined
+    ]));
+    return {
+      id, name, zone, image, characters, items: rawItems,
+      population: readPopulation(population),
+      ...details,
+      adventureIds: linkedAdventures.length ? linkedAdventures : undefined
+    };
   }
 
   function button(label, action, disabled = false) {
@@ -75,14 +107,23 @@
     return element;
   }
 
-  function renderSelection() {
-    const value = picker.value;
-    picker.replaceChildren(new Option("Scegli un personaggio", ""));
-    for (const [file, name] of cards) {
-      if (!selected.includes(file)) picker.add(new Option(name, file));
+  function renderReferencePicker(control, placeholder, options, selection) {
+    const value = control.value;
+    control.replaceChildren(new Option(placeholder, ""));
+    for (const [id, name] of options) {
+      if (!selection.includes(id)) control.add(new Option(name, id));
     }
-    if ([...picker.options].some(option => option.value === value)) picker.value = value;
+    if ([...control.options].some(option => option.value === value)) control.value = value;
+  }
+
+  function renderSelection() {
+    renderReferencePicker(picker, "Scegli un personaggio", cards, selected);
     renderOrderedList(selectedList, selected, file => cards.get(file) || `Scheda non disponibile (${file})`, renderSelection);
+  }
+
+  function renderAdventures() {
+    renderReferencePicker(adventurePicker, "Scegli un’avventura", adventures, selectedAdventures);
+    renderOrderedList(adventureList, selectedAdventures, id => adventures.get(id) || `Avventura non disponibile (${id})`, renderAdventures);
   }
 
   function renderItems() {
@@ -150,32 +191,43 @@
     form.reset();
     field("name").value = place?.name || "";
     field("zone").value = place?.zone || "";
+    field("population").value = place?.population ?? "";
+    for (const name of textFields) field(name).value = place?.[name] || "";
     field("image").value = place?.image || "";
     selected = [...(place?.characters || [])];
+    selectedAdventures = Array.isArray(place?.adventureIds) ? [...place.adventureIds] : [];
     items = [...(place?.items || [])];
     title.textContent = place ? `Modifica ${place.name}` : "Nuovo luogo";
     cancel.hidden = !place;
     renderSelection();
+    renderAdventures();
     renderItems();
     if (place) form.scrollIntoView({ block: "start" });
   }
 
   async function load() {
     if (busy) return;
-    const [stored, characters, storedPresets] = await Promise.all([
+    const [stored, characters, storedPresets, register] = await Promise.all([
       editor.read(),
       LocalRepository.catalog.characters(),
-      LocalRepository.catalog.presets()
+      LocalRepository.catalog.presets(),
+      LocalRepository.catalog.read("adventures")
     ]);
     if (!Array.isArray(stored?.places)) throw new Error("Il JSON dei luoghi non contiene l’elenco places.");
     cards = new Map(characters.entries.filter(entry => text(entry.data?.nome))
       .map(({ file, data }) => [file, text(data.nome)]).sort((left, right) => left[1].localeCompare(right[1], "it")));
     presets = new Map(storedPresets.filter(preset => isItemPreset(preset) && text(preset.data.name))
       .map(preset => [preset.id, preset]));
+    adventures = new Map(register.adventures.filter(adventure => text(adventure?.id) && text(adventure.title))
+      .map(adventure => [
+        adventure.id,
+        `${adventure.title}${adventure.subtitle ? ` (${adventure.subtitle})` : ""}${isVisible(adventure) ? "" : " · Nascosta"}`
+      ]));
     if (editor.changed && editingId !== null) edit();
     data = stored;
     renderList();
     renderSelection();
+    renderAdventures();
     renderItems();
   }
 
@@ -226,6 +278,9 @@
       try {
         const place = buildPlace({
           name: field("name").value, zone: field("zone").value,
+          population: field("population").value === "" ? null : field("population").valueAsNumber,
+          ...Object.fromEntries(textFields.map(name => [name, field(name).value])),
+          adventureIds: selectedAdventures,
           image: field("image").value, characters: selected, items
         }, data.places, editingId);
         const next = editingId
@@ -238,6 +293,12 @@
     });
     cancel.addEventListener("click", () => { if (!busy) edit(); });
     importer.addEventListener("change", importPlaces);
+    document.getElementById("place-add-adventure").addEventListener("click", () => {
+      const id = adventurePicker.value;
+      if (busy || !adventures.has(id) || selectedAdventures.includes(id)) return;
+      selectedAdventures.push(id);
+      renderAdventures();
+    });
     document.getElementById("place-add-character").addEventListener("click", () => {
       if (busy || !cards.has(picker.value) || selected.includes(picker.value)) return;
       selected.push(picker.value);

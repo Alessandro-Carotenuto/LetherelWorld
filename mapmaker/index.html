@@ -5,23 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151b1d">
   <title>Mapmaker · Letherel</title>
-  <link rel="stylesheet" href="./css/mapmaker.css?v=20261126-states-sidebar">
+  <link rel="stylesheet" href="./css/mapmaker.css?v=20261205-interactive">
+  <link rel="stylesheet" href="../assets/css/interactive-map.css">
+  <script src="../assets/js/map-marker.js" defer></script>
+  <script src="./js/preset.js" defer></script>
+  <script src="../assets/js/interactive-map.js?v=20261205-filtri" defer></script>
   <script src="./assets/territori-base-data.js" defer></script>
   <script src="./assets/territori-neutral-data.js" defer></script>
-  <script src="./js/preset.js" defer></script>
   <script src="./js/base-labels.js" defer></script>
   <script src="./js/portals.js" defer></script>
   <script src="./js/geometry.js?v=20261202-moduli" defer></script>
   <script src="./js/project-files.js?v=20261202-moduli" defer></script>
   <script src="./js/image-export.js" defer></script>
-  <script src="./js/mapmaker.js?v=20261202-moduli" defer></script>
+  <script src="./js/mapmaker.js?v=20261205-interactive" defer></script>
+  <script src="./js/interactive.js?v=20261205-filtri" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="../index.html" aria-label="Torna a Letherel"><span class="brand-mark">L</span><span><strong>Mapmaker</strong><small>Atlante di Letherel</small></span></a>
-    <div class="top-actions"><span id="save-status" class="save-status">Pronto</span><button id="open-project" class="button subtle">Apri progetto</button><button id="save-project" class="button subtle">Esporta progetto</button><button id="advanced-export" class="button subtle">Esporta avanzato</button><button id="export-image" class="button primary">Esporta mappa</button></div>
+    <div class="top-actions" id="cartography-actions"><span id="save-status" class="save-status">Pronto</span><button id="open-project" class="button subtle">Apri progetto</button><button id="save-project" class="button subtle">Esporta progetto</button><button id="advanced-export" class="button subtle">Esporta avanzato</button><button id="export-image" class="button primary">Esporta mappa</button></div>
+    <div class="top-actions" id="interactive-actions" hidden>
+      <button id="interactive-open" class="button subtle" type="button">Apri JSON</button>
+      <button id="interactive-export" class="button subtle" type="button" disabled>Esporta JSON</button>
+      <button id="interactive-save" class="button primary" type="button" disabled>Salva nel sito</button>
+    </div>
   </header>
-  <main class="layout">
+  <div class="workspace-tabs" role="tablist" aria-label="Modalità del Mapmaker">
+    <button id="cartography-tab" type="button" role="tab" aria-selected="true" aria-controls="cartography-panel">Cartografia</button>
+    <button id="interactive-tab" type="button" role="tab" aria-selected="false" aria-controls="interactive-panel" tabindex="-1">INTERACTIVE</button>
+  </div>
+  <main>
+  <div class="layout" id="cartography-panel" role="tabpanel" aria-labelledby="cartography-tab">
     <aside class="sidebar">
       <section class="locations-section">
         <div class="section-heading"><div><span class="eyebrow">01 / Luoghi</span><h2>Luoghi sulla mappa</h2></div><button id="add-location" class="button primary add-location-button" type="button">+ Aggiungi luogo</button></div>
@@ -60,6 +74,44 @@
       <div id="map-stage" class="map-stage"><div id="map-placeholder" class="map-placeholder"><div class="placeholder-mark">⌖</div><h2>La tua mappa, pronta da colorare</h2><p>Carica l’immagine vuota di Letherel per iniziare.<br>Puoi esportare la mappa finita come PNG.</p><label for="map-upload" class="button primary">Carica la mappa</label></div><img id="map-image" alt="Mappa di base" hidden><canvas id="paint-layer" aria-label="Mappa interattiva"></canvas><svg id="labels-layer" class="labels-layer" aria-hidden="true"></svg></div>
       <footer class="canvas-footer"><span><span id="map-dimensions">In attesa di una mappa</span><i>·</i>Build 2026.11.09.8</span><span><b id="state-total">0</b> Stati <i>·</i> <b id="stroke-total">0</b> pennellate</span></footer>
     </section>
+  </div>
+  <div class="layout" id="interactive-panel" role="tabpanel" aria-labelledby="interactive-tab" hidden>
+    <aside class="sidebar">
+      <section class="interactive-controls">
+        <h1>Luoghi interattivi</h1>
+        <button id="interactive-add" class="button primary" type="button" disabled>+ Aggiungi luogo</button>
+        <label class="layer-toggle"><input id="interactive-show-markers" type="checkbox" checked disabled> Mostra il livello dei luoghi</label>
+        <label for="interactive-list">Luoghi sulla mappa</label>
+        <select id="interactive-list" class="text-input" size="5" disabled></select>
+        <fieldset id="interactive-fields" class="interactive-fields" hidden>
+          <legend>Modifica luogo</legend>
+          <label for="interactive-name">Nome</label>
+          <input id="interactive-name" class="text-input" maxlength="120">
+          <label for="interactive-type">Simbolo</label>
+          <select id="interactive-type" class="text-input"></select>
+          <label for="interactive-house">Casata</label>
+          <select id="interactive-house" class="text-input"></select>
+          <label for="interactive-size">Dimensione simbolo <output id="interactive-size-value"></output></label>
+          <input id="interactive-size" type="range" min="16" max="120">
+          <label for="interactive-place">Pagina del luogo</label>
+          <select id="interactive-place" class="text-input"></select>
+          <small id="interactive-link-status"></small>
+          <label class="layer-toggle"><input id="interactive-visible" type="checkbox"> Mostra sulla mappa</label>
+          <label class="layer-toggle"><input id="interactive-show-name" type="checkbox"> Mostra sempre il nome</label>
+          <div class="interactive-marker-actions">
+            <button id="interactive-position" type="button" class="button subtle">Posiziona</button>
+            <button id="interactive-delete" type="button" class="text-button danger">Elimina</button>
+          </div>
+        </fieldset>
+      </section>
+    </aside>
+    <section class="canvas-panel interactive-preview" aria-label="Anteprima della mappa interattiva">
+      <p class="interactive-status" id="interactive-status" role="status"></p>
+      <div id="interactive-preview"></div>
+      <p class="small-copy">Puoi aprire un JSON interattivo o importare i luoghi di un progetto Mapmaker. <a href="../index.html#luoghi" target="_blank" rel="noopener">Apri Luoghi del mondo ↗</a></p>
+    </section>
+    <input id="interactive-upload" type="file" accept=".json,application/json" hidden>
+  </div>
   </main>
   <dialog id="state-dialog"><form method="dialog" id="state-form"><div class="dialog-eyebrow">Nuova entità politica</div><h2>Crea uno Stato</h2><label class="field-label" for="state-name">Nome dello Stato</label><input id="state-name" class="text-input" maxlength="50" placeholder="Es. Regno di Alaven" required><label class="field-label color-field" for="state-color">Colore del pennello<input id="state-color" type="color" value="#a0c9ee"></label><div class="dialog-actions"><button class="button subtle" value="cancel">Annulla</button><button id="create-state" class="button primary" value="create">Crea Stato</button></div></form></dialog>
   <dialog id="advanced-export-dialog" class="advanced-export-dialog" aria-labelledby="advanced-export-title">
