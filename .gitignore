@@ -1,5 +1,20 @@
 local-admin/music-player.json
-local-admin/music-dashboard/music/
+local-admin/music-dashboard/music/**
+# Brani dell'OST di Caccia al Cacciatore
+!local-admin/music-dashboard/music/Et Ratio Principalis (CONTROL).mp3
+!local-admin/music-dashboard/music/Lil Slugger.mp3
+!local-admin/music-dashboard/music/Useful tracks/
+!local-admin/music-dashboard/music/Useful tracks/End Times.mp3
+!local-admin/music-dashboard/music/Useful tracks/Farewell (longplay).mp3
+!local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action II (SCUDI).mp3
+!local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action III.mp3
+!local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action.mp3
+!local-admin/music-dashboard/music/Useful tracks/Pinegrove - Need 2.mp3
+!local-admin/music-dashboard/music/Useful tracks/Pyre Senses.mp3
+!local-admin/music-dashboard/music/Useful tracks/SOTF kupotunes.mp3
+!local-admin/music-dashboard/music/Useful tracks/Secunda.mp3
+!local-admin/music-dashboard/music/Useful tracks/Somebody That i Used to Travel With.mp3
+!local-admin/music-dashboard/music/Useful tracks/The Brotherhood.mp3
 local-admin/music-dashboard/ambience/
 local-admin/music-dashboard/config.json
 local-admin/music-dashboard/__pycache__/
