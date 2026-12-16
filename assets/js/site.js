@@ -23,6 +23,7 @@ const pages={
  regno:{label:"Storia di Letherel",render:()=>`<article class="world-copy world-map-page">${window.regnoContent||""}</article>`},
  luoghi:{label:"Luoghi del mondo",render:()=>window.LetherelSitePages.renderPlacesPage(places)},
  avventure:{label:"Avventure",render:()=>window.LetherelSitePages.renderAdventurePage(adventureData, adventureParticipantHref)},
+ ost:{label:"OST",render:adventure=>window.LetherelSitePages.renderSoundtrackPage(adventure)},
   info:{label:"Info",render:()=>window.LetherelSitePages.renderInfoPage(infoData)},
   casate:{label:"Casate",render:()=>`<section class="page-intro houses-intro"><div class="eyebrow">Regno di Letherel</div><h1 class="page-title">Casate</h1><p class="page-lede">Nel Regno di Letherel, il potere si articola attraverso un sistema di aree di influenza anziché territori rigidamente definiti. Sulle mappe sono segnate le aree di influenza approssimative delle casate maggiori. Le casate esercitano la loro autorità attraverso una rete di relazioni economiche, militari e politiche: le casate nobili mantengono il proprio status attraverso ricchezza e prestigio storico; quelle importanti derivano il potere dal controllo di risorse chiave e dalla forza militare; le casate minori mantengono autonomia locale pur necessitando della protezione di casate più potenti. Le altre famiglie offrono servizi e tributi alle casate maggiori in cambio di protezione e giurano loro fedeltà.</p><p class="page-lede">L'amministrazione è stratificata: le città conservano consigli locali mentre le casate dominanti nominano rappresentanti per la supervisione e la raccolta dei tributi. I Whiteflower fungono da banca centrale informale e a volte aiutano a mediare dispute tra territori. Questo sistema dinamico permette cambiamenti nei rapporti di potere: casate un tempo potenti possono decadere, mentre altre possono ascendere attraverso commercio, alleanze o controllo di risorse strategiche come il Syrum. Il potere deriva più dalla capacità di esercitare influenza che dal controllo diretto del territorio.</p><p class="page-lede">Ogni casata discende, e in qualche misura ancora è, da una grande famiglia o da gruppi di famiglie: esiste quindi un nucleo familiare con un lignaggio principale, che può essere umano, tiefling, elfico e così via. Membri di casate vassalle possono entrare formalmente in una casata assumendone il cognome attraverso matrimoni o, in casi peculiari, per un vassallaggio storico tramandato da generazioni.</p></section><div class="house-grid">${houses.map((house,i)=>`<article class="house ${house.rank==='Nobile'?'house-noble':house.rank==='Importante'?'house-important':house.rank==='Casata minore'?'house-minor':''} ${['Jart','Rilva','Vendril'].includes(house.name)?'house-declined':''}" id="${houseAnchor(house.name)}"><img src="${window.siteImages.casate[i]}" alt=""><div class="house-copy"><strong>${house.name}</strong><small>${house.rank} · ${house.race}</small><p>${house.text}</p></div></article>`).join("")}</div>`}
 };
@@ -255,8 +256,80 @@ async function loadAdventuresData() {
   catch (error) { console.warn("[adventures] JSON non caricato.", error); }
 }
 function formatAudioTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return "0:00";const minutes=Math.floor(seconds/60),remainder=String(Math.floor(seconds%60)).padStart(2,"0");return `${minutes}:${remainder}`;}
-function updateMoodPlayer(player){const audio=player.querySelector(".mood-audio"),button=player.querySelector(".mood-play"),seek=player.querySelector(".mood-seek"),current=player.querySelector(".mood-current"),total=player.querySelector(".mood-total"),playing=!audio.paused,duration=Number.isFinite(audio.duration)?audio.duration:0,progress=duration?audio.currentTime/duration:0;button.innerHTML=`<span aria-hidden="true">${playing?"Ⅱ":"▶"}</span>`;button.setAttribute("aria-label",`${playing?"Metti in pausa":"Riproduci"} Mood Song: ${player.dataset.character}`);button.setAttribute("aria-pressed",String(playing));player.classList.toggle("is-playing",playing);seek.value=String(Math.round(progress*1000));seek.disabled=!duration;seek.style.setProperty("--audio-progress",`${progress*100}%`);current.textContent=formatAudioTime(audio.currentTime);total.textContent=formatAudioTime(duration);}
-function bindMoodPlayers(root){const players=[...root.querySelectorAll(".mood-player")];players.forEach(player=>{const audio=player.querySelector(".mood-audio"),update=()=>updateMoodPlayer(player),info=player.querySelector(".mood-info"),popup=player.querySelector(".mood-song-popup");let dismissTimer;const hidePopup=()=>{clearTimeout(dismissTimer);popup.hidden=true;info.setAttribute("aria-expanded","false");},scheduleHide=()=>{clearTimeout(dismissTimer);dismissTimer=setTimeout(hidePopup,1000);},showPopup=()=>{clearTimeout(dismissTimer);popup.hidden=false;info.setAttribute("aria-expanded","true");};audio.addEventListener("play",()=>{players.forEach(other=>{const otherAudio=other.querySelector(".mood-audio");if(otherAudio!==audio)otherAudio.pause();});update();});["pause","timeupdate","loadedmetadata","durationchange","ended"].forEach(type=>audio.addEventListener(type,update));info.addEventListener("click",event=>{event.stopPropagation();popup.hidden?showPopup():hidePopup();});info.addEventListener("mouseleave",scheduleHide);popup.addEventListener("mouseenter",()=>clearTimeout(dismissTimer));popup.addEventListener("mouseleave",scheduleHide);popup.addEventListener("click",event=>event.stopPropagation());player.querySelector(".mood-play").addEventListener("click",async()=>{hidePopup();if(audio.paused){try{await audio.play();}catch{update();}}else audio.pause();});player.querySelector(".mood-seek").addEventListener("input",event=>{if(audio.duration)audio.currentTime=(Number(event.currentTarget.value)/1000)*audio.duration;});update();});if(!document.body.dataset.moodPopupCloseBound){document.body.dataset.moodPopupCloseBound="true";document.addEventListener("click",event=>{if(event.target.closest?.(".mood-info, .mood-song-popup"))return;document.querySelectorAll(".mood-song-popup:not([hidden])").forEach(popup=>{popup.hidden=true;popup.closest(".mood-player")?.querySelector(".mood-info")?.setAttribute("aria-expanded","false");});});document.addEventListener("keydown",event=>{if(event.key==="Escape")document.querySelectorAll(".mood-song-popup:not([hidden])").forEach(popup=>{popup.hidden=true;popup.closest(".mood-player")?.querySelector(".mood-info")?.setAttribute("aria-expanded","false");});});}}
+function bindAudioPlayers(root) {
+  const players = [...root.querySelectorAll(".mood-player")];
+  const audioElements = players.map(player => player.querySelector(".mood-audio"));
+  for (const [index, player] of players.entries()) {
+    const audio = audioElements[index];
+    const button = player.querySelector(".mood-play");
+    const seek = player.querySelector(".mood-seek");
+    const current = player.querySelector(".mood-current");
+    const total = player.querySelector(".mood-total");
+    const info = player.querySelector(".mood-info");
+    const popup = player.querySelector(".mood-song-popup");
+    let dismissTimer;
+
+    function update() {
+      const playing = !audio.paused;
+      const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+      const progress = duration ? audio.currentTime / duration : 0;
+      button.firstElementChild.textContent = playing ? "Ⅱ" : "▶";
+      button.setAttribute("aria-label", `${playing ? "Metti in pausa" : "Riproduci"} ${player.dataset.audioLabel}`);
+      button.setAttribute("aria-pressed", String(playing));
+      player.classList.toggle("is-playing", playing);
+      seek.value = String(Math.round(progress * 1000));
+      seek.disabled = !duration;
+      seek.style.setProperty("--audio-progress", `${progress * 100}%`);
+      current.textContent = formatAudioTime(audio.currentTime);
+      total.textContent = formatAudioTime(duration);
+    }
+
+    function setPopup(open) {
+      if (!popup) return;
+      clearTimeout(dismissTimer);
+      popup.hidden = !open;
+      info.setAttribute("aria-expanded", String(open));
+    }
+
+    if (popup) {
+      function scheduleHide() {
+        clearTimeout(dismissTimer);
+        dismissTimer = setTimeout(() => setPopup(false), 1000);
+      }
+      info.addEventListener("click", () => setPopup(popup.hidden));
+      info.addEventListener("mouseleave", scheduleHide);
+      popup.addEventListener("mouseenter", () => clearTimeout(dismissTimer));
+      popup.addEventListener("mouseleave", scheduleHide);
+    }
+    audio.addEventListener("play", () => {
+      for (const other of audioElements) if (other !== audio) other.pause();
+      update();
+    });
+    for (const type of ["pause", "timeupdate", "loadedmetadata", "durationchange", "ended"]) {
+      audio.addEventListener(type, update);
+    }
+    button.addEventListener("click", async () => {
+      setPopup(false);
+      if (!audio.paused) {
+        audio.pause();
+        return;
+      }
+      try { await audio.play(); }
+      catch { update(); }
+    });
+    seek.addEventListener("input", () => {
+      if (audio.duration) audio.currentTime = Number(seek.value) / 1000 * audio.duration;
+    });
+    update();
+  }
+}
+
+function closeAudioPopups() {
+  for (const popup of content.querySelectorAll(".mood-song-popup:not([hidden])")) {
+    popup.hidden = true;
+    popup.closest(".mood-player")?.querySelector(".mood-info")?.setAttribute("aria-expanded", "false");
+  }
+}
 function removeObsidianFooter(root){root.querySelectorAll("h1,h2,h3,h4").forEach(heading=>{if(!/^collegamenti$/i.test(heading.textContent.trim()))return;let item=heading.nextElementSibling;while(item&&!/^H[1-4]$/.test(item.tagName)){const next=item.nextElementSibling;item.remove();item=next;}heading.remove();});root.querySelectorAll("p").forEach(paragraph=>{if(!/^tags?\s*:/i.test(paragraph.textContent.trim()))return;const divider=paragraph.previousElementSibling;if(divider?.matches("p")&&/^[-—_]{3,}$/.test(divider.textContent.trim()))divider.remove();paragraph.remove();});}
 function closeMenu(){document.getElementById("sidebar").classList.remove("open");document.getElementById("sidebarScrim").classList.remove("show");document.getElementById("menuButton").setAttribute("aria-expanded","false");}
 function parseRoute(raw = location.hash.slice(1)) {
@@ -362,6 +435,8 @@ async function render() {
   const isCurrent = () => revision === rovereRenderRevision;
   previousRoute = location.hash.slice(1);
   const { page: hash, anchor } = parseRoute();
+  const soundtrackAdventure = hash === "ost" ? adventureData.adventures.find(adventure =>
+    adventure?.id === anchor && isVisible(adventure) && Array.isArray(adventure.soundtrack)) : undefined;
   const place = Object.hasOwn(pages, hash) ? null : placesById.get(hash);
   const page = place
     ? { label: place.name, render: () => window.LetherelSitePages.renderPlacePage(place,
@@ -371,14 +446,16 @@ async function render() {
   content.querySelectorAll(".mood-audio").forEach(audio => audio.pause());
   const hasAdventureReferences = hash === "avventure" && adventureData.adventures.some(adventure =>
     Array.isArray(adventure.participants) && adventure.participants.some(person => person?.characterRef));
-  content.innerHTML = page.render();
+  const label = hash === "ost" ? window.LetherelSitePages.soundtrackTitle(soundtrackAdventure) : page.label;
+  const activeSection = hash === "ost" ? "avventure" : hash;
+  content.innerHTML = page.render(soundtrackAdventure);
   removeObsidianFooter(content);
-  crumb.textContent = page.label;
-  document.title = `${page.label} · Letherel`;
-  document.querySelectorAll("[data-route]").forEach(link => link.classList.toggle("active", link.dataset.route === hash));
+  crumb.textContent = label;
+  document.title = `${label} · Letherel`;
+  document.querySelectorAll("[data-route]").forEach(link => link.classList.toggle("active", link.dataset.route === activeSection));
   closeMenu();
   content.focus({ preventScroll: true });
-  if (place && !anchor) window.scrollTo({ top: 0, behavior: "instant" });
+  if ((place && !anchor) || hash === "ost") window.scrollTo({ top: 0, behavior: "instant" });
 
   if (hash === "bacheca") window.LetherelBacheca.render(content, isCurrent);
   if (hash === "taverna") renderGame(0);
@@ -402,8 +479,8 @@ async function render() {
   if (hasAdventureReferences) content.innerHTML = page.render();
 
   decorateLore(hash);
-  bindMoodPlayers(content);
-  scrollToAnchor(anchor, revision);
+  bindAudioPlayers(content);
+  if (hash !== "ost") scrollToAnchor(anchor, revision);
 }
 
 function initRovereMenu(){
@@ -420,6 +497,12 @@ function initRovereMenu(){
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&group.classList.contains("is-open")){const returnFocus=toggle.offsetParent===null?group.querySelector(".nav-group-label>a"):toggle;returnFocus.focus();close();}});
 }
 window.addEventListener("hashchange",render);
+document.addEventListener("click", event => {
+  if (!event.target.closest?.(".mood-info, .mood-song-popup")) closeAudioPopups();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeAudioPopups();
+});
 window.addEventListener("DOMContentLoaded", async () => {
   await Promise.all([loadRosterData(), loadCalendarData(), loadInfoData(), loadCassaData(), loadAdventuresData(), loadPlacesData()]);
   rosterReady = true;

@@ -14,27 +14,33 @@
       .replace(/\)\s+(?=[A-ZÀ-ÖØ-Þ])/g, ")<br>");
   }
 
-  function renderSong(song, playerName) {
+  function renderAudioPlayer(song, { playerName = "", infoId } = {}) {
     if (!song?.titolo || !song?.file) return "";
 
-    const shortName = String(playerName).trim().split(/\s+/)[0] || String(playerName);
-    const titleId = `mood-title-${slugify(shortName)}`;
+    const shortName = playerName.trim().split(/\s+/)[0];
+    const titleId = escapeHtml(infoId || `mood-title-${slugify(shortName)}`);
     const safeName = escapeHtml(shortName);
     const safeFile = escapeHtml(song.file);
-    return `<div class="mood-player" data-character="${safeName}">
-      <div class="mood-player-heading">
+    const audioLabel = escapeHtml(shortName ? `Mood Song: ${shortName}` : song.titolo);
+    const downloadName = shortName ? `Mood Song - ${safeName}.mp3` : "";
+    const download = `<a class="mood-download" href="${safeFile}" download="${downloadName}" aria-label="Scarica ${audioLabel}" title="Scarica la canzone"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75v8.5m0 0 3-3m-3 3-3-3M3 10.75v3.5h10v-3.5"/></svg></a>`;
+    const infoLabel = shortName ? `Mostra il nome della canzone di ${safeName}` : `Info sul brano ${audioLabel}`;
+    const infoButton = `<button class="mood-info" type="button" aria-label="${infoLabel}" aria-expanded="false" aria-controls="${titleId}">i</button>`;
+    const popup = `<span class="mood-song-popup" id="${titleId}" role="tooltip" hidden>${escapeHtml(song.info || song.titolo)}</span>`;
+    const heading = shortName
+      ? `<div class="mood-player-heading">
         <strong>Mood Song</strong>
-        <div class="mood-player-actions">
-          <button class="mood-info" type="button" aria-label="Mostra il nome della canzone di ${safeName}" aria-expanded="false" aria-controls="${titleId}">i</button>
-          <a class="mood-download" href="${safeFile}" download="Mood Song - ${safeName}.mp3" aria-label="Scarica la Mood Song di ${safeName}" title="Scarica la canzone"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75v8.5m0 0 3-3m-3 3-3-3M3 10.75v3.5h10v-3.5"/></svg></a>
-        </div>
-        <span class="mood-song-popup" id="${titleId}" role="tooltip" hidden>${escapeHtml(song.titolo)}</span>
-      </div>
-      <button class="mood-play" type="button" aria-label="Riproduci Mood Song: ${safeName}"><span aria-hidden="true">▶</span></button>
+        <div class="mood-player-actions">${infoButton}${download}</div>
+        ${popup}
+      </div>` : "";
+    return `<div class="mood-player" data-audio-label="${audioLabel}">
+      ${heading}
+      <button class="mood-play" type="button" aria-label="Riproduci ${audioLabel}"><span aria-hidden="true">▶</span></button>
       <div class="mood-player-controls">
-        <input class="mood-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Avanzamento Mood Song: ${safeName}" disabled>
+        <input class="mood-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Avanzamento ${audioLabel}" disabled>
         <div class="mood-time"><span class="mood-current">0:00</span><span class="mood-total">0:00</span></div>
       </div>
+      ${shortName ? "" : `<div class="ost-player-actions">${infoButton}${download}${popup}</div>`}
       <audio class="mood-audio" preload="metadata" src="${safeFile}"></audio>
     </div>`;
   }
@@ -86,7 +92,7 @@
           <div><dt>Razza</dt><dd>${escapeHtml(player.razza || "—")}</dd></div>
           ${backgroundRow}
         </dl>
-        <div class="member-description">${descriptions.map(line => `<p>${escapeHtml(line)}</p>`).join("")}${renderSong(player.song, name)}</div>
+        <div class="member-description">${descriptions.map(line => `<p>${escapeHtml(line)}</p>`).join("")}${renderAudioPlayer(player.song, { playerName: name })}</div>
       </div>
       ${achievementMarkup}
     </article>`;
@@ -124,6 +130,7 @@
     return insertPlayerCard(container, player, coordinatorOptions(options));
   }
 
+  window.renderLetherelAudioPlayer = renderAudioPlayer;
   window.createPlayerCard = createPlayerCard;
   window.insertPlayerCard = insertPlayerCard;
   window.createCoordinatorCard = createCoordinatorCard;

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
+from urllib.parse import unquote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +12,7 @@ DATA = Path("assets/data")
 CARDS = DATA / "player-cards"
 PRESETS = Path("local-admin/schede-stampabili.json")
 PUBLIC_DIRECTORIES = ("assets", "mapmaker", "battlemap-printer", "token-maker")
+AUDIO_EXTENSIONS = {".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac", ".opus", ".webm"}
 
 
 def read_json(relative):
@@ -21,6 +23,22 @@ def write_json(destination, relative, value):
     path = destination / relative
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def export_soundtrack_files(destination, adventure):
+    for track in adventure.get("soundtrack") or []:
+        reference = track["file"]
+        relative = Path(unquote(reference))
+        source = (ROOT / relative).resolve()
+        if (not reference.startswith("./") or relative.anchor or ".." in relative.parts
+                or not source.is_relative_to(ROOT) or relative.suffix.lower() not in AUDIO_EXTENSIONS):
+            raise ValueError(f"Percorso audio OST non valido: {reference!r}")
+        if not source.is_file():
+            raise FileNotFoundError(f"File audio OST assente nel progetto: {reference}")
+        target = destination / relative
+        if not target.is_file():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
 
 
 def export_data(destination):
@@ -63,6 +81,7 @@ def export_data(destination):
             ]
         if isinstance(adventure.get("npcOrder"), list):
             adventure["npcOrder"] = [name for name in adventure["npcOrder"] if name.casefold() not in hidden_names]
+        export_soundtrack_files(destination, adventure)
         adventures.append(adventure)
     write_json(destination, DATA / "avventure.json", {**register, "adventures": adventures})
 

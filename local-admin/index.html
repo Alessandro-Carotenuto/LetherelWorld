@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#141313">
   <title>Gestione locale · Letherel</title>
   <link rel="stylesheet" href="../assets/css/site.css">
-  <link rel="stylesheet" href="./css/admin.css?v=20261201-nome-giocatore">
+  <link rel="stylesheet" href="./css/admin.css?v=20261216-ost">
   <script src="../assets/js/shared.js?v=20261202-catalogo" defer></script>
   <script src="../assets/js/content-catalog.js?v=20261202-catalogo-preset" defer></script>
   <script src="./js/visibility-button.js" defer></script>
@@ -16,7 +16,7 @@
   <script src="./js/character-store.js?v=20261202-refactoring" defer></script>
   <script src="./js/players.js?v=20261202-refactoring" defer></script>
   <script src="./js/board.js?v=20261216-missione-in-corso" defer></script>
-  <script src="./js/adventures.js?v=20261202-aggiornamenti-json" defer></script>
+  <script src="./js/adventures.js?v=20261216-ost-info" defer></script>
   <script src="../assets/js/calendar-sessions.js" defer></script>
   <script src="./js/calendar.js?v=20261202-refactoring" defer></script>
   <script src="./js/places.js?v=20261206-avventure-luoghi" defer></script>
@@ -211,6 +211,11 @@
               <label>Sessioni<input name="sessions" inputmode="numeric" maxlength="60" placeholder="Es. 5"></label>
               <label class="form-span">Note<textarea name="notes" rows="3"></textarea></label>
               <label class="form-span">Giocatori <small>Uno per riga</small><textarea name="players" rows="3"></textarea></label>
+              <fieldset class="form-span admin-fieldset">
+                <legend>OST <small>File audio nella cartella del progetto</small></legend>
+                <div id="adventure-soundtrack-list" class="adventure-soundtrack-list"></div>
+                <button id="adventure-add-track" class="admin-button secondary" type="button">Aggiungi brano</button>
+              </fieldset>
             </div>
             <div class="admin-form-footer"><p id="adventure-message" class="admin-message" role="status" aria-live="polite"></p><div class="form-actions"><button id="adventure-cancel" class="admin-button secondary" type="button" hidden>Annulla</button><button id="adventure-submit" class="admin-button" type="submit">Aggiungi avventura</button></div></div>
           </form>

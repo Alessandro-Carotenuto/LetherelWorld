@@ -80,6 +80,7 @@
   }
 
   const adventureAnchor = id => `avventura-${id}`;
+  const soundtrackTitle = adventure => adventure ? `OST: ${adventure.title}` : "OST";
 
   function renderAdventurePage(data, participantHref = () => "") {
     const entries = Array.isArray(data.adventures) ? data.adventures.filter(adventure => adventure && isVisible(adventure)) : [];
@@ -103,9 +104,13 @@
       }).filter(Boolean);
       const participantsMarkup = participantLines.length ? `<h3>Partecipanti:</h3><ul>${participantLines.join("")}</ul>` : "";
       const subtitle = String(adventure.subtitle || "").trim();
-      const npcLink = showsMissionCharacters(adventure) && typeof adventure.id === "string" && adventure.id.trim()
-        ? `<div class="adventure-npc-action"><a class="button secondary" href="#personaggi/${encodeURIComponent(window.LetherelCharacterMissions.anchorFor(adventure.id))}">Altri NPC</a></div>`
-        : "";
+      const hasId = typeof adventure.id === "string" && adventure.id.trim();
+      const soundtrackLink = hasId && Array.isArray(adventure.soundtrack)
+        ? `<a class="button secondary" href="#ost/${encodeURIComponent(adventure.id)}">OST</a>` : "";
+      const npcLink = hasId && showsMissionCharacters(adventure)
+        ? `<a class="button secondary" href="#personaggi/${encodeURIComponent(window.LetherelCharacterMissions.anchorFor(adventure.id))}">Altri NPC</a>` : "";
+      const actions = soundtrackLink || npcLink
+        ? `<div class="adventure-npc-action">${soundtrackLink}${npcLink}</div>` : "";
       const detail = (label, value) => String(value ?? "").trim() ? `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>` : "";
       const players = Array.isArray(adventure.players) ? adventure.players.filter(Boolean) : [];
       const playersMarkup = players.length ? `<div class="adventure-players"><strong>Giocatori</strong><span>${players.map(escapeHtml).join(", ")}</span></div>` : "";
@@ -113,10 +118,20 @@
       const anchor = typeof adventure.id === "string" && adventure.id.trim()
         ? ` id="${escapeHtml(adventureAnchor(adventure.id))}"`
         : "";
-      return `<article class="adventure-entry"${anchor}>${image}<div class="adventure-details"><h2><span>${escapeHtml(adventure.title || "Avventura")}</span>${subtitle ? `<small>(${escapeHtml(subtitle)})</small>` : ""}</h2>${participantsMarkup}${npcLink}${detail("Contraente", adventure.contractor)}${detail("Ricompensa", adventure.reward)}${detail("Sessioni", adventure.sessions)}${detail("Note", adventure.notes)}${playersMarkup}</div></article>`;
+      return `<article class="adventure-entry"${anchor}>${image}<div class="adventure-details"><h2><span>${escapeHtml(adventure.title || "Avventura")}</span>${subtitle ? `<small>(${escapeHtml(subtitle)})</small>` : ""}</h2>${participantsMarkup}${actions}${detail("Contraente", adventure.contractor)}${detail("Ricompensa", adventure.reward)}${detail("Sessioni", adventure.sessions)}${detail("Note", adventure.notes)}${playersMarkup}</div></article>`;
     }).join("");
 
     return `<section class="page-intro"><div class="eyebrow">${escapeHtml(data.district || "Distretto Rovere")}</div><h1 class="page-title">${escapeHtml(data.title || "Avventure")}</h1></section>${cards || '<p class="empty-state">Nessuna avventura pubblicata.</p>'}`;
+  }
+
+  function renderSoundtrackPage(adventure) {
+    const tracks = adventure?.soundtrack.filter(track => track?.titolo && track?.file) || [];
+    const back = adventure ? `#avventure/${encodeURIComponent(adventureAnchor(adventure.id))}` : "#avventure";
+    return `<section class="page-intro"><h1 class="page-title">${escapeHtml(soundtrackTitle(adventure))}</h1>
+      <div class="page-actions"><a class="button secondary" href="${back}">Torna alle avventure</a></div></section>
+      ${tracks.length ? `<ul class="ost-tracks">${tracks.map((track, index) => `<li class="ost-track">
+        <strong>${escapeHtml(track.titolo)}</strong>${window.renderLetherelAudioPlayer(track, { infoId: `ost-track-info-${index + 1}` })}
+      </li>`).join("")}</ul>` : `<p class="empty-state">${adventure ? "Nessun brano aggiunto." : "Colonna sonora non disponibile."}</p>`}`;
   }
 
   function renderPlacesPage(places) {
@@ -194,5 +209,5 @@
     </article>`;
   }
 
-  window.LetherelSitePages = { renderInfoPage, renderCalendarPage, renderAdventurePage, renderPlacesPage, renderPlacePage };
+  window.LetherelSitePages = { renderInfoPage, renderCalendarPage, renderAdventurePage, renderSoundtrackPage, soundtrackTitle, renderPlacesPage, renderPlacePage };
 })();

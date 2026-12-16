@@ -44,6 +44,83 @@
       "createdOrder": 2,
       "showInMissionCharacters": true,
       "title": "Caccia al Cacciatore",
+      "soundtrack": [
+        {
+          "titolo": "Wake up, Nest",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/Farewell (longplay).mp3",
+          "info": "Bardify - Farewell"
+        },
+        {
+          "titolo": "Theme of Sven",
+          "file": "./assets/audio/sven-mood-song.mp3",
+          "info": "Megalo Box OST - The Theme of Sachio"
+        },
+        {
+          "titolo": "Going Home",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/Pinegrove - Need 2.mp3",
+          "info": "Pinegrove - Need 2"
+        },
+        {
+          "titolo": "Il Distretto Rovere",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action.mp3",
+          "info": "Assassin's Creed III OST - Beer and Friends"
+        },
+        {
+          "titolo": "Theme of Janos",
+          "file": "./assets/audio/janos-mood-song.mp3",
+          "info": "DXNERTRA - MEMPHIS CULT"
+        },
+        {
+          "titolo": "Pyre Mereen,Truesight",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/Pyre Senses.mp3",
+          "info": "Spider-Man : No Way Home OST - Spider Sensitivity (Unreleased)"
+        },
+        {
+          "titolo": "Distretto Rovere B (Scudi)",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action II (SCUDI).mp3",
+          "info": "The Witcher 3 OST: Another Round for Everyone"
+        },
+        {
+          "titolo": "Distretto Rovere C",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action III.mp3",
+          "info": "The Witcher 3 OST: Drink Up, There's more"
+        },
+        {
+          "titolo": "The Brotherhood",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/The Brotherhood.mp3",
+          "info": "Spider Man Into the spiderverse OST : Spider Team Mission"
+        },
+        {
+          "titolo": "End Times",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/End Times.mp3",
+          "info": "Outer Wilds OST - End Times"
+        },
+        {
+          "titolo": "Somebody that i used to traver with",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/Somebody That i Used to Travel With.mp3",
+          "info": "Faux Alexanderson - Somebody that i used to know (Medieval Cover)"
+        },
+        {
+          "titolo": "Secrets of the forest",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/SOTF kupotunes.mp3",
+          "info": "Kupotunes - Secrets of the forest (Lo fi Chrono Trigger Cover)"
+        },
+        {
+          "titolo": "Explore, Investigate & Plan",
+          "file": "./local-admin/music-dashboard/music/Useful tracks/Secunda.mp3",
+          "info": "The Elder Scrolls V: Skyrim OST - Secunda"
+        },
+        {
+          "titolo": "Looking for Danger",
+          "file": "./local-admin/music-dashboard/music/Lil Slugger.mp3",
+          "info": "Super Meat Boy OST - Lil Slugger"
+        },
+        {
+          "titolo": "Them.",
+          "file": "./local-admin/music-dashboard/music/Et Ratio Principalis (CONTROL).mp3",
+          "info": "CONTROL OST - Et Ratio Principalis"
+        }
+      ],
       "subtitle": "",
       "artwork": {
         "src": ".\\assets\\missioni\\caccia-al-cacciatore.png",

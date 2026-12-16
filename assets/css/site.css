@@ -310,6 +310,14 @@ html,body{background-color:var(--bg)}body{background-image:repeating-linear-grad
 .adventure-npc-action{display:flex;align-items:center;gap:12px;margin:12px 0}
 .adventure-npc-action::before,.adventure-npc-action::after{content:"";flex:1;height:1px;background:var(--line)}
 .adventure-npc-action .button{min-height:32px;min-width:0;padding:0 12px;border-width:6px;border-image-width:6px;font-size:11px}
+.ost-tracks{max-width:900px;margin:0;padding:0;list-style:none}
+.ost-track{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:clamp(10px,2.4vw,25px);padding:12px 0;border-bottom:1px solid var(--line)}
+.ost-track>strong{min-width:0;color:var(--gold-light);font:clamp(14px,2vw,20px)/1.3 var(--serif);overflow-wrap:anywhere}
+.ost-track>.mood-player{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:9px}
+.ost-player-actions{position:relative;display:flex;align-items:center;gap:4px}
+.ost-player-actions :is(.mood-info,.mood-download){margin:0}
+.ost-player-actions .mood-song-popup{white-space:pre-wrap;overflow-wrap:anywhere}
+.ost-track .mood-player .mood-seek{height:20px;margin:0 0 2px;background-size:100% 4px;background-position:center;background-repeat:no-repeat;touch-action:pan-y}
 
 .mission-character-actions{margin-top:0;flex-wrap:wrap}
 .mission-character-title{scroll-margin-top:100px}

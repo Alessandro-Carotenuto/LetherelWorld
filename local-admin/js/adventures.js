@@ -12,6 +12,8 @@
   const cancelButton = document.getElementById("adventure-cancel");
   const participantsList = document.getElementById("adventure-participants-list");
   const addParticipantButton = document.getElementById("adventure-add-participant");
+  const soundtrackList = document.getElementById("adventure-soundtrack-list");
+  const addTrackButton = document.getElementById("adventure-add-track");
   let data = null;
   let editingIndex = null;
   let originalDraft = null;
@@ -79,6 +81,31 @@
     });
   }
 
+  function trackMarkup(track = {}) {
+    return `<div class="adventure-track-row admin-form-grid" data-adventure-track>
+      <label>Nome del brano<input data-track-title required maxlength="160" value="${escapeHtml(track.titolo)}"></label>
+      <button class="record-action danger" type="button" data-remove-track aria-label="Rimuovi brano" title="Rimuovi brano">×</button>
+      <div class="form-span" data-project-file="audio"><label>File audio<input data-track-file readonly placeholder="Nessun audio selezionato" value="${escapeHtml(track.file)}"></label></div>
+      <label class="form-span">Info del brano (i)<textarea data-track-info rows="2" placeholder="Autore, titolo originale o note">${escapeHtml(track.info)}</textarea></label>
+    </div>`;
+  }
+
+  function renderSoundtrack(tracks = []) {
+    soundtrackList.innerHTML = tracks.map(trackMarkup).join("");
+    ProjectFileFields.decorate(soundtrackList);
+  }
+
+  function collectSoundtrack() {
+    return [...soundtrackList.querySelectorAll("[data-adventure-track]")].map(row => {
+      const info = row.querySelector("[data-track-info]").value.trim();
+      return {
+        titolo: row.querySelector("[data-track-title]").value.trim(),
+        file: row.querySelector("[data-track-file]").value.trim(),
+        ...(info ? { info } : {})
+      };
+    });
+  }
+
   function renderList() {
     count.textContent = String(data.adventures.length);
     if (!data.adventures.length) {
@@ -121,6 +148,7 @@
     originalDraft = null;
     form.reset();
     renderParticipants();
+    renderSoundtrack();
     formTitle.textContent = "Aggiungi avventura";
     formKicker.textContent = "Nuova avventura";
     submitButton.textContent = "Aggiungi avventura";
@@ -142,6 +170,7 @@
     form.elements.namedItem("notes").value = adventure.notes || "";
     form.elements.namedItem("players").value = (adventure.players || []).join("\n");
     renderParticipants(Array.isArray(adventure.participants) ? adventure.participants : []);
+    renderSoundtrack(Array.isArray(adventure.soundtrack) ? adventure.soundtrack : []);
     originalDraft = createAdventure(new FormData(form), adventure);
     formTitle.textContent = `Modifica ${adventure.title || "avventura"}`;
     formKicker.textContent = "Avventura esistente";
@@ -163,6 +192,7 @@
       while (usedIds.has(id)) id = `${baseId}-${suffix++}`;
     }
     const image = String(values.get("image") || "").trim();
+    const soundtrack = collectSoundtrack();
     return {
       ...(existing || {}),
       id,
@@ -171,6 +201,7 @@
       subtitle: String(values.get("subtitle") || "").trim(),
       artwork: { ...(existing?.artwork || {}), src: image, alt: String(values.get("image-alt") || "").trim() },
       participants: collectParticipants(),
+      ...(soundtrack.length || Array.isArray(existing?.soundtrack) ? { soundtrack } : {}),
       contractor: String(values.get("contractor") || "").trim(),
       reward: String(values.get("reward") || "").trim(),
       sessions: String(values.get("sessions") || "").trim(),
@@ -216,6 +247,9 @@
     let draft;
     try {
       draft = createAdventure(values, data.adventures[editingIndex]);
+      if (draft.soundtrack?.some(track => !track.titolo || !track.file)) {
+        throw new Error("Per ogni brano OST inserisci il nome e scegli un file audio.");
+      }
     } catch (error) {
       setMessage(error.message, "error");
       return;
@@ -238,6 +272,12 @@
           if (draft.artwork[key] !== baseline.artwork[key]) updated.artwork = { ...updated.artwork, [key]: draft.artwork[key] };
         }
         if (editedParticipants) updated.participants = draft.participants;
+        if (JSON.stringify(draft.soundtrack) !== JSON.stringify(baseline.soundtrack)) {
+          if (JSON.stringify(latest.soundtrack) !== JSON.stringify(baseline.soundtrack)) {
+            throw new Error("I brani OST sono cambiati. Riapri l’avventura per modificarli.");
+          }
+          updated.soundtrack = draft.soundtrack;
+        }
         entries[index] = updated;
       } else {
         let order = entries.reduce((max, entry) => Math.max(max, entry.createdOrder ?? 0), 0);
@@ -287,6 +327,17 @@
   function init() {
     form.addEventListener("submit", save);
     cancelButton.addEventListener("click", resetEditor);
+    addTrackButton.addEventListener("click", () => {
+      soundtrackList.insertAdjacentHTML("beforeend", trackMarkup());
+      ProjectFileFields.decorate(soundtrackList);
+      soundtrackList.lastElementChild.querySelector("[data-track-title]").focus();
+    });
+    soundtrackList.addEventListener("click", event => {
+      const removeButton = event.target.closest("[data-remove-track]");
+      if (!removeButton) return;
+      removeButton.closest("[data-adventure-track]").remove();
+      addTrackButton.focus();
+    });
     addParticipantButton.addEventListener("click", () => {
       participantsList.querySelector(".empty-state")?.remove();
       participantsList.insertAdjacentHTML("beforeend", participantMarkup());

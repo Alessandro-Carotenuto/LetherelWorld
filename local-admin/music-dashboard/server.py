@@ -21,6 +21,7 @@ from queue import Queue
 
 # Global storage for download progress
 download_progress = {}
+PROJECT_AUDIO_SUFFIXES = {'.mp3', '.wav', '.ogg', '.oga', '.m4a', '.aac', '.flac', '.opus', '.webm'}
 
 
 def log(message):
@@ -58,6 +59,15 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
             self.serve_ambience_file(parsed_path.path)
         else:
             super().do_GET()
+
+    def send_head(self):
+        project_file = Path(self.translate_path(self.path))
+        if project_file.suffix.lower() in PROJECT_AUDIO_SUFFIXES:
+            project_file = project_file.resolve()
+            if project_file.is_relative_to(Path(self.directory)) and project_file.is_file():
+                self.send_audio_file(project_file, send_body=self.command != 'HEAD')
+                return None
+        return super().send_head()
 
     def do_POST(self):
         """Handle POST requests"""
@@ -320,7 +330,7 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
         try:
             ambience_folder = Path(__file__).parent / 'ambience'
             ambience_data = self.scan_ambience_folder(ambience_folder)
-            ambience_data['version'] = 6
+            ambience_data['version'] = 7
             response = json.dumps(ambience_data, indent=2)
 
             self.send_response(200)
@@ -386,7 +396,7 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
 
         self.send_audio_file(full_path)
 
-    def send_audio_file(self, full_path):
+    def send_audio_file(self, full_path, *, send_body=True):
         """Stream audio and honor the byte ranges requested by media players."""
         try:
             source = open(full_path, 'rb')
@@ -423,6 +433,8 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
             if range_header:
                 self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
             self.end_headers()
+            if not send_body:
+                return
 
             source.seek(start)
             try:

@@ -112,6 +112,9 @@
 .adventures-columns{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)}
 .adventure-participants-fieldset{display:grid;gap:10px}
 .adventure-participants-list{display:grid;gap:8px}
+.adventure-soundtrack-list:not(:empty){display:grid;gap:12px;margin-bottom:12px}
+.adventure-track-row.admin-form-grid{grid-template-columns:minmax(0,1fr) auto;align-items:end;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.adventure-track-row [data-project-file]{grid-column:1/-1}
 .adventure-participant-row{display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(85px,auto) 31px;align-items:end;gap:8px}
 .adventure-participant-row label{display:grid;align-content:start;gap:6px;color:#d2ccb8;font-size:10px;letter-spacing:.04em}
 .adventure-participant-inactive{min-height:37px;align-items:center}
