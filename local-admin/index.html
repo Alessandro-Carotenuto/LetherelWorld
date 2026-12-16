@@ -15,7 +15,7 @@
   <script src="../assets/js/character-missions.js?v=20261202-catalogo" defer></script>
   <script src="./js/character-store.js?v=20261202-refactoring" defer></script>
   <script src="./js/players.js?v=20261202-refactoring" defer></script>
-  <script src="./js/board.js?v=20261202-refactoring" defer></script>
+  <script src="./js/board.js?v=20261216-missione-in-corso" defer></script>
   <script src="./js/adventures.js?v=20261202-aggiornamenti-json" defer></script>
   <script src="../assets/js/calendar-sessions.js" defer></script>
   <script src="./js/calendar.js?v=20261202-refactoring" defer></script>
@@ -117,13 +117,14 @@
       </section>
 
       <section class="admin-view" id="board-view" data-panel="board" hidden>
-        <div class="admin-page-intro"><div class="eyebrow">Distretto Rovere</div><h2>Bacheca</h2><p>Le missioni seguono la struttura di <code>assets/data/bacheca.json</code>. L’ordine dell’elenco determina l’ordine delle card sul sito.</p></div>
+        <div class="admin-page-intro"><div class="eyebrow">Distretto Rovere</div><h2>Bacheca</h2><p>Scegli quali missioni mostrare sul sito e quale mettere in evidenza come missione in corso.</p></div>
         <div class="admin-columns board-columns">
           <form id="mission-form" class="admin-panel" data-requires-repository>
             <div class="admin-panel-heading"><div><span id="mission-form-kicker" class="admin-kicker">Nuovo incarico</span><h3 id="mission-form-title">Aggiungi missione</h3></div><span class="panel-mark">02</span></div>
             <div class="admin-form-grid">
               <label>Titolo<input name="title" required maxlength="120"></label>
               <label>Luogo<input name="location" placeholder="Foresta / bosco"></label>
+              <label class="alive-toggle form-span"><input type="checkbox" name="in-progress"><span><strong>Missione in corso</strong><small>Se visibile, compare in evidenza sopra le altre missioni.</small></span></label>
               <label class="form-span">Contraente<input name="client"></label>
               <label class="form-span">Descrizione<textarea name="description" rows="5" required></textarea></label>
               <div class="form-span" data-project-file="image"><label>Immagine <small>Facoltativa</small><input name="image" readonly placeholder="Nessuna immagine selezionata"></label></div>
@@ -142,8 +143,8 @@
           </form>
 
           <section class="admin-panel" data-requires-repository>
-            <div class="admin-panel-heading"><div><span class="admin-kicker">Elenco JSON</span><h3>Missioni pubblicate</h3></div><span id="mission-count" class="admin-count">—</span></div>
-            <p class="admin-help">La rimozione aggiorna subito <code>bacheca.json</code>. Per cambiare ordine, usa i pulsanti freccia.</p>
+            <div class="admin-panel-heading"><div><span class="admin-kicker">Elenco JSON</span><h3>Missioni in Bacheca</h3></div><span id="mission-count" class="admin-count">—</span></div>
+            <p class="admin-help">Usa l’occhiello per cambiare la visibilità e le frecce per riordinare le missioni.</p>
             <div id="mission-list" class="admin-record-list" aria-live="polite"><p class="empty-state">Collega prima la cartella del progetto.</p></div>
           </section>
         </div>

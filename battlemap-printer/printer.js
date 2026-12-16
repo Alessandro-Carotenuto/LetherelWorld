@@ -1,18 +1,33 @@
 (() => {
-  const FILE_TILE_WIDTH = 8;
-  const FILE_TILE_HEIGHT = 11;
   const { a4Millimeters, pointsPerInch, millimetersToPoints } = window.LetherelPrintUnits;
-  const A4_WIDTH = millimetersToPoints(a4Millimeters.width);
-  const A4_HEIGHT = millimetersToPoints(a4Millimeters.height);
+  const portrait = {
+    pageWidth: millimetersToPoints(a4Millimeters.width),
+    pageHeight: millimetersToPoints(a4Millimeters.height),
+    tileWidth: 8,
+    tileHeight: 11,
+    referenceWidth: 1240,
+    referenceHeight: 1754
+  };
+  const landscape = {
+    pageWidth: portrait.pageHeight,
+    pageHeight: portrait.pageWidth,
+    tileWidth: portrait.tileHeight,
+    tileHeight: portrait.tileWidth,
+    referenceWidth: portrait.referenceHeight,
+    referenceHeight: portrait.referenceWidth
+  };
   const fileInput = document.querySelector("#image-files");
   const imageList = document.querySelector("#image-list");
   const emptyState = document.querySelector("#empty-state");
   const outputPanel = document.querySelector("#output-panel");
   const generateButton = document.querySelector("#generate");
+  const useLandscape = document.querySelector("#landscape");
   const includeReference = document.querySelector("#include-reference");
   const status = document.querySelector("#status");
   const entries = [];
   let generating = false;
+
+  function pageFormat() { return useLandscape.checked ? landscape : portrait; }
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -32,6 +47,7 @@
     outputPanel.hidden = entries.length === 0;
     generateButton.disabled = generating || !entries.length || entries.some(entry => !entry.valid || !entry.layoutValid);
     fileInput.disabled = generating;
+    useLandscape.disabled = generating;
     includeReference.disabled = generating;
     entries.forEach(entry => entry.card.querySelectorAll("input,button").forEach(control => { control.disabled = generating; }));
   }
@@ -207,25 +223,30 @@
       entry.realWidth = entry.image.naturalWidth / pixelsPerInch;
       entry.realHeight = entry.image.naturalHeight / pixelsPerInch;
     }
+    entry.valid = Number.isFinite(entry.pixelsPerInchX) && entry.pixelsPerInchX > 0 && Number.isFinite(entry.pixelsPerInchY) && entry.pixelsPerInchY > 0;
+    if (!entry.valid) return setEntryError(entry, "Scala o dimensioni non valide.");
+    updatePageLayout(entry, pageFormat());
+    updateControls();
+  }
+
+  function updatePageLayout(entry, { tileWidth, tileHeight }, extraCols = 0, extraRows = 0) {
     const widthInches = entry.realWidth;
     const heightInches = entry.realHeight;
-    const cols = Math.ceil(widthInches / FILE_TILE_WIDTH - 1e-9);
-    const rows = Math.ceil(heightInches / FILE_TILE_HEIGHT - 1e-9);
-    entry.cols = cols;
-    entry.rows = rows;
-    entry.minimumCols = cols;
-    entry.minimumRows = rows;
-    entry.colsInput.value = String(cols);
-    entry.rowsInput.value = String(rows);
+    entry.minimumCols = Math.ceil(widthInches / tileWidth - 1e-9);
+    entry.minimumRows = Math.ceil(heightInches / tileHeight - 1e-9);
+    if (entry.minimumCols <= 0 || entry.minimumRows <= 0) return setEntryError(entry, "Scala o dimensioni non valide.");
+    entry.cols = entry.minimumCols + extraCols;
+    entry.rows = entry.minimumRows + extraRows;
+    entry.colsInput.min = entry.minimumCols;
+    entry.rowsInput.min = entry.minimumRows;
+    entry.colsInput.value = String(entry.cols);
+    entry.rowsInput.value = String(entry.rows);
     entry.pageCountControls.hidden = false;
     entry.layoutValid = true;
-    entry.valid = Number.isFinite(entry.pixelsPerInchX) && entry.pixelsPerInchX > 0 && Number.isFinite(entry.pixelsPerInchY) && entry.pixelsPerInchY > 0 && cols > 0 && rows > 0;
-    if (!entry.valid) return setEntryError(entry, "Scala o dimensioni non valide.");
     entry.hint.dataset.kind = "success";
     entry.hint.textContent = entry.mode === "manual" ? `Dimensioni impostate: ${widthInches.toFixed(2)}″ × ${heightInches.toFixed(2)}″. L'immagine viene adattata a queste misure.` : `Scala calibrata: selezione di ${entry.pixelsPerInchX.toFixed(1)} pixel per pollice.`;
     entry.layout.hidden = false;
-    entry.layout.innerHTML = `<strong>${cols * rows} pagine A4</strong>${cols} colonne × ${rows} righe<br>Mappa: ${widthInches.toFixed(2)}″ × ${heightInches.toFixed(2)}″`;
-    updateControls();
+    entry.layout.innerHTML = `<strong>${entry.cols * entry.rows} pagine A4</strong>${entry.cols} colonne × ${entry.rows} righe<br>Mappa: ${widthInches.toFixed(2)}″ × ${heightInches.toFixed(2)}″`;
   }
 
   function applyPageCount(entry) {
@@ -247,19 +268,19 @@
     updateControls();
   }
 
-  function pageCanvas(entry, col, row) {
-    const sourceX = Math.round(col * FILE_TILE_WIDTH * entry.pixelsPerInchX);
-    const sourceY = Math.round(row * FILE_TILE_HEIGHT * entry.pixelsPerInchY);
-    const sourceWidth = Math.min(entry.image.naturalWidth - sourceX, Math.round(Math.min(entry.realWidth, (col + 1) * FILE_TILE_WIDTH) * entry.pixelsPerInchX) - sourceX);
-    const sourceHeight = Math.min(entry.image.naturalHeight - sourceY, Math.round(Math.min(entry.realHeight, (row + 1) * FILE_TILE_HEIGHT) * entry.pixelsPerInchY) - sourceY);
+  function pageCanvas(entry, col, row, { tileWidth, tileHeight }) {
+    const sourceX = Math.round(col * tileWidth * entry.pixelsPerInchX);
+    const sourceY = Math.round(row * tileHeight * entry.pixelsPerInchY);
+    const sourceWidth = Math.min(entry.image.naturalWidth - sourceX, Math.round(Math.min(entry.realWidth, (col + 1) * tileWidth) * entry.pixelsPerInchX) - sourceX);
+    const sourceHeight = Math.min(entry.image.naturalHeight - sourceY, Math.round(Math.min(entry.realHeight, (row + 1) * tileHeight) * entry.pixelsPerInchY) - sourceY);
     if (sourceWidth <= 0 || sourceHeight <= 0) {
       const canvas = document.createElement("canvas");
-      canvas.width = 240;
-      canvas.height = 330;
+      canvas.width = tileWidth * 30;
+      canvas.height = tileHeight * 30;
       const context = canvas.getContext("2d");
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
-      return { canvas, width: FILE_TILE_WIDTH, height: FILE_TILE_HEIGHT };
+      return { canvas, width: tileWidth, height: tileHeight };
     }
     const canvas = document.createElement("canvas");
     canvas.width = sourceWidth;
@@ -268,7 +289,7 @@
     context.fillStyle = "#fff";
     context.fillRect(0, 0, sourceWidth, sourceHeight);
     context.drawImage(entry.image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
-    return { canvas, width: Math.min(FILE_TILE_WIDTH, entry.realWidth - col * FILE_TILE_WIDTH), height: Math.min(FILE_TILE_HEIGHT, entry.realHeight - row * FILE_TILE_HEIGHT) };
+    return { canvas, width: Math.min(tileWidth, entry.realWidth - col * tileWidth), height: Math.min(tileHeight, entry.realHeight - row * tileHeight) };
   }
 
   async function canvasJpeg(canvas) {
@@ -287,7 +308,7 @@
     return result;
   }
 
-  function makePdf(pages) {
+  function makePdf(pages, { pageWidth, pageHeight, tileWidth, tileHeight }) {
     const objects = [null, textBytes("<< /Type /Catalog /Pages 2 0 R >>"), null];
     const pageIds = [];
     pages.forEach(page => {
@@ -295,12 +316,12 @@
       const contentId = pageId + 1;
       const imageId = pageId + 2;
       pageIds.push(pageId);
-      const width = page.reference ? A4_WIDTH : page.widthInches * pointsPerInch;
-      const height = page.reference ? A4_HEIGHT : page.heightInches * pointsPerInch;
-      const sectionX = (A4_WIDTH - FILE_TILE_WIDTH * pointsPerInch) / 2;
-      const sectionTop = (A4_HEIGHT - FILE_TILE_HEIGHT * pointsPerInch) / 2;
+      const width = page.reference ? pageWidth : page.widthInches * pointsPerInch;
+      const height = page.reference ? pageHeight : page.heightInches * pointsPerInch;
+      const sectionX = (pageWidth - tileWidth * pointsPerInch) / 2;
+      const sectionTop = (pageHeight - tileHeight * pointsPerInch) / 2;
       const x = page.reference ? 0 : sectionX;
-      const y = page.reference ? 0 : A4_HEIGHT - sectionTop - height;
+      const y = page.reference ? 0 : pageHeight - sectionTop - height;
       let commands = `q\n${width.toFixed(4)} 0 0 ${height.toFixed(4)} ${x.toFixed(4)} ${y.toFixed(4)} cm\n/Im0 Do\nQ\n`;
       if (!page.reference) {
         const right = x + width;
@@ -317,7 +338,7 @@
       }
       const stream = textBytes(commands);
       objects.push(
-        textBytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4_WIDTH} ${A4_HEIGHT}] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`),
+        textBytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`),
         joinBytes([textBytes(`<< /Length ${stream.length} >>\nstream\n`), stream, textBytes("endstream")]),
         joinBytes([textBytes(`<< /Type /XObject /Subtype /Image /Width ${page.pixelsWidth} /Height ${page.pixelsHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.jpeg.length} >>\nstream\n`), page.jpeg, textBytes("\nendstream")])
       );
@@ -340,10 +361,10 @@
     return new Blob([joinBytes(parts)], { type: "application/pdf" });
   }
 
-  async function referencePage(entry) {
+  async function referencePage(entry, { referenceWidth, referenceHeight, tileWidth, tileHeight }) {
     const canvas = document.createElement("canvas");
-    canvas.width = 1240;
-    canvas.height = 1754;
+    canvas.width = referenceWidth;
+    canvas.height = referenceHeight;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -359,7 +380,7 @@
     ctx.fillText(entry.file.name.slice(0, 54), margin, 190);
     ctx.font = "22px Arial";
     ctx.fillText(`Mappa ${entry.realWidth.toFixed(2)}″ × ${entry.realHeight.toFixed(2)}″`, margin, 230);
-    ctx.fillText(`Tessere ${entry.minimumCols} colonne × ${entry.minimumRows} righe · 8″ × 11″ ciascuna`, margin, 265);
+    ctx.fillText(`Tessere ${entry.minimumCols} colonne × ${entry.minimumRows} righe · ${tileWidth}″ × ${tileHeight}″ ciascuna`, margin, 265);
 
     const area = { x: margin, y: 320, width: canvas.width - margin * 2, height: canvas.height - 430 };
     const scale = Math.min(area.width / entry.image.naturalWidth, area.height / entry.image.naturalHeight);
@@ -373,20 +394,20 @@
     ctx.strokeRect(mapX, mapY, mapWidth, mapHeight);
     ctx.font = "bold 25px Arial";
     ctx.textAlign = "center";
-    let pageNumber = 1;
     for (let row = 0; row < entry.minimumRows; row++) {
       for (let col = 0; col < entry.minimumCols; col++) {
-        const left = mapX + col * FILE_TILE_WIDTH * scale * entry.pixelsPerInchX;
-        const top = mapY + row * FILE_TILE_HEIGHT * scale * entry.pixelsPerInchY;
-        const right = Math.min(mapX + mapWidth, left + FILE_TILE_WIDTH * scale * entry.pixelsPerInchX);
-        const bottom = Math.min(mapY + mapHeight, top + FILE_TILE_HEIGHT * scale * entry.pixelsPerInchY);
+        const left = mapX + col * tileWidth * scale * entry.pixelsPerInchX;
+        const top = mapY + row * tileHeight * scale * entry.pixelsPerInchY;
+        const right = Math.min(mapX + mapWidth, left + tileWidth * scale * entry.pixelsPerInchX);
+        const bottom = Math.min(mapY + mapHeight, top + tileHeight * scale * entry.pixelsPerInchY);
         ctx.strokeStyle = "#b32431";
         ctx.lineWidth = 3;
         ctx.strokeRect(left, top, right - left, bottom - top);
         ctx.fillStyle = "rgba(255,255,255,.88)";
         ctx.fillRect(left + 10, top + 10, 74, 42);
         ctx.fillStyle = "#a21e2c";
-        ctx.fillText(String(pageNumber++).padStart(2, "0"), left + 47, top + 40);
+        const pageNumber = row * entry.cols + col + 1;
+        ctx.fillText(String(pageNumber).padStart(2, "0"), left + 47, top + 40);
       }
     }
     ctx.textAlign = "left";
@@ -397,11 +418,11 @@
     return { jpeg, pixelsWidth: canvas.width, pixelsHeight: canvas.height, reference: true };
   }
 
-  async function createPdfPages(entry) {
-    const pages = includeReference.checked ? [await referencePage(entry)] : [];
+  async function createPdfPages(entry, format) {
+    const pages = includeReference.checked ? [await referencePage(entry, format)] : [];
     for (let row = 0; row < entry.rows; row++) {
       for (let col = 0; col < entry.cols; col++) {
-        const tile = pageCanvas(entry, col, row);
+        const tile = pageCanvas(entry, col, row, format);
         pages.push({ jpeg: await canvasJpeg(tile.canvas), pixelsWidth: tile.canvas.width, pixelsHeight: tile.canvas.height, widthInches: tile.width, heightInches: tile.height });
         tile.canvas.width = 1;
         tile.canvas.height = 1;
@@ -422,14 +443,15 @@
   }
 
   async function generate() {
+    const format = pageFormat();
     generating = true;
     updateControls();
     try {
       for (let index = 0; index < entries.length; index++) {
         const entry = entries[index];
         setStatus(`Creo PDF ${index + 1} di ${entries.length}: ${entry.file.name}`);
-        const pdfPages = await createPdfPages(entry);
-        downloadPdf(makePdf(pdfPages), safeName(entry.file.name));
+        const pdfPages = await createPdfPages(entry, format);
+        downloadPdf(makePdf(pdfPages, format), safeName(entry.file.name));
         await new Promise(resolve => setTimeout(resolve, 250));
       }
       setStatus(`Completato: ${entries.length} PDF. Stampa al 100%, senza adattamento alla pagina.`);
@@ -448,6 +470,15 @@
     });
     fileInput.value = "";
     setStatus("");
+  });
+  useLandscape.addEventListener("change", () => {
+    const format = pageFormat();
+    for (const entry of entries) {
+      if (!entry.valid) continue;
+      updatePageLayout(entry, format, entry.cols - entry.minimumCols, entry.rows - entry.minimumRows);
+    }
+    setStatus("");
+    updateControls();
   });
   generateButton.addEventListener("click", generate);
   window.addEventListener("beforeunload", () => entries.forEach(entry => URL.revokeObjectURL(entry.url)));

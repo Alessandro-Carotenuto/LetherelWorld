@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#141913">
   <title>Battlemap Printer · Letherel</title>
-  <link rel="stylesheet" href="./printer.css">
+  <link rel="stylesheet" href="./printer.css?v=20261215-orientamento">
   <script src="../assets/js/print-units.js" defer></script>
-  <script src="./printer.js?v=20261202-unita" defer></script>
+  <script src="./printer.js?v=20261215-orientamento" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -19,7 +19,7 @@
     <section class="intro">
       <p class="eyebrow">Utility locale · PDF A4</p>
       <h1>Una mappa.<br><em>Più pagine, scala giusta.</em></h1>
-      <p>Carica una o più immagini, seleziona un quadretto da 1″ e genera un PDF per ogni mappa. Ogni pagina ospita una sezione massima da 8″ × 11″.</p>
+      <p>Carica una o più immagini, seleziona un quadretto da 1″ e genera un PDF per ogni mappa. Ogni pagina ospita una sezione massima da 8″ × 11″ in verticale o da 11″ × 8″ in orizzontale.</p>
     </section>
 
     <section class="upload-panel" aria-labelledby="upload-title">
@@ -46,13 +46,14 @@
         <p>Stampa le tessere al 100%, senza «Adatta alla pagina». Puoi aggiungere una pagina reference facoltativa.</p>
       </div>
       <div class="output-actions">
-        <label class="reference-toggle"><input id="include-reference" type="checkbox"><span>Aggiungi pagina reference</span></label>
+        <label class="output-toggle"><input id="landscape" type="checkbox"><span>Fogli A4 orizzontali</span></label>
+        <label class="output-toggle"><input id="include-reference" type="checkbox"><span>Aggiungi pagina reference</span></label>
         <button id="generate" class="generate-button" type="button" disabled>Genera PDF</button>
       </div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
 
-    <p class="footnote">Tessere in ordine: da sinistra a destra, poi dall’alto in basso. L’ultima tessera può lasciare spazio bianco. A4 include margine extra attorno alla sezione 8″ × 11″.</p>
+    <p class="footnote">Tessere in ordine: da sinistra a destra, poi dall’alto in basso. L’ultima tessera può lasciare spazio bianco. I fogli A4 includono un margine per i segni di ritaglio.</p>
   </main>
 </body>
 </html>

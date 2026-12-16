@@ -1,4 +1,4 @@
-"""Build a static copy with the public character and adventure archives."""
+"""Build a static copy with the public archives and mission board."""
 import argparse
 import json
 from pathlib import Path
@@ -24,6 +24,12 @@ def write_json(destination, relative, value):
 
 
 def export_data(destination):
+    board = read_json(DATA / "bacheca.json")
+    board["missions"] = [mission for mission in board["missions"] if mission.get("visible") is not False]
+    if not any(mission.get("id") == board.get("currentMissionId") for mission in board["missions"]):
+        board.pop("currentMissionId", None)
+    write_json(destination, DATA / "bacheca.json", board)
+
     hidden_files, hidden_names, public_names, public_files = set(), set(), set(), []
     for filename in read_json(CARDS / "index.json"):
         if not isinstance(filename, str) or filename != Path(filename).name or "/" in filename or "\\" in filename:
@@ -102,7 +108,7 @@ def build(destination):
     def ignore(directory, names):
         relative = Path(directory).relative_to(ROOT)
         if relative == DATA:
-            return {"player-cards", "avventure.json", "calendario.json", "luoghi.json"}
+            return {"player-cards", "avventure.json", "bacheca.json", "calendario.json", "luoghi.json"}
         if relative == Path("mapmaker"):
             return {"verification"}
         return set()

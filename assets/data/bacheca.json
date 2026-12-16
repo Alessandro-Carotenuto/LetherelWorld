@@ -25,16 +25,33 @@
         "description": "Lord Castor Sewerly paga per recuperare un prigioniero fuggito durante il trasporto alla prigione della fortezza di ***. È sicuro che si trovi nella foresta e abbia ucciso diverse creature della zona, contro le regole della casata sulla caccia nei propri territori. Trovatelo, catturatelo e riportatelo indietro. È un cacciatore abile; anche gruppi di banditi potrebbero essere sulle sue tracce."
       },
       "companions": {
-        "fixed": ["Mally Alaven"],
+        "fixed": [
+          "Mally Alaven"
+        ],
         "alternatives": {
-          "names": ["BuckerTee", "Reginald Walfrey"],
+          "names": [
+            "BuckerTee",
+            "Reginald Walfrey"
+          ],
           "joiner": "o"
         }
       },
       "profile": [
-        { "label": "Roleplay", "value": 2, "maximum": 3 },
-        { "label": "Combattimento", "value": 2, "maximum": 3 },
-        { "label": "Indagine", "value": 3, "maximum": 3 }
+        {
+          "label": "Roleplay",
+          "value": 2,
+          "maximum": 3
+        },
+        {
+          "label": "Combattimento",
+          "value": 2,
+          "maximum": 3
+        },
+        {
+          "label": "Indagine",
+          "value": 3,
+          "maximum": 3
+        }
       ],
       "reward": {
         "amount": "675 mo",
@@ -60,16 +77,33 @@
         "description": "Sir Harrier Barlon cerca rinforzi d’emergenza per l’avamposto di ***. L’avamposto presidia una strada di trasporto merci che porta cibo alle città vicine. È atteso un attacco nei primi giorni del prossimo ciclo lunare. Preparate la difesa, esplorate le truppe nemiche e proteggete l’avamposto: senza rifornimenti, i civili rischiano di morire di fame."
       },
       "companions": {
-        "fixed": ["Mally Alaven"],
+        "fixed": [
+          "Mally Alaven"
+        ],
         "alternatives": {
-          "names": ["Sven", "Qually Mankos"],
+          "names": [
+            "Sven",
+            "Qually Mankos"
+          ],
           "joiner": "o"
         }
       },
       "profile": [
-        { "label": "Roleplay", "value": 2, "maximum": 3 },
-        { "label": "Combattimento", "value": 3, "maximum": 3 },
-        { "label": "Indagine", "value": 1, "maximum": 3 }
+        {
+          "label": "Roleplay",
+          "value": 2,
+          "maximum": 3
+        },
+        {
+          "label": "Combattimento",
+          "value": 3,
+          "maximum": 3
+        },
+        {
+          "label": "Indagine",
+          "value": 1,
+          "maximum": 3
+        }
       ],
       "reward": {
         "amount": "675 mo",
@@ -80,7 +114,8 @@
         "approximate": true,
         "count": 3,
         "unit": "sessioni"
-      }
+      },
+      "visible": false
     },
     {
       "id": "ghostbusters",
@@ -95,16 +130,33 @@
         "description": "Un contraente anonimo segnala un fantasma nella propria dimora. La figlia ha stretto amicizia con il fantasma; passano tutto il giorno insieme chiusi in una stanza e lei non è più la stessa. Quando le propongono di scacciarlo, reagisce con rabbia e si oppone."
       },
       "companions": {
-        "fixed": ["Mally Alaven"],
+        "fixed": [
+          "Mally Alaven"
+        ],
         "alternatives": {
-          "names": ["Caust", "Melanie Falkner"],
+          "names": [
+            "Caust",
+            "Melanie Falkner"
+          ],
           "joiner": "o"
         }
       },
       "profile": [
-        { "label": "Roleplay", "value": 3, "maximum": 3 },
-        { "label": "Combattimento", "value": 1, "maximum": 3 },
-        { "label": "Indagine", "value": 2, "maximum": 3 }
+        {
+          "label": "Roleplay",
+          "value": 3,
+          "maximum": 3
+        },
+        {
+          "label": "Combattimento",
+          "value": 1,
+          "maximum": 3
+        },
+        {
+          "label": "Indagine",
+          "value": 2,
+          "maximum": 3
+        }
       ],
       "reward": {
         "amount": "675 mo",
@@ -115,7 +167,169 @@
         "approximate": true,
         "count": 3,
         "unit": "sessioni"
+      },
+      "visible": false
+    },
+    {
+      "id": "fuoco-dentro",
+      "title": "Fuoco Dentro",
+      "artwork": {
+        "src": "./assets/missioni/fuoco-dentro-matita.png",
+        "alt": "Rupert Igglopolt impugna un’ascia in una grotta di ghiaccio, con i suoi soldati attorno e tre paia di occhi nel buio"
+      },
+      "location": "Montagne & Caverne innevate",
+      "contract": {
+        "client": "Lady Edin Dalinar",
+        "description": "Il generale Rupert Igglopolt è un nano che da anni guida la milizia di Garisid, una città umana sotto la protezione dei Dalinar. Si è guadagnato la fiducia dei cittadini e dell’esercito grazie al suo particolare stile di forgiatura e ai segreti con cui realizza oggetti, armi e armature. In seguito ha sposato Lady Edin Dalinar, che ha ereditato Garisid e le sue terre.\n\nDa mesi succede qualcosa di strano a Garisid e ogni giorno scompaiono alcune persone. Gli avvistamenti di occhi nel buio, i rumori insoliti nella notte e le tracce misteriose rinvenute in città al mattino hanno spinto Rupert a indagare. Insieme a una legione di soldati, si è messo a seguire le tracce sulle montagne innevate.\n\nDa troppi giorni non si hanno più loro notizie. Lady Edin ha lanciato un appello disperato perché qualcuno vada in soccorso dei suoi uomini e, soprattutto, di suo marito."
+      },
+      "companions": {
+        "fixed": [
+          "Sven"
+        ],
+        "alternatives": {
+          "names": [
+            "Reginald",
+            "Melanie",
+            "Lena",
+            "Trixie",
+            "Patches"
+          ]
+        }
+      },
+      "profile": [
+        {
+          "label": "Roleplay",
+          "value": 2,
+          "maximum": 3
+        },
+        {
+          "label": "Combattimento",
+          "value": 2,
+          "maximum": 3
+        },
+        {
+          "label": "Indagine",
+          "value": 2,
+          "maximum": 3
+        }
+      ],
+      "reward": {
+        "amount": "900 mo",
+        "distribution": "A testa",
+        "note": "bottino a parte"
+      },
+      "duration": {
+        "approximate": true,
+        "count": 4,
+        "unit": "sessioni"
+      }
+    },
+    {
+      "id": "il-drago-barbarossa",
+      "title": "Il Drago Barbarossa",
+      "artwork": {
+        "src": "./assets/missioni/il-drago-barbarossa-matita-v2.png",
+        "alt": "Camille e gli altri tre pirati della Red Velvet sul ponte, mentre Barbarossa vola radente alle onde con un’ala lacerata"
+      },
+      "location": "Nave / Mare / Tropicale",
+      "contract": {
+        "client": "Capitano Camille Shureyn",
+        "description": "Camille Shureyn, capitano della Red Velvet, si dichiara fieramente pirata. Chiede a malincuore l’aiuto della Confraternita per ritrovare Barbarossa, il precedente capitano della ciurma. Lo descrive come un drago coraggioso, fiero e pericoloso, ma sempre giusto con i suoi uomini.\n\nDi recente, dopo il saccheggio di una nave mercantile, Barbarossa è sembrato impazzire. Ha iniziato a uccidere molti più innocenti del dovuto e poi si è rivoltato contro la sua stessa ciurma. Nello scontro ha decimato i suoi uomini e, dopo essere stato ferito, è fuggito in mare. Ora della Red Velvet rimangono soltanto quattro membri.\n\nIl capitano Shureyn vuole che un manipolo della Confraternita si unisca a quel che resta della Red Velvet per rintracciare e uccidere l’ex capitano per punirlo per i suoi comportamenti oltraggiosi."
+      },
+      "companions": {
+        "fixed": [],
+        "alternatives": {
+          "names": [
+            "BuckZ",
+            "Reginald",
+            "Pitch",
+            "Jaeger",
+            "Rekhna"
+          ]
+        }
+      },
+      "profile": [
+        {
+          "label": "Roleplay",
+          "value": 2,
+          "maximum": 3
+        },
+        {
+          "label": "Combattimento",
+          "value": 2,
+          "maximum": 3
+        },
+        {
+          "label": "Indagine",
+          "value": 2,
+          "maximum": 3
+        }
+      ],
+      "reward": {
+        "amount": "900 mo",
+        "distribution": "A testa",
+        "note": "bottino a parte"
+      },
+      "duration": {
+        "approximate": true,
+        "count": 5,
+        "unit": "sessioni"
+      }
+    },
+    {
+      "id": "eterno-ritorno",
+      "title": "Ricordati di me",
+      "artwork": {
+        "src": "./assets/missioni/eterno-ritorno-matita.png",
+        "alt": "Tre esploratori all’ingresso della biblioteca dei Vendril, con un manoscritto aperto ai piedi della scalinata"
+      },
+      "location": "Rovine / Sotterranei",
+      "contract": {
+        "client": "Enwin Tikle & Kaedel Merrin Sewerly",
+        "description": "Un Santuario abbandonato dei Vendril, un tempo abitato da monaci elfici, è stato conteso da Sewerly e Tikle per diverso tempo essendo esattamente a metà delle due sfere di influenza. Alcuni uomini dei Sewerly sono stati incaricati di trovare la biblioteca e ricavarne qualsiasi testo utile, sacro e non, con la speranza di accedere ad una qualche conscenza perduta.\n\nGli uomini tornano confusi e senza ricordare molto e questa cosa continua a succedere.\nDi comune accordo, Sewerly e Tikle hanno deciso di affidarsi alla Confraternita per trovare tutti i libri che possono tornare utili e condividerli e poi demolire il santuario."
+      },
+      "companions": {
+        "fixed": [
+          "Reginald"
+        ],
+        "alternatives": {
+          "names": [
+            "Alden",
+            "Liv",
+            "Nimiel",
+            "Kai",
+            "Philly"
+          ]
+        }
+      },
+      "profile": [
+        {
+          "label": "Roleplay",
+          "value": 2,
+          "maximum": 3
+        },
+        {
+          "label": "Combattimento",
+          "value": 1,
+          "maximum": 3
+        },
+        {
+          "label": "Indagine",
+          "value": 3,
+          "maximum": 3
+        }
+      ],
+      "reward": {
+        "amount": "900 mo",
+        "distribution": "A testa",
+        "note": "bottino a parte"
+      },
+      "duration": {
+        "approximate": true,
+        "count": 4,
+        "unit": "sessioni"
       }
     }
-  ]
+  ],
+  "currentMissionId": "caccia-al-cacciatore"
 }

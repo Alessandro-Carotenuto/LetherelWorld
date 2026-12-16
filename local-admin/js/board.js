@@ -1,6 +1,8 @@
 (() => {
   const boardPath = "assets/data/bacheca.json";
   const editor = LocalRepository.createEditor(boardPath);
+  const { isVisible } = window.LetherelContent;
+  const visibilityButton = window.LetherelVisibilityButton;
   const form = document.getElementById("mission-form");
   const list = document.getElementById("mission-list");
   const count = document.getElementById("mission-count");
@@ -46,8 +48,9 @@
       return;
     }
     list.innerHTML = board.missions.map((mission, index) => `<article class="record-row">
-      <div class="record-copy"><strong>${escapeHtml(mission.title || "Senza titolo")}</strong><small>${escapeHtml(mission.location || "Luogo non indicato")} · ${escapeHtml(mission.id)}</small></div>
+      <div class="record-copy"><strong>${escapeHtml(mission.title || "Senza titolo")}</strong><small>${escapeHtml(mission.location || "Luogo non indicato")} · ${escapeHtml(mission.id)}${mission.id === board.currentMissionId ? " · Missione in corso" : ""}</small></div>
       <div class="record-actions">
+        ${visibilityButton(mission, mission.title, "data-toggle-mission", index)}
         <button type="button" class="record-action" data-edit-mission="${index}" aria-label="Modifica ${escapeHtml(mission.title)}" title="Modifica">✎</button>
         <button type="button" class="record-action" data-move-mission="${index}" data-delta="-1" aria-label="Sposta ${escapeHtml(mission.title)} in alto" title="Sposta su" ${index === 0 ? "disabled" : ""}>↑</button>
         <button type="button" class="record-action" data-move-mission="${index}" data-delta="1" aria-label="Sposta ${escapeHtml(mission.title)} in basso" title="Sposta giù" ${index === board.missions.length - 1 ? "disabled" : ""}>↓</button>
@@ -75,6 +78,7 @@
     form.elements.namedItem("location").value = mission.location || "";
     form.elements.namedItem("client").value = mission.contract?.client || "";
     form.elements.namedItem("description").value = mission.contract?.description || "";
+    form.elements.namedItem("in-progress").checked = mission.id === board.currentMissionId;
     form.elements.namedItem("image").value = mission.artwork?.src || "";
     form.elements.namedItem("image-alt").value = mission.artwork?.alt || "";
     form.elements.namedItem("companions-fixed").value = (companions.fixed || []).join("\n");
@@ -167,11 +171,14 @@
     try {
       const previous = editingIndex == null ? null : board.missions[editingIndex];
       if (editingIndex != null && !previous) throw new Error("La missione da modificare non è più nell’elenco. Ricarica i dati.");
-      const mission = createMission(new FormData(form), previous);
+      const values = new FormData(form);
+      const mission = createMission(values, previous);
       const missions = [...board.missions];
       if (editingIndex == null) missions.push(mission);
       else missions[editingIndex] = mission;
       const nextBoard = { ...board, missions };
+      if (values.has("in-progress")) nextBoard.currentMissionId = mission.id;
+      else if (nextBoard.currentMissionId === mission.id) delete nextBoard.currentMissionId;
       await editor.save(nextBoard);
       resetEditor();
       setMessage(previous ? `Missione “${mission.title}” aggiornata.` : `Missione “${mission.title}” aggiunta.`, "success");
@@ -181,10 +188,31 @@
     }
   }
 
+  async function toggleVisibility(button) {
+    const index = Number(button.dataset.toggleMission);
+    const mission = board.missions[index];
+    if (!mission) return;
+    const visible = !isVisible(mission);
+    const missions = [...board.missions];
+    missions[index] = { ...mission, visible };
+    button.disabled = true;
+    try {
+      await editor.save({ ...board, missions });
+      await load();
+      list.querySelector(`[data-toggle-mission="${index}"]`)?.focus();
+      setMessage(visible ? "Missione visibile sul sito." : "Missione nascosta sul sito.", "success");
+    } catch (error) {
+      setMessage(`Visibilità non aggiornata. ${error.message}`, "error");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async function remove(index) {
     const mission = board.missions[index];
     if (!mission || !window.confirm(`Rimuovere “${mission.title}” dalla Bacheca?`)) return;
     const nextBoard = { ...board, missions: board.missions.filter((_, itemIndex) => itemIndex !== index) };
+    if (nextBoard.currentMissionId === mission.id) delete nextBoard.currentMissionId;
     try {
       await editor.save(nextBoard);
       if (editingIndex === index) resetEditor();
@@ -215,10 +243,12 @@
     form.addEventListener("submit", save);
     cancelButton.addEventListener("click", resetEditor);
     list.addEventListener("click", event => {
+      const visibilityToggle = event.target.closest("[data-toggle-mission]");
       const editButton = event.target.closest("[data-edit-mission]");
       const removeButton = event.target.closest("[data-remove-mission]");
       const moveButton = event.target.closest("[data-move-mission]");
-      if (editButton) edit(Number(editButton.dataset.editMission));
+      if (visibilityToggle) toggleVisibility(visibilityToggle);
+      else if (editButton) edit(Number(editButton.dataset.editMission));
       else if (removeButton) remove(Number(removeButton.dataset.removeMission));
       else if (moveButton) move(Number(moveButton.dataset.moveMission), Number(moveButton.dataset.delta));
     });

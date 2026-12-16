@@ -2,6 +2,8 @@
   const dataUrl = "./assets/data/bacheca.json";
   let boardPromise;
   const { escapeHtml } = window.LetherelShared;
+  const { isVisible } = window.LetherelContent;
+  const count = document.querySelector("[data-bacheca-count]");
 
   function loadBoard() {
     if (!boardPromise) {
@@ -14,7 +16,12 @@
           if (!board?.page || !Array.isArray(board.missions)) {
             throw new Error("Il JSON della Bacheca non contiene pagina e missioni.");
           }
-          return board;
+          const missions = board.missions.filter(mission => mission?.title && isVisible(mission));
+          if (count) {
+            count.textContent = String(missions.length);
+            count.hidden = false;
+          }
+          return { ...board, missions };
         })
         .catch(error => {
           boardPromise = null;
@@ -25,7 +32,7 @@
   }
 
   function createMissionCard(mission, board = {}) {
-    if (!mission?.title) return "";
+    if (!mission?.title || !isVisible(mission)) return "";
 
     const labels = board.labels || {};
     const artwork = mission.artwork || {};
@@ -54,7 +61,9 @@
       ? `<span class="mission-duration"><span class="duration-content">${duration.approximate ? '<span class="duration-approx">≈</span>' : ""}<strong class="duration-number">${escapeHtml(duration.count)}</strong><span class="duration-unit">${escapeHtml(duration.unit)}</span></span></span>`
       : "";
 
+    const inProgress = board.currentMissionId && mission.id === board.currentMissionId;
     return `<article class="mission-card" data-mission-id="${escapeHtml(mission.id)}">
+      ${inProgress ? '<span class="mission-status">Missione in corso</span>' : ""}
       ${imageMarkup}
       <div class="card-kicker"><span>${escapeHtml(mission.location)}</span></div>
       <h3>${escapeHtml(mission.title)}</h3>
@@ -93,10 +102,21 @@
 
       root.innerHTML = createBoardMarkup(board.page);
       const grid = root.querySelector("[data-mission-grid]");
-      board.missions.forEach(mission => insertMissionCard(grid, mission, board));
+      const current = board.currentMissionId
+        && board.missions.find(mission => mission.id === board.currentMissionId);
+      if (current) {
+        const row = document.createElement("div");
+        row.className = "mission-featured";
+        insertMissionCard(row, current, board);
+        grid.append(row);
+      }
+      for (const mission of board.missions) {
+        if (mission !== current) insertMissionCard(grid, mission, board);
+      }
 
-      const count = document.querySelector("[data-bacheca-count]");
-      if (count) count.textContent = String(board.missions.length);
+      if (!board.missions.length) {
+        grid.insertAdjacentHTML("beforebegin", '<p class="page-lede">Nessuna missione disponibile in Bacheca.</p>');
+      }
     } catch (error) {
       console.error("[bacheca] Impossibile caricare le missioni.", error);
       if (isCurrent()) {
@@ -115,4 +135,6 @@
     loadBoard,
     render: renderBacheca
   };
+
+  if (count) loadBoard().catch(() => {});
 })();
