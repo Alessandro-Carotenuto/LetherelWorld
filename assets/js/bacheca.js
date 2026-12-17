@@ -62,9 +62,7 @@
       : "";
 
     const inProgress = board.currentMissionId && mission.id === board.currentMissionId;
-    return `<article class="mission-card" data-mission-id="${escapeHtml(mission.id)}">
-      ${inProgress ? '<span class="mission-status">Missione in corso</span>' : ""}
-      ${imageMarkup}
+    const detailsMarkup = `
       <div class="card-kicker"><span>${escapeHtml(mission.location)}</span></div>
       <h3>${escapeHtml(mission.title)}</h3>
       <p class="contractor">${escapeHtml(labels.contractor || "Contraente")} · ${escapeHtml(mission.contract?.client)}</p>
@@ -74,7 +72,14 @@
       <div class="mission-bottom">
         <span class="reward">${escapeHtml(reward.amount)}<small>${rewardDetails}</small></span>
         <div class="mission-bottom-meta">${durationMarkup}</div>
-      </div>
+      </div>`;
+    return `<article class="mission-card" data-mission-id="${escapeHtml(mission.id)}">
+      ${inProgress ? `
+        <div class="mission-featured-art">${imageMarkup}</div>
+        <div class="mission-details">
+          <span class="mission-status">Missione in corso</span>
+          ${detailsMarkup}
+        </div>` : `${imageMarkup}${detailsMarkup}`}
     </article>`;
   }
 
