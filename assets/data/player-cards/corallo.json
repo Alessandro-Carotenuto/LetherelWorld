@@ -7,12 +7,12 @@
   "descrizione": [
     "Sicuramente un po' lento di cervello ma per eguagliare la sua forza ci vorrebbero Reginald, Harrow e Molten Maximus insieme."
   ],
-  "immagine": "./assets/personaggi/Corallo.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Corallo.png",
   "imprese": [
     "Ha ucciso un drago a pugni. pugni nudi. pugni grossi. senza tecnica, solo pugni. Soffio di fuoco? pugno in bocca. Soffio di ghiaccio? doppio pugno in bocca."
   ],
   "song": {
     "titolo": "Mario + Rabbids Kingdom Battle OST - Mid Boss Mayhem",
-    "file": "./assets/audio/corallo-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/corallo-mood-song.mp3"
   }
 }

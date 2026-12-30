@@ -143,7 +143,7 @@
     } catch { /* Il file del sito resta disponibile anche senza una bozza valida. */ }
     setData(draft || (site.status === "fulfilled" ? site.value : blank()));
     for (const input of [field("add"), list, layerToggle, field("export"), saveButton]) input.disabled = false;
-    if (admin.status === "rejected") report("Strumenti di Local Admin non disponibili. Apri Mapmaker dal sito locale.");
+    if (admin.status === "rejected") report("Strumenti di Local Admin non disponibili. Apri World Mapmaker dal sito locale.");
     else if (draft) report("Bozza locale ripristinata.");
     else if (site.status === "rejected") report("Mappa del sito non disponibile. Apri un JSON o avvia LetherelWorld in locale.");
     else report("");
@@ -279,7 +279,7 @@
 
   saveButton.addEventListener("click", async () => {
     if (typeof window.showDirectoryPicker !== "function") {
-      report(`Esporta il JSON e sostituisci ${dataPath}, oppure apri Mapmaker in Chrome o Edge per salvare direttamente.`);
+      report(`Esporta il JSON e sostituisci ${dataPath}, oppure apri World Mapmaker in Chrome o Edge per salvare direttamente.`);
       return;
     }
     const snapshot = serialize();

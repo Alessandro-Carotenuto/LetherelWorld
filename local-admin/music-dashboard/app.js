@@ -33,6 +33,7 @@ const app = {
         this.renderPlaylists();
         this.updateUI();
         this.loadCompactMode();
+        setupPlaylistPanel(this);
         this.setupPlayerDrag();
     },
 
@@ -66,6 +67,7 @@ const app = {
         const isCompactView = localStorage.getItem('dnd_playlist_compact_view') === 'true';
         if (isCompactView) {
             document.getElementById('playlistsPanel').classList.add('compact-view');
+            document.getElementById('playlistViewToggle').setAttribute('aria-pressed', 'true');
         }
     },
 
@@ -110,6 +112,7 @@ const app = {
         const panel = document.getElementById('playlistsPanel');
         panel.classList.toggle('compact-view');
         const isCompact = panel.classList.contains('compact-view');
+        document.getElementById('playlistViewToggle').setAttribute('aria-pressed', String(isCompact));
         localStorage.setItem('dnd_playlist_compact_view', isCompact);
     },
 
@@ -146,7 +149,7 @@ const app = {
             const response = await fetch('/api/ambience', { cache: 'no-store' });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
-            if (data.version !== 6) throw new Error('Server musicale non aggiornato. Chiudilo e riavvia Avvia-LetherelWorld.bat.');
+            if (data.version !== 8) throw new Error('Server musicale non aggiornato. Chiudilo e riavvia Avvia-LetherelWorld.bat.');
             this.serverAmbienceSounds = data.files || [];
             this.syncAmbience();
         } catch (error) {
@@ -482,6 +485,7 @@ const app = {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
             this.serverMusicTracks = data.files || [];
+            this.migratePlaylistPaths();
             this.updateDownloadFolders(data.downloadFolders);
             this.syncLibrary();
         } catch (error) {
@@ -605,6 +609,29 @@ const app = {
         }
     },
 
+    migratePlaylistPaths() {
+        const available = new Set(this.serverMusicTracks.map(track => track.path));
+        const projectPrefix = '/media/libreria-locale/musica/';
+        let changed = false;
+        for (const playlist of this.playlists) {
+            for (const track of playlist.tracks) {
+                if (available.has(track.path)) continue;
+                const path = track.path
+                    .replace(projectPrefix, '/music/')
+                    .replace(/^\/media\/sito\/audio\/ost\/caccia-al-cacciatore\//, '/music/ost/')
+                    .replace(/^\/(?:assets\/audio|media\/sito\/audio\/temi-personaggi)\//, '/music/Personal Mood Themes/');
+                if (!path.startsWith('/music/')) continue;
+                const relative = path.slice('/music/'.length);
+                const target = [path, projectPrefix + relative, '/music/ost/' + relative, projectPrefix + 'ost/' + relative]
+                    .find(candidate => available.has(candidate));
+                if (!target) continue;
+                track.path = target;
+                changed = true;
+            }
+        }
+        if (changed) this.savePlaylists();
+    },
+
     // Save playlists to localStorage
     savePlaylists() {
         localStorage.setItem('dnd_playlists', JSON.stringify(this.playlists));
@@ -622,11 +649,15 @@ const app = {
         let html = '';
         this.playlists.forEach(playlist => {
             const isActive = this.currentPlaylist && this.currentPlaylist.id === playlist.id;
+            const name = this.escapeHtml(playlist.name);
             html += `
-                <div class="playlist-item ${isActive ? 'active' : ''}" onclick="app.selectPlaylist(${playlist.id})">
-                    <span class="name">${playlist.name}</span>
-                    <span class="count">${playlist.tracks.length}</span>
-                    <button class="delete-btn" onclick="app.deletePlaylist(${playlist.id}); event.stopPropagation();">×</button>
+                <div class="playlist-item ${isActive ? 'active' : ''}" data-playlist-id="${this.escapeHtml(playlist.id)}">
+                    <button type="button" class="playlist-drag" title="Trascina o usa le frecce per riordinare" aria-label="Riordina ${name}">⠿</button>
+                    <button type="button" class="playlist-open" data-playlist-action="open" aria-pressed="${Boolean(isActive)}">
+                        <span class="name">${name}</span>
+                        <span class="count">${playlist.tracks.length}</span>
+                    </button>
+                    <button type="button" class="delete-btn" data-playlist-action="delete" aria-label="Elimina ${name}">×</button>
                 </div>
             `;
         });

@@ -7,12 +7,12 @@
   "descrizione": [
     "Sebbene non la si veda spesso in prima linea, Aisha è la persona a cui rivolgersi per qualsiasi necessità di equipaggiamento, dalle armi alle armature. Ha stretto un forte legame con Lena e Caust , per via del loro carattere sperimentatore."
   ],
-  "immagine": "./assets/personaggi/Aisha-Gray.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Aisha-Gray.png",
   "imprese": [
     "Guidato la fabbricazione delle armi e armature per 20 distretti della gilda in almeno 9 differenti battaglie."
   ],
   "song": {
     "titolo": "Arcane S1 OST - Revenge",
-    "file": "./assets/audio/aisha-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/aisha-mood-song.mp3"
   }
 }

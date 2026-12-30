@@ -27,7 +27,7 @@
       choose.addEventListener("click", async () => {
         status.textContent = "";
         try {
-          setValue(await LocalRepository.pickFile(kind));
+          setValue(await LocalRepository.pickFile(kind, field.dataset.projectFolder));
         } catch (error) {
           if (error.name !== "AbortError") status.textContent = error.message;
         }

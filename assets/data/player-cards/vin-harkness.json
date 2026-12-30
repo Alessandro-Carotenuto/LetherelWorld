@@ -7,10 +7,10 @@
   "descrizione": [
     "Ingestibile, fastidiosa e imprevedibile, Vin nasconde un potenziale straordinario. Tutti sono convinti che, se solo si impegnasse seriamente, la sua ascesa nei ranghi sarebbe più rapida di qualsiasi altro."
   ],
-  "immagine": "./assets/personaggi/Vin-Harkness.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Vin-Harkness.png",
   "imprese": [],
   "song": {
     "titolo": "Arcane S2 (OST) - Paint the town blue",
-    "file": "./assets/audio/vin-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/vin-mood-song.mp3"
   }
 }

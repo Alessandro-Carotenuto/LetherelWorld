@@ -1,7 +1,7 @@
 {
   "simpleCard": true,
   "nome": "Anchor Jart",
-  "immagine": "./assets/personaggi/Extra NPC/ANCHOR JART.png",
+  "immagine": "./media/sito/personaggi/npc/ANCHOR JART.png",
   "missionIds": [
     "caccia-al-cacciatore"
   ],

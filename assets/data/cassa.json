@@ -2,48 +2,6 @@
   "version": 1,
   "items": [
     {
-      "id": "cassa-spada-lunga-reginald",
-      "presetId": "4dd89d71-8bac-441a-a416-819fe323d660",
-      "owner": "Reginald",
-      "color": "#a0d2ff",
-      "data": {
-        "type": "equipaggiamento",
-        "textSize": "8",
-        "name": "Spada lunga",
-        "damage": "1d8",
-        "damageType": "taglienti",
-        "range": "1,5 m",
-        "mastery": "",
-        "cost": "15",
-        "category": "Arma marziale",
-        "rarity": "",
-        "weight": "1,5 kg",
-        "description": "Arma marziale da mischia.",
-        "properties": "**Versatile (1d10).** Può essere impugnata a una o due mani."
-      }
-    },
-    {
-      "id": "cassa-arco-corto-sven",
-      "presetId": "d678f71c-3422-4cb7-a831-016991011126",
-      "owner": "Sven",
-      "color": "#a0d2ff",
-      "data": {
-        "type": "equipaggiamento",
-        "textSize": "8",
-        "name": "Arco corto",
-        "damage": "1d6",
-        "damageType": "perforanti",
-        "range": "24/96 m",
-        "mastery": "",
-        "cost": "25",
-        "category": "Arma semplice a distanza",
-        "rarity": "",
-        "weight": "0,9 kg",
-        "description": "Arma a distanza semplice.",
-        "properties": "**Munizioni (frecce), due mani.**"
-      }
-    },
-    {
       "id": "cassa-attrezzi-inventore-lena",
       "presetId": "28d64cc2-75bc-497a-b53c-334c3c994b35",
       "owner": "Lena",

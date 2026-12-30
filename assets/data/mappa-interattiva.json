@@ -6,9 +6,9 @@
       "name": "Limburn",
       "type": "city",
       "house": "Sewerly",
-      "x": 0.14193548,
-      "y": 0.65251079,
-      "iconSize": 20,
+      "x": 0.1407862,
+      "y": 0.6561472,
+      "iconSize": 28,
       "visible": true,
       "showName": false,
       "placeId": ""
@@ -112,14 +112,50 @@
     {
       "id": "pin-1796575543317-6biincz",
       "name": "Distretto della Seta",
-      "type": "city",
+      "type": "district",
       "house": "",
       "x": 0.79907834,
       "y": 0.3279438,
       "iconSize": 28,
-      "visible": false,
+      "visible": true,
       "showName": false,
       "placeId": ""
+    },
+    {
+      "id": "pin-1797486537504-ehnizj7",
+      "name": "Garisid",
+      "type": "city",
+      "house": "Dalinar",
+      "x": 0.37961255,
+      "y": 0.30180921,
+      "iconSize": 28,
+      "visible": true,
+      "showName": false,
+      "placeId": "garisid"
+    },
+    {
+      "id": "pin-1797487346421-n4uwhit",
+      "name": "Lorras",
+      "type": "city",
+      "house": "Revachòl",
+      "x": 0.58164207,
+      "y": 0.42516447,
+      "iconSize": 28,
+      "visible": true,
+      "showName": false,
+      "placeId": "lorras"
+    },
+    {
+      "id": "pin-1797487548820-9psx8eu",
+      "name": "Santuario Vendril",
+      "type": "structure",
+      "house": "Sewerly",
+      "x": 0.18478927,
+      "y": 0.63806955,
+      "iconSize": 28,
+      "visible": true,
+      "showName": false,
+      "placeId": "santuario-vendril-abbandonato"
     }
   ]
 }

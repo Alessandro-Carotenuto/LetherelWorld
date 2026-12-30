@@ -7,7 +7,7 @@
   const { width: portalWidth, height: portalHeight, points: portalPoints } = window.LETHEREL_MAPMAKER_PORTALS;
   const { exportProject, parseProject, normalizeStateColors, normalizeLocations, restoreMissingAreaLabels } = window.LetherelMapmakerFiles;
   const { areaExportBounds, exportRegion } = window.LetherelMapmakerImageExport;
-  const { createSymbol } = window.LetherelMapMarker;
+  const { symbols, createSymbol } = window.LetherelMapMarker;
   const paintCanvas = document.createElement('canvas'), paintCtx = paintCanvas.getContext('2d');
   const paintHistoryCanvas = document.createElement('canvas'), paintHistoryCtx = paintHistoryCanvas.getContext('2d');
   const eraseCanvas = document.createElement('canvas'), eraseCtx = eraseCanvas.getContext('2d');
@@ -17,9 +17,15 @@
   const STATE_OPACITY = .7;
   const STATE_LABEL_SCALE = .9;
   const palette = ['#e89092','#ab84db','#85d887','#d3b975','#83b7e8','#d68aca','#7acfc6','#dfa866','#98c8ec','#c39bd3'];
-  const BASE_MAP = window.LETHEREL_BASE_MAP_DATA || './assets/territori-base.png';
+  const BASE_MAP_FILE = '../media/sito/regno/cartografia/territori-base.png';
+  const BASE_MAP = window.LETHEREL_BASE_MAP_DATA || BASE_MAP_FILE;
   const neutralImage = new Image();
-  neutralImage.src = window.LETHEREL_NEUTRAL_MAP_DATA || './assets/territori-neutral.png';
+  neutralImage.src = window.LETHEREL_NEUTRAL_MAP_DATA || '../media/sito/regno/cartografia/territori-neutral.png';
+
+  function normalizeProject(project) {
+    if (project.map === './assets/territori-base.png' || project.map === BASE_MAP_FILE) project.map = BASE_MAP;
+    normalizeStateColors(project, presetStates, legacyPresetColors);
+  }
   function createPreset() {
     const width = 2340, height = 1312;
     return {
@@ -700,7 +706,8 @@
       const summaryName = document.createElement('span'); summaryName.className = 'location-summary-name';
       summaryName.textContent = location.name || 'Luogo senza nome';
       const summaryType = document.createElement('span'); summaryType.className = 'location-summary-type';
-      summaryType.textContent = { city: 'Città', mountains: 'Monti', forest: 'Foresta' }[location.type] || 'Città';
+      const locationType = Object.hasOwn(symbols, location.type) ? location.type : 'city';
+      summaryType.textContent = symbols[locationType].label;
       const arrow = document.createElement('span'); arrow.className = 'location-summary-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '⌄';
       summary.append(summaryName, summaryType, arrow);
       const eye = document.createElement('button'); eye.type = 'button'; eye.className = 'location-eye';
@@ -729,10 +736,10 @@
       name.setAttribute('aria-label', 'Etichetta del luogo');
       name.addEventListener('input', () => { location.name = name.value; summaryName.textContent = name.value || 'Luogo senza nome'; updateEye(); renderLabels(); save(); });
       const kind = document.createElement('select'); kind.className = 'location-kind'; kind.setAttribute('aria-label', `Simbolo di ${location.name || 'luogo'}`);
-      for (const [value, title] of [['city', 'Città'], ['mountains', 'Monti'], ['forest', 'Foresta']]) {
-        const option = document.createElement('option'); option.value = value; option.textContent = title; kind.append(option);
+      for (const [value, { label }] of Object.entries(symbols)) {
+        kind.add(new Option(label, value));
       }
-      kind.value = location.type;
+      kind.value = locationType;
       kind.addEventListener('change', () => { location.type = kind.value; summaryType.textContent = kind.selectedOptions[0].textContent; renderLabels(); save(); });
       top.append(name, kind);
       const sizes = document.createElement('div'); sizes.className = 'location-sizes';
@@ -961,7 +968,7 @@
   });
   window.addEventListener('blur', () => { spaceHeld = false; stage.classList.toggle('panning-ready', panMode); });
   $('#open-project').addEventListener('click', () => $('#project-upload').click());
-  $('#project-upload').addEventListener('change', event => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { project = parseProject(reader.result); normalizeStateColors(project, presetStates, legacyPresetColors); selectedId = project.states[0]?.id || null; renderAll(); save(); } catch { alert('Il file non è un progetto Mapmaker valido.'); } }; reader.readAsText(file); event.target.value = ''; });
+  $('#project-upload').addEventListener('change', event => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { project = parseProject(reader.result); normalizeProject(project); selectedId = project.states[0]?.id || null; renderAll(); save(); } catch { alert('Il file non è un progetto World Mapmaker valido.'); } }; reader.readAsText(file); event.target.value = ''; });
   window.addEventListener('resize', fitCanvas);
   document.addEventListener('mapmaker:cartographyshown', applyViewport);
   image.addEventListener('load', () => {
@@ -1012,8 +1019,8 @@
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved?.states && saved?.strokes && saved?.labels && (saved.states.length > 0 || saved.map)) {
-      project = saved; if (project.map === './assets/territori-base.png') project.map = BASE_MAP;
-      normalizeStateColors(project, presetStates, legacyPresetColors);
+      project = saved;
+      normalizeProject(project);
       selectedId = project.states[0]?.id || null;
     }
   } catch { /* archivio locale non leggibile: usa il preset base */ }

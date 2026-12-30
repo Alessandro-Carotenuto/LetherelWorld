@@ -1,0 +1,24 @@
+{
+  "players": [
+    {
+      "name": "Nicandro Della Vedova",
+      "image": "./media/sito/Players/Nicandro Della Vedova.png"
+    },
+    {
+      "name": "Flavio Pitti",
+      "image": "./media/sito/Players/Flavio Pitti.png"
+    },
+    {
+      "name": "Matteo D'Errigo",
+      "image": "./media/sito/Players/Matteo D'Errigo.png"
+    },
+    {
+      "name": "Simone Boccia",
+      "image": "./media/sito/Players/Simone Boccia.png"
+    },
+    {
+      "name": "Vincenzo De Luca",
+      "image": "./media/sito/Players/Vincenzo De Luca.png"
+    }
+  ]
+}

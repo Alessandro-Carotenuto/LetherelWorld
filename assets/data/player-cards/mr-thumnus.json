@@ -1,0 +1,19 @@
+{
+  "nome": "Mr.Thumnus",
+  "visible": false,
+  "characterType": "PG",
+  "playerName": "Matteo D'Errigo",
+  "showInPlayersWhenHidden": true,
+  "missionIds": [
+    "nyx"
+  ],
+  "ALive": false,
+  "simpleCard": false,
+  "classe": "Warlock",
+  "razza": "Gnomo",
+  "background": "",
+  "descrizione": [],
+  "immagine": "./media/sito/personaggi/pg/Mr.Thumnus.png",
+  "imprese": [],
+  "song": null
+}

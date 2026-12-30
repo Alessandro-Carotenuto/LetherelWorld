@@ -7,10 +7,10 @@
   "descrizione": [
     "Dotata di straordinaria inventiva, passa il suo tempo a costruire e sperimentare. Tutti ricorrono a lei per piccole riparazioni, e ha stretto un forte legame con Caust e Aisha Gray ."
   ],
-  "immagine": "./assets/personaggi/Lena-Revachol.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Lena-Revachol.png",
   "imprese": [],
   "song": {
     "titolo": "Twenty One Pilots - At The Risk Of Feeling Dumb",
-    "file": "./assets/audio/lena-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/lena-mood-song.mp3"
   }
 }

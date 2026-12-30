@@ -7,10 +7,10 @@
   "descrizione": [
     "Una recluta particolarmente sfuggente e solitaria, che riesce a starti accanto senza che tu te ne accorga. Vin le ha dato il soprannome \"Pulce\" per la sua natura elusiva."
   ],
-  "immagine": "./assets/personaggi/Liv-di-Solbruciato.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Liv-di-Solbruciato.png",
   "imprese": [],
   "song": {
     "titolo": "Twenty One Pilots - Backslide",
-    "file": "./assets/audio/liv-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/liv-mood-song.mp3"
   }
 }

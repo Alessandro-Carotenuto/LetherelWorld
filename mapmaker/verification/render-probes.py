@@ -8,8 +8,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-BASE_PATH = ROOT / 'mapmaker' / 'assets' / 'territori-base.png'
-NEUTRAL_PATH = ROOT / 'mapmaker' / 'assets' / 'territori-neutral.png'
+BASE_PATH = ROOT / 'media/sito/regno/cartografia/territori-base.png'
+NEUTRAL_PATH = ROOT / 'media/sito/regno/cartografia/territori-neutral.png'
 WORK = HERE / '.work'
 WORK.mkdir(exist_ok=True)
 base = Image.open(BASE_PATH).convert('RGBA')

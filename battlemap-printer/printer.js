@@ -52,7 +52,7 @@
     entries.forEach(entry => entry.card.querySelectorAll("input,button").forEach(control => { control.disabled = generating; }));
   }
 
-  function createEntry(file) {
+  function createEntry(file, dimensions = null) {
     const entry = { file, image: new Image(), url: URL.createObjectURL(file), selection: null, pixelsPerInchX: null, pixelsPerInchY: null, valid: false, card: null };
     const card = document.createElement("article");
     card.className = "image-card";
@@ -85,6 +85,10 @@
     const zoomOutput = card.querySelector("output");
     const widthInput = card.querySelector(".width-input");
     const heightInput = card.querySelector(".height-input");
+    if (dimensions) {
+      widthInput.value = dimensions.width;
+      heightInput.value = dimensions.height;
+    }
     const hint = card.querySelector(".measure-hint");
     let dragStart = null;
 
@@ -471,6 +475,20 @@
     fileInput.value = "";
     setStatus("");
   });
+  const editor = new URLSearchParams(location.search).get("from") === "editor" ? window.opener : null;
+  if (editor) {
+    function receiveEditorImage(event) {
+      if (event.origin !== location.origin || event.source !== editor || event.data?.type !== "letherel-printer-image") return;
+      const { blob, name, width, height } = event.data;
+      if (!(blob instanceof Blob) || blob.type !== "image/png" || typeof name !== "string"
+          || ![width, height].every(value => Number.isInteger(value) && value >= 1 && value <= 200)) return;
+      window.removeEventListener("message", receiveEditorImage);
+      const filename = safeName(name + ".png") + ".png";
+      createEntry(new File([blob], filename, { type: blob.type }), { width, height });
+    }
+    window.addEventListener("message", receiveEditorImage);
+    editor.postMessage({ type: "letherel-printer-ready" }, location.origin);
+  }
   useLandscape.addEventListener("change", () => {
     const format = pageFormat();
     for (const entry of entries) {

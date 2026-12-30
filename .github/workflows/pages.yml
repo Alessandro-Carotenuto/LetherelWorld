@@ -20,8 +20,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
       - uses: actions/configure-pages@v5
-      - run: python3 scripts/export_public.py "$RUNNER_TEMP/letherel-public"
+      - name: Installa Pillow
+        run: >-
+          python -m pip install --only-binary=:all: -r scripts/requirements-pages.txt
+      - name: Genera il sito pubblico con WebP
+        run: python scripts/export_public.py "$RUNNER_TEMP/letherel-public" --webp
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/letherel-public

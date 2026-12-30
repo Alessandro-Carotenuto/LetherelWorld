@@ -1,7 +1,7 @@
 {
   "simpleCard": true,
   "nome": "Louise Helena Sewerly",
-  "immagine": "./assets/personaggi/Extra NPC/Louise Helen Sewerly.png",
+  "immagine": "./media/sito/personaggi/npc/Louise Helen Sewerly.png",
   "missionIds": [
     "caccia-al-cacciatore"
   ],

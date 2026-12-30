@@ -9,7 +9,7 @@
       "showInMissionCharacters": true,
       "subtitle": "",
       "artwork": {
-        "src": "",
+        "src": "./media/sito/missioni/il-drago-barbarossa-matita-v3.png",
         "alt": ""
       },
       "participants": [],
@@ -27,7 +27,7 @@
       "showInMissionCharacters": true,
       "subtitle": "",
       "artwork": {
-        "src": "./assets/personaggi/Extra NPC/Edin Dalinar.png",
+        "src": "./media/sito/missioni/rupert-igglopolt-v4.png",
         "alt": ""
       },
       "participants": [],
@@ -47,83 +47,83 @@
       "soundtrack": [
         {
           "titolo": "Wake up, Nest",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/Farewell (longplay).mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/Farewell (longplay).mp3",
           "info": "Bardify - Farewell"
         },
         {
           "titolo": "Theme of Sven",
-          "file": "./assets/audio/sven-mood-song.mp3",
+          "file": "./media/libreria-locale/musica/Personal Mood Themes/sven-mood-song.mp3",
           "info": "Megalo Box OST - The Theme of Sachio"
         },
         {
           "titolo": "Going Home",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/Pinegrove - Need 2.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/Pinegrove - Need 2.mp3",
           "info": "Pinegrove - Need 2"
         },
         {
           "titolo": "Il Distretto Rovere",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/Folk Friendly Action.mp3",
           "info": "Assassin's Creed III OST - Beer and Friends"
         },
         {
           "titolo": "Theme of Janos",
-          "file": "./assets/audio/janos-mood-song.mp3",
+          "file": "./media/libreria-locale/musica/Personal Mood Themes/janos-mood-song.mp3",
           "info": "DXNERTRA - MEMPHIS CULT"
         },
         {
           "titolo": "Pyre Knows",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/Pyre Senses.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/Pyre Senses.mp3",
           "info": "Spider-Man : No Way Home OST - Spider Sensitivity (Unreleased)"
         },
         {
           "titolo": "Distretto Rovere B (Scudi)",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action II (SCUDI).mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/Folk Friendly Action II (SCUDI).mp3",
           "info": "The Witcher 3 OST: Another Round for Everyone"
         },
         {
           "titolo": "Distretto Rovere C",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/Folk Friendly Action III.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/Folk Friendly Action III.mp3",
           "info": "The Witcher 3 OST: Drink Up, There's more"
         },
         {
           "titolo": "The Brotherhood",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/The Brotherhood.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/The Brotherhood.mp3",
           "info": "Spider Man Into the spiderverse OST : Spider Team Mission"
         },
         {
           "titolo": "End Times",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/End Times.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/End Times.mp3",
           "info": "Outer Wilds OST - End Times"
         },
         {
           "titolo": "Somebody that i used to travel with",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/Somebody That i Used to Travel With.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/Somebody That i Used to Travel With.mp3",
           "info": "Faux Alexanderson - Somebody that i used to know (Medieval Cover)"
         },
         {
           "titolo": "Secrets of the forest",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/SOTF kupotunes.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/SOTF kupotunes.mp3",
           "info": "Kupotunes - Secrets of the forest (Lo fi Chrono Trigger Cover)"
         },
         {
           "titolo": "Explore, Investigate & Plan",
-          "file": "./local-admin/music-dashboard/music/Useful tracks/Secunda.mp3",
+          "file": "./media/libreria-locale/musica/ost/Useful tracks/Secunda.mp3",
           "info": "The Elder Scrolls V: Skyrim OST - Secunda"
         },
         {
           "titolo": "Looking for Danger",
-          "file": "./local-admin/music-dashboard/music/Lil Slugger.mp3",
+          "file": "./media/libreria-locale/musica/ost/Lil Slugger.mp3",
           "info": "Super Meat Boy OST - Lil Slugger"
         },
         {
           "titolo": "Them.",
-          "file": "./local-admin/music-dashboard/music/Et Ratio Principalis (CONTROL).mp3",
+          "file": "./media/libreria-locale/musica/ost/Et Ratio Principalis (CONTROL).mp3",
           "info": "CONTROL OST - Et Ratio Principalis"
         }
       ],
       "subtitle": "",
       "artwork": {
-        "src": ".\\assets\\missioni\\caccia-al-cacciatore.png",
+        "src": "./media/sito/missioni/caccia-al-cacciatore.png",
         "alt": ""
       },
       "participants": [
@@ -141,28 +141,33 @@
         },
         {
           "group": "PC",
-          "name": "Rin",
-          "inactive": false
+          "name": "Ryn",
+          "inactive": false,
+          "characterRef": "aevoryn.json"
         },
         {
           "group": "PC",
           "name": "Bossolo",
-          "inactive": false
+          "inactive": false,
+          "characterRef": "bossolo-fagtrep-holk.json"
         },
         {
           "group": "PC",
           "name": "Urikalyn",
-          "inactive": false
+          "inactive": false,
+          "characterRef": "urikalyn-fillelkint.json"
         },
         {
           "group": "PC",
-          "name": "Reginaldo ... Sewerly",
-          "inactive": false
+          "name": "Reginaldo",
+          "inactive": false,
+          "characterRef": "reginaldo-cristopher-amadeus-maria-dos-santos-sewerly.json"
         },
         {
           "group": "PC",
-          "name": "PAI MEI",
-          "inactive": false
+          "name": "Pai Mei",
+          "inactive": false,
+          "characterRef": "pai-mei.json"
         }
       ],
       "contractor": "Lord Castor Sewerly",
@@ -192,7 +197,7 @@
       "title": "Nyx",
       "subtitle": "Proto-Avventura",
       "artwork": {
-        "src": "./assets/avventure/nyx.png",
+        "src": "./media/sito/avventure/nyx.png",
         "alt": "La città di Nyx dominata da una cattedrale, tra le mani di una figura misteriosa."
       },
       "participants": [

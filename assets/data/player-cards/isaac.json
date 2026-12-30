@@ -1,0 +1,15 @@
+{
+  "simpleCard": true,
+  "nome": "Isaac",
+  "immagine": "./media/sito/personaggi/pg/Isaac.png",
+  "missionIds": [
+    "nyx"
+  ],
+  "visible": false,
+  "characterType": "PG",
+  "ALive": true,
+  "playerName": "Simone Boccia",
+  "classe": "Paladino",
+  "razza": "Umano",
+  "showInPlayersWhenHidden": true
+}

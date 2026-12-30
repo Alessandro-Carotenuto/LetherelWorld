@@ -4,7 +4,7 @@
       "id": "nest",
       "name": "Nest",
       "zone": "Confraternita",
-      "image": "./extra assets/cities/Nest Full.png",
+      "image": "./media/luoghi/nest/Nest Full.png",
       "characters": [
         "skinner.json",
         "trischio.json"
@@ -43,10 +43,21 @@
       "activitiesAndResources": "Supporto ad attività della Confraternita"
     },
     {
+      "id": "lorras",
+      "name": "Lorras",
+      "zone": "Revachòl",
+      "image": "./media/luoghi/lorras/lorras full.png",
+      "characters": [],
+      "items": [],
+      "population": 1500,
+      "activitiesAndResources": "Un porto isolato",
+      "nearestPortal": "≈ 5 giorni e 4 ore"
+    },
+    {
       "id": "limburn",
       "name": "Limburn",
       "zone": "Sewerly",
-      "image": "./extra assets/cities/Limburn Full.png",
+      "image": "./media/luoghi/limburn/Limburn Full.png",
       "characters": [
         "lord-castor-sewerly.json",
         "louise-helena-sewerly.json",
@@ -102,6 +113,32 @@
       "zone": "Alaven",
       "image": "",
       "characters": []
+    },
+    {
+      "id": "garisid",
+      "name": "Garisid",
+      "zone": "Dalinar",
+      "image": "./media/luoghi/garisid/Garisid Full.png",
+      "characters": [],
+      "items": [],
+      "population": 30000,
+      "races": "Principalmente Umani, alcuni Nani",
+      "authority": "Lady Edin Dalinar",
+      "nearestPortal": "≈ 5 giorni e 4 ore",
+      "adventureIds": [
+        "fuoco-dentro"
+      ]
+    },
+    {
+      "id": "santuario-vendril-abbandonato",
+      "name": "Santuario Vendril (abbandonato)",
+      "zone": "Sewerly",
+      "image": "",
+      "characters": [],
+      "items": [],
+      "description": "Un santuario Vendril abbandonato, Sewerly e Tikle si disputano il suo possedimento e i possedimenti dei libri e segreti perduti al suo interno.",
+      "authority": "Disputato tra Sewerly e Tikle",
+      "nearestPortal": "≈ 2 giorni e 7 ore"
     }
   ]
 }

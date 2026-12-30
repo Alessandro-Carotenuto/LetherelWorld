@@ -7,12 +7,12 @@
   "descrizione": [
     "Non prende parte ad una missione da anni, ma è il nonno canterino di tutto il distretto. Ogni tanto racconta storie di un mondo che sembra ormai lontano."
   ],
-  "immagine": "./assets/personaggi/Manny-Igglopolt.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Manny-Igglopolt.png",
   "imprese": [
     "Ha scritto alcuni dei motivetti più cantati a Nest"
   ],
   "song": {
     "titolo": "William Elliot Whitmore - Diggin My Grave",
-    "file": "./assets/audio/manny-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/manny-mood-song.mp3"
   }
 }

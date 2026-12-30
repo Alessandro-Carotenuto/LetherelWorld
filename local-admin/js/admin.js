@@ -1,5 +1,5 @@
 (() => {
-  const viewTitles = { dashboard: "Dashboard", players: "Personaggi", places: "Luoghi", board: "Bacheca", adventures: "Avventure", calendar: "Calendario", cards: "Carte stampabili", cassa: "Cassa Distretto", info: "Info" };
+  const viewTitles = { dashboard: "Dashboard", players: "Personaggi", "player-directory": "Players", places: "Luoghi", board: "Bacheca", adventures: "Avventure", calendar: "Calendario", cards: "Carte stampabili", cassa: "Cassa Distretto" };
   const viewPanels = [...document.querySelectorAll("[data-panel]")];
   const viewButtons = [...document.querySelectorAll("[data-view]")];
   const title = document.getElementById("view-title");
@@ -23,7 +23,7 @@
   const editors = {
     players: window.PlayerAdmin, places: window.PlacesAdmin, board: window.BoardAdmin,
     adventures: window.AdventuresAdmin, calendar: window.CalendarAdmin, cards: window.CardsAdmin,
-    cassa: window.CassaAdmin, info: window.InfoAdmin
+    cassa: window.CassaAdmin, "player-directory": window.PlayerDirectoryAdmin
   };
   const initializationErrors = new Map();
   let activeView = "dashboard";
@@ -48,7 +48,10 @@
     try {
       if (initializationErrors.has(view)) throw initializationErrors.get(view);
       await editors[view]?.load();
-      if (revision === viewRevision) setReady(true);
+      if (revision === viewRevision) {
+        setReady(true);
+        return true;
+      }
     } catch (error) {
       if (revision === viewRevision) showMessage(`Lettura dei dati non riuscita: ${error.message}`, "error");
     }
@@ -91,6 +94,9 @@
     }
     setRepositoryReady(false);
     viewButtons.forEach(button => button.addEventListener("click", () => openView(button.dataset.view)));
+    document.addEventListener("letherel-edit-character", async event => {
+      if (await openView("players")) window.PlayerAdmin.edit(event.detail);
+    });
     connectButton.addEventListener("click", connect);
     if (!window.isSecureContext || typeof window.showDirectoryPicker !== "function") {
       showMessage("L’accesso diretto ai file richiede Chrome o Edge aggiornato. Apri questa pagina nel browser e prova di nuovo.", "error");

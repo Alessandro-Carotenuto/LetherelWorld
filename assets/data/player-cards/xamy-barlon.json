@@ -7,12 +7,12 @@
   "descrizione": [
     "Xamy Barlon incarna gli ideali più puri del paladino dragonide. La sua presenza ispira coraggio negli alleati e timore nei nemici. Sempre in prima linea a difendere i più deboli, unisce la fierezza della sua stirpe a un profondo senso di giustizia. Una vera leggenda vivente per i giovani della sua casata."
   ],
-  "immagine": "./assets/personaggi/Xamy-Barlon.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Xamy-Barlon.png",
   "imprese": [
     "Si dice che abbia da solo salvato una importantissima diligenza Barlon che trasportava ingenti quantità di Syrum e che da allora venga considerato un esempio di coraggio e diligenza da seguire."
   ],
   "song": {
     "titolo": "Ace Attorney Investigations Reasoning and Pursuit Suite – Gyakuten Saiban Orchestra Concert 2019",
-    "file": "./assets/audio/xamy-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/xamy-mood-song.mp3"
   }
 }

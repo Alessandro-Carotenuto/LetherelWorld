@@ -1,0 +1,19 @@
+{
+  "nome": "Matano Sulteo",
+  "visible": false,
+  "characterType": "PG",
+  "playerName": "Vincenzo De Luca",
+  "missionIds": [
+    "nyx"
+  ],
+  "ALive": true,
+  "simpleCard": false,
+  "classe": "Druido",
+  "razza": "Elfo dei Boschi",
+  "background": "",
+  "descrizione": [],
+  "immagine": "./media/sito/personaggi/pg/Matano Sulteo.png",
+  "imprese": [],
+  "song": null,
+  "showInPlayersWhenHidden": true
+}

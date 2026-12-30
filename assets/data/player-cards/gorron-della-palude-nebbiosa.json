@@ -1,7 +1,7 @@
 {
   "simpleCard": true,
   "nome": "Gorron della Palude Nebbiosa",
-  "immagine": "./assets/personaggi/Extra NPC/Pirates/Gorron della Palude Nebbiosa.png",
+  "immagine": "./media/sito/personaggi/npc/pirati/Gorron della Palude Nebbiosa.png",
   "missionIds": [
     "il-drago-barbarossa"
   ],

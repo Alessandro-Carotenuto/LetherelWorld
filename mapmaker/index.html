@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151b1d">
-  <title>Mapmaker · Letherel</title>
+  <title>World Mapmaker · Letherel</title>
   <link rel="stylesheet" href="./css/mapmaker.css?v=20261206-zoom">
   <link rel="stylesheet" href="../assets/css/interactive-map.css?v=20261206-zoom-icone">
-  <script src="../assets/js/map-marker.js" defer></script>
+  <script src="../assets/content/district-marker-crest.js?v=20261219" defer></script>
+  <script src="../assets/js/map-marker.js?v=20261219-tipi" defer></script>
   <script src="./js/preset.js" defer></script>
-  <script src="../assets/js/interactive-map.js?v=20261205-filtri" defer></script>
+  <script src="../assets/js/interactive-map.js?v=20261205-filtri-media-webp-tipi" defer></script>
   <script src="./assets/territori-base-data.js" defer></script>
   <script src="./assets/territori-neutral-data.js" defer></script>
   <script src="./js/base-labels.js" defer></script>
@@ -17,13 +18,13 @@
   <script src="./js/geometry.js?v=20261202-moduli" defer></script>
   <script src="./js/project-files.js?v=20261202-moduli" defer></script>
   <script src="./js/image-export.js" defer></script>
-  <script src="./js/mapmaker.js?v=20261205-interactive" defer></script>
+  <script src="./js/mapmaker.js?v=20261205-interactive-media-tipi" defer></script>
   <script src="./js/interactive-viewport.js?v=20261206-zoom-icone" defer></script>
   <script src="./js/interactive.js?v=20261206-percorsi" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="../index.html" aria-label="Torna a Letherel"><span class="brand-mark">L</span><span><strong>Mapmaker</strong><small>Atlante di Letherel</small></span></a>
+    <a class="brand" href="../index.html" aria-label="Torna a Letherel"><span class="brand-mark">L</span><span><strong>World Mapmaker</strong><small>Atlante di Letherel</small></span></a>
     <div class="top-actions" id="cartography-actions"><span id="save-status" class="save-status">Pronto</span><button id="open-project" class="button subtle">Apri progetto</button><button id="save-project" class="button subtle">Esporta progetto</button><button id="advanced-export" class="button subtle">Esporta avanzato</button><button id="export-image" class="button primary">Esporta mappa</button></div>
     <div class="top-actions" id="interactive-actions" hidden>
       <button id="interactive-open" class="button subtle" type="button">Apri JSON</button>
@@ -31,7 +32,7 @@
       <button id="interactive-save" class="button primary" type="button" disabled>Salva nel sito</button>
     </div>
   </header>
-  <div class="workspace-tabs" role="tablist" aria-label="Modalità del Mapmaker">
+  <div class="workspace-tabs" role="tablist" aria-label="Modalità di World Mapmaker">
     <button id="cartography-tab" type="button" role="tab" aria-selected="true" aria-controls="cartography-panel">Cartografia</button>
     <button id="interactive-tab" type="button" role="tab" aria-selected="false" aria-controls="interactive-panel" tabindex="-1">INTERACTIVE</button>
   </div>
@@ -120,7 +121,7 @@
         <div class="canvas-instructions">Rotella per zoom · Spazio per spostare</div>
       </div>
       <div class="interactive-viewport" id="interactive-viewport"><div id="interactive-preview"></div></div>
-      <p class="small-copy">Puoi aprire un JSON interattivo o importare i luoghi di un progetto Mapmaker. <a href="../index.html#luoghi" target="_blank" rel="noopener">Apri Luoghi del mondo ↗</a></p>
+      <p class="small-copy">Puoi aprire un JSON interattivo o importare i luoghi di un progetto World Mapmaker. <a href="../index.html#luoghi" target="_blank" rel="noopener">Apri Luoghi del mondo ↗</a></p>
     </section>
     <input id="interactive-upload" type="file" accept=".json,application/json" hidden>
   </div>

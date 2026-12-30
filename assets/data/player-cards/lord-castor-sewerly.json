@@ -1,7 +1,7 @@
 {
   "simpleCard": true,
   "nome": "Lord Castor Sewerly",
-  "immagine": "./assets/personaggi/Extra NPC/Lord Castor Sewerly.png",
+  "immagine": "./media/sito/personaggi/npc/Lord Castor Sewerly.png",
   "missionIds": [
     "caccia-al-cacciatore"
   ],

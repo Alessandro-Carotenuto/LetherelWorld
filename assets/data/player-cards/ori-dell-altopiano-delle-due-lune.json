@@ -7,10 +7,10 @@
   "descrizione": [
     "Giovane prodigio della magia con zero senso del pericolo, la sua curiosità è pari solo alla sua capacità di cacciarsi nei guai. Cresciuta sull'Altopiano delle due lune, dice di aver imparato i suoi trucchi \"dalle stelle stesse\"."
   ],
-  "immagine": "./assets/personaggi/Ori-delle-Due-Lune.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Ori-delle-Due-Lune.png",
   "imprese": [],
   "song": {
     "titolo": "Gyakuten Meets Orchestra - Trials and Tribulations Court Suite",
-    "file": "./assets/audio/ori-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/ori-mood-song.mp3"
   }
 }

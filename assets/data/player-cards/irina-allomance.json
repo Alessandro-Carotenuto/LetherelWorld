@@ -7,10 +7,10 @@
   "descrizione": [
     "Quando si trova nella sala comune, Irina è impegnata negli allenamenti con Jack Harrow . Affronta ogni incarico con estrema serietà ed è fortemente competitiva. Sebbene preferisca allenarsi in solitudine, col tempo ha imparato ad aprirsi un po' di più."
   ],
-  "immagine": "./assets/personaggi/Irina-Allomance.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Irina-Allomance.png",
   "imprese": [],
   "song": {
     "titolo": "Wow (Mist of Pandaria) OST - Way of the monk",
-    "file": "./assets/audio/irina-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/irina-mood-song.mp3"
   }
 }

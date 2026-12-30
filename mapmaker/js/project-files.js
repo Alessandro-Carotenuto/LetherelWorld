@@ -16,7 +16,7 @@
   function parseProject(text) {
     const project = JSON.parse(text);
     if (!project || !Array.isArray(project.states) || !Array.isArray(project.strokes) || !Array.isArray(project.labels)) {
-      throw new Error('Il file non contiene un progetto Mapmaker valido.');
+      throw new Error('Il file non contiene un progetto World Mapmaker valido.');
     }
     return project;
   }

@@ -7,10 +7,10 @@
   "descrizione": [
     "Dotata di un carattere iperattivo, socievole e nevrotico, incute in tutti il timore che inizi a parlare - cosa che puntualmente accade. È relativamente nuova nel gruppo e ha stretto una forte amicizia con Lena Revachòl ."
   ],
-  "immagine": "./assets/personaggi/Caust.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Caust.png",
   "imprese": [],
   "song": {
     "titolo": "Persona 5 (OST) - Life Will Change (Instrumental Version)",
-    "file": "./assets/audio/caust-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/caust-mood-song.mp3"
   }
 }

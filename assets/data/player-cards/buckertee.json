@@ -7,10 +7,10 @@
   "descrizione": [
     "Conosciuto come \" BuckZ \", non ha remore a sporcarsi le mani. Nonostante la sua stazza, stupisce per rapidità e precisione. Si dedica spesso a sessioni di tiro al bersaglio con Sven di Rovoscuro e Pyre Mereen ."
   ],
-  "immagine": "./assets/personaggi/BuckerTee.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/BuckerTee.png",
   "imprese": [],
   "song": {
     "titolo": "Borderlands 2 (OST) - Boom Bewm & Captain Flynt Boss",
-    "file": "./assets/audio/bucks-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/bucks-mood-song.mp3"
   }
 }

@@ -7,10 +7,10 @@
   "descrizione": [
     "Abile incantatore, Gale sa intrattenere con maestria senza mai risultare invadente. Il suo alone di mistero lo caratterizza, e mette in scena i suoi spettacoli solo su richiesta."
   ],
-  "immagine": "./assets/personaggi/Gale-Tikle.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Gale-Tikle.png",
   "imprese": [],
   "song": {
     "titolo": "George Arkomanis - A Magical Box",
-    "file": "./assets/audio/gale-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/gale-mood-song.mp3"
   }
 }

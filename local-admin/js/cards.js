@@ -18,6 +18,11 @@
   const searchInput = document.getElementById("printable-card-search");
   const filterType = document.getElementById("printable-card-filter-type");
   const filterCategory = document.getElementById("printable-card-filter-category");
+  const filterRarity = document.getElementById("printable-card-filter-rarity");
+  const priceMin = document.getElementById("printable-card-price-min");
+  const priceMax = document.getElementById("printable-card-price-max");
+  const sortSelect = document.getElementById("printable-card-sort");
+  const previewToggle = document.getElementById("printable-card-show-previews");
   const resultsLabel = document.getElementById("printable-card-results");
   const message = document.getElementById("printable-card-message");
   const saveButton = document.getElementById("printable-card-save");
@@ -287,6 +292,67 @@
     return String(value || "").trim();
   }
 
+  function presetTime(preset, field) {
+    const time = Date.parse(preset[field] || "");
+    return Number.isFinite(time) ? time : null;
+  }
+
+  function numericPrice(value) {
+    const raw = String(value ?? "").trim();
+    if (!raw) return null;
+    const amount = Number(raw.replace(",", "."));
+    return Number.isFinite(amount) && amount >= 0 ? amount : null;
+  }
+
+  function presetPrice(preset) {
+    return ["equipaggiamento", "risorsa"].includes(preset.type)
+      ? numericPrice(preset.data?.cost) : null;
+  }
+
+  function presetRarity(preset) {
+    const rarity = String(preset.data?.rarity || "").trim();
+    const standard = {
+      "comune": "Comune", "non comune": "Non comune", "raro": "Raro", "rara": "Raro",
+      "molto raro": "Molto raro", "molto rara": "Molto raro",
+      "leggendario": "Leggendario", "leggendaria": "Leggendario", "artefatto": "Artefatto"
+    };
+    return standard[normalizeSearch(rarity)] || rarity;
+  }
+
+  function sortPresets(items) {
+    const [field, direction] = sortSelect.value.split("-");
+    const indexed = items.map((preset, index) => ({ preset, index }));
+    indexed.sort((a, b) => {
+      if (field === "name") {
+        const comparison = (a.preset.title || "").localeCompare(b.preset.title || "", "it", { sensitivity: "base" });
+        return direction === "desc" ? -comparison : comparison;
+      }
+      if (field === "price") {
+        const first = presetPrice(a.preset);
+        const second = presetPrice(b.preset);
+        if (first === null && second !== null) return 1;
+        if (second === null && first !== null) return -1;
+        if (first !== second) return direction === "asc" ? first - second : second - first;
+        return (a.preset.title || "").localeCompare(b.preset.title || "", "it", { sensitivity: "base" });
+      }
+      const key = field === "created" ? "createdAt" : "updatedAt";
+      const first = presetTime(a.preset, key);
+      const second = presetTime(b.preset, key);
+      if (first === null && second !== null) return 1;
+      if (second === null && first !== null) return -1;
+      if (first !== second) return direction === "asc" ? first - second : second - first;
+      return direction === "asc" ? a.index - b.index : b.index - a.index;
+    });
+    return indexed.map(entry => entry.preset);
+  }
+
+  function presetDateLabel(preset, field) {
+    const time = presetTime(preset, field);
+    if (time === null) return "sconosciuta";
+    const estimated = preset[field + "Estimated"] ? "circa " : "";
+    return estimated + new Date(time).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
+  }
+
   function refreshCategoryFilter() {
     const previous = filterCategory.value;
     const selectedType = filterType.value;
@@ -297,11 +363,19 @@
     filterCategory.replaceChildren(new Option("Tutte le categorie", ""));
     categories.forEach(category => filterCategory.add(new Option(category, category)));
     filterCategory.value = categories.includes(previous) ? previous : "";
+    const previousRarity = filterRarity.value;
+    const rarities = [...new Set(presets
+      .filter(preset => !selectedType || preset.type === selectedType)
+      .map(presetRarity).filter(Boolean))].sort((a, b) => a.localeCompare(b, "it", { sensitivity: "base" }));
+    filterRarity.replaceChildren(new Option("Tutte le rarità", ""));
+    rarities.forEach(rarity => filterRarity.add(new Option(rarity, rarity)));
+    filterRarity.value = rarities.includes(previousRarity) ? previousRarity : "";
   }
 
   function renderList() {
     count.textContent = String(presets.length);
     list.replaceChildren();
+    list.classList.toggle("cards-with-previews", previewToggle.checked);
     refreshCategoryFilter();
     if (!presets.length) {
       list.append(node("p", "empty-state", "Non hai ancora salvato preset."));
@@ -312,9 +386,23 @@
     const queryTerms = normalizeSearch(searchInput.value.trim()).split(/\s+/).filter(Boolean);
     const selectedType = filterType.value;
     const selectedCategory = normalizeSearch(filterCategory.value);
+    const selectedRarity = filterRarity.value;
+    const minimum = numericPrice(priceMin.value);
+    const maximum = numericPrice(priceMax.value);
+    if (minimum !== null && maximum !== null && minimum > maximum) {
+      resultsLabel.textContent = "Il prezzo minimo supera quello massimo.";
+      list.append(node("p", "empty-state", "Correggi l'intervallo di prezzo per vedere le carte."));
+      renderSheet();
+      return;
+    }
     const filtered = presets.filter(preset => {
       if (selectedType && preset.type !== selectedType) return false;
       if (selectedCategory && normalizeSearch(presetCategory(preset)) !== selectedCategory) return false;
+      if (selectedRarity && presetRarity(preset) !== selectedRarity) return false;
+      if (minimum !== null || maximum !== null) {
+        const price = presetPrice(preset);
+        if (price === null || (minimum !== null && price < minimum) || (maximum !== null && price > maximum)) return false;
+      }
       if (!queryTerms.length) return true;
       const dataText = Object.values(preset.data || {}).filter(value =>
         typeof value === "string" || typeof value === "number"
@@ -329,25 +417,19 @@
       return;
     }
 
-    const typeOrder = Object.keys(TYPE_LABELS);
-    const types = [...new Set(filtered.map(preset => preset.type))].sort((a, b) => {
-      const aIndex = typeOrder.indexOf(a);
-      const bIndex = typeOrder.indexOf(b);
-      return (aIndex < 0 ? typeOrder.length : aIndex) - (bIndex < 0 ? typeOrder.length : bIndex);
-    });
-    types.forEach(type => {
-      const groupPresets = filtered.filter(preset => preset.type === type);
+    {
+      const groupPresets = sortPresets(filtered);
       const group = node("section", "cards-preset-group");
-      group.append(node("h4", "", `${TYPE_LABELS[type] || "Carta"} · ${groupPresets.length}`));
       const groupList = node("div", "cards-preset-group-list");
       groupPresets.forEach(preset => {
         const row = node("div", "record-row");
         const copy = node("div", "record-copy");
         copy.append(node("strong", "", preset.title || preset.data?.name || "Carta senza nome"));
         const categoryLabel = presetCategory(preset);
-        const costLabel = ["equipaggiamento", "risorsa"].includes(type) && formatCost(preset.data?.cost);
-        const details = [categoryLabel, costLabel].filter(Boolean).join(" · ");
-        copy.append(node("small", "", details || TYPE_LABELS[type] || "Carta"));
+        const costLabel = ["equipaggiamento", "risorsa"].includes(preset.type) && formatCost(preset.data?.cost);
+        const details = [TYPE_LABELS[preset.type], categoryLabel, costLabel].filter(Boolean).join(" · ");
+        copy.append(node("small", "", details || "Carta"));
+        copy.append(node("small", "", `Aggiunta: ${presetDateLabel(preset, "createdAt")} · Modifica: ${presetDateLabel(preset, "updatedAt")}`));
         const actions = node("div", "record-actions");
         [
           ["load", "Carica", "Carica questo preset"],
@@ -373,12 +455,13 @@
           if (action === "add" && sheetQueue.length >= 9) button.disabled = true;
           actions.append(button);
         });
+        if (previewToggle.checked) row.append(renderCard(preset.data || {}));
         row.append(copy, actions);
         groupList.append(row);
       });
       group.append(groupList);
       list.append(group);
-    });
+    }
     renderSheet();
   }
 
@@ -447,8 +530,13 @@
     event.preventDefault();
     if (!form.reportValidity()) return;
     const data = currentData();
+    const existing = presets.find(item => item.id === editingId);
+    const now = new Date().toISOString();
     const preset = {
       id: editingId || makeId(),
+      createdAt: existing?.createdAt || (existing ? null : now),
+      ...(existing?.createdAtEstimated ? { createdAtEstimated: true } : {}),
+      updatedAt: now,
       type: data.type,
       title: data.name.trim(),
       data
@@ -674,10 +762,19 @@
     searchInput.addEventListener("input", renderList);
     filterType.addEventListener("change", renderList);
     filterCategory.addEventListener("change", renderList);
+    filterRarity.addEventListener("change", renderList);
+    priceMin.addEventListener("input", renderList);
+    priceMax.addEventListener("input", renderList);
+    sortSelect.addEventListener("change", renderList);
+    previewToggle.addEventListener("change", renderList);
     document.getElementById("printable-card-filter-reset").addEventListener("click", () => {
       searchInput.value = "";
       filterType.value = "";
       filterCategory.value = "";
+      filterRarity.value = "";
+      priceMin.value = "";
+      priceMax.value = "";
+      sortSelect.value = "updated-desc";
       renderList();
       searchInput.focus();
     });

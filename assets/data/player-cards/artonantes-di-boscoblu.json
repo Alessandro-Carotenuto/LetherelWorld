@@ -7,10 +7,10 @@
   "descrizione": [
     "Soprannominato \"Barbonantes\" da Vin Harkness , Artonantes dedica il suo tempo a progettare meccanismi automatici per la cura di flora e fauna, mantenendosi lontano dai conflitti quanto possibile."
   ],
-  "immagine": "./assets/personaggi/Artonantes-di-Boscoblu.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Artonantes-di-Boscoblu.png",
   "imprese": [],
   "song": {
     "titolo": "Chrono Trigger (OST) - Secret of the Forest (Orchestral)",
-    "file": "./assets/audio/artonantes-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/artonantes-mood-song.mp3"
   }
 }

@@ -1,0 +1,312 @@
+{
+  "tool": "Built-in ImageGen",
+  "jobs": [
+    {
+      "slug": "lava-incandescente",
+      "label": "Lava incandescente",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Lava incandescente. Molten orange and golden lava, flowing luminous veins and darker viscous swirls, no rocks protruding."
+    },
+    {
+      "slug": "crosta-lavica-scura",
+      "label": "Crosta lavica scura",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Crosta lavica scura. Dark basalt volcanic crust, angular cooled plates with fine fissures, subtle ember traces."
+    },
+    {
+      "slug": "sabbia-desertica-con-dune",
+      "label": "Sabbia desertica con dune",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Sabbia desertica con dune. Golden desert sand with low, sinuous wind ripples seen directly overhead, no horizon."
+    },
+    {
+      "slug": "prato-a-erba-bassa",
+      "label": "Prato a erba bassa",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Prato a erba bassa. Short dense meadow grass, muted varied greens, tiny natural flecks, no tall plants."
+    },
+    {
+      "slug": "neve-compatta",
+      "label": "Neve compatta",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Neve compatta. Packed pale snow with subtle wind-scoured texture and icy blue variations, no footprints."
+    },
+    {
+      "slug": "torbiera-paludosa",
+      "label": "Torbiera paludosa",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Torbiera paludosa. Dark peaty marsh ground, shallow brown wet patches and sparse tiny moss, soft mottled transitions."
+    },
+    {
+      "slug": "pavimento-in-mattoni-rossi",
+      "label": "Pavimento in mattoni rossi",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Pavimento in mattoni rossi. Worn red terracotta brick floor in a regular running bond, fine mortar lines."
+    },
+    {
+      "slug": "piastrelle-esagonali-ceramica",
+      "label": "Piastrelle esagonali in ceramica",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Piastrelle esagonali in ceramica. Regular hexagonal glazed ceramic floor tiles, muted teal and ochre variations, thin grout."
+    },
+    {
+      "slug": "parquet-a-spina-di-pesce",
+      "label": "Parquet a spina di pesce",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Parquet a spina di pesce. A regular herringbone parquet floor in warm aged oak, clearly interlocking narrow wooden boards."
+    },
+    {
+      "slug": "pavimento-di-vetro-incrinato",
+      "label": "Pavimento di vetro incrinato",
+      "kind": "terreni",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 texture sheet with four variations of the same terrain. Each quadrant is a complete full-bleed square tile with NO margins, gaps, borders, framing, objects or dividing lines. The textures should meet seamlessly across every edge, including between different variants and when repeated. Uniform scale and color across variants. Flat ground only. Fully opaque.\nSubject: Pavimento di vetro incrinato. Translucent blue-gray glass floor panels with hairline cracks and subtle reflected light, geometric seams."
+    },
+    {
+      "slug": "felci",
+      "label": "Felci",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Felci. Four individual clusters of lush ferns, fronds radiating outward with fine leaflets."
+    },
+    {
+      "slug": "cactus",
+      "label": "Cactus",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Cactus. Four distinct desert cacti seen directly from above, circular ribbed crowns, a few subtle blossoms."
+    },
+    {
+      "slug": "bambu",
+      "label": "Bambù",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Bambù. Four compact bamboo clumps seen from above, visible cut stalk circles and sprays of narrow green leaves."
+    },
+    {
+      "slug": "viti-rampicanti",
+      "label": "Viti rampicanti",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Viti rampicanti. Four separate sprawling clusters of twisting grape vines with broad leaves and small grape clusters."
+    },
+    {
+      "slug": "ninfee",
+      "label": "Ninfee",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Ninfee. Four separate clusters of water lily pads with a few pale pink or white blossoms, no water background."
+    },
+    {
+      "slug": "alghe-acquatiche",
+      "label": "Alghe acquatiche",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Alghe acquatiche. Four isolated clusters of flowing aquatic algae and ribbon-like fronds, deep greens and teal, no water background."
+    },
+    {
+      "slug": "coralli",
+      "label": "Coralli",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Coralli. Four compact branching coral clusters in muted orange, pink, ivory and purple, isolated from seabed."
+    },
+    {
+      "slug": "agavi",
+      "label": "Agavi",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Agavi. Four different compact agave rosettes with pointed blue-green leaves, isolated."
+    },
+    {
+      "slug": "aiuole-di-fiori-selvatici",
+      "label": "Aiuole di fiori selvatici",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Aiuole di fiori selvatici. Four small irregular patches of wildflowers, tiny colorful blossoms and foliage, no surrounding ground."
+    },
+    {
+      "slug": "piante-carnivore",
+      "label": "Piante carnivore",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Piante carnivore. Four fantasy botanical clusters of carnivorous plants, Venus flytrap-like rosettes and pitcher leaves, viewed from above."
+    },
+    {
+      "slug": "archi-in-pietra",
+      "label": "Archi in pietra",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Archi in pietra. Four medieval stone gateway arch footprints in floor plan, paired stone piers and curved masonry overhead, no wall facade.",
+      "selected_prompt": "Hand-painted fantasy tabletop battlemap sprite art, muted earthy colors, detailed painterly textures. Strict 90-degree orthographic overhead camera looking vertically down at ground, only top surfaces visible. Four medieval stone gateway roof footprints seen directly from above. Show ONLY the uppermost horizontal stone masonry surfaces, as if looking vertically down on the roof of a stone archway. Rectangular narrow lintel tops between square pier caps, subtly curved roof footprint in the horizontal plane. No upright columns, no arch-shaped front silhouette, no visible opening through a wall, no vertical facade. Square 2 by 2 sheet, four distinct isolated sprites, one centered per quadrant, generous transparent padding and central gutter, real transparent alpha background. No text, grid, horizon, isometric view, cast shadows outside objects or scenery."
+    },
+    {
+      "slug": "cancelli-a-grata",
+      "label": "Cancelli a grata",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Cancelli a grata. Four iron portcullis gate footprints, straight metal grating spans between two short stone jambs, seen from above.",
+      "selected_prompt": "Hand-painted fantasy tabletop battlemap sprite art, muted earthy colors, detailed painterly textures. Strict 90-degree orthographic overhead camera looking vertically down at ground, only top surfaces visible. Four iron portcullis gate footprints seen from exactly overhead. A narrow edge-on horizontal iron rail between two square stone pier caps, a few iron spike tips and hinge fittings visible from above. Vary rail shapes and caps. The vertical lattice is hidden from the overhead camera. No front elevation, no frontal view of a grid, no vertical faces. Square 2 by 2 sheet, four distinct isolated sprites, one centered per quadrant, generous transparent padding and central gutter, real transparent alpha background. No text, grid, horizon, isometric view, cast shadows outside objects or scenery."
+    },
+    {
+      "slug": "mura-integre",
+      "label": "Mura integre",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Mura integre. Four isolated intact masonry wall sections in overhead plan, straight, corner, T junction and short curved section."
+    },
+    {
+      "slug": "acquedotti",
+      "label": "Acquedotti",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Acquedotti. Four short ancient stone aqueduct sections seen from above, narrow water channels between parallel masonry rims, straight and curved variants."
+    },
+    {
+      "slug": "pozzi-dacqua",
+      "label": "Pozzi d’acqua",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Pozzi d’acqua. Four distinct circular or square medieval stone wells seen from directly above, clear dark water openings and rope details.",
+      "selected_prompt": "Hand-painted fantasy tabletop battlemap sprite art, muted earthy colors, detailed painterly textures. Strict 90-degree orthographic overhead camera looking vertically down at ground, only top surfaces visible. Four open medieval stone water wells seen straight down from directly above. Circular and square top rims, dark water centered inside, horizontal rope windlass across opening viewed from above, small bucket. No roofs, no upright posts extending up the image, no side faces, no elevation, no perspective. Square 2 by 2 sheet, four distinct isolated sprites, one centered per quadrant, generous transparent padding and central gutter, real transparent alpha background. No text, grid, horizon, isometric view, cast shadows outside objects or scenery."
+    },
+    {
+      "slug": "ponti-sospesi-in-corda",
+      "label": "Ponti sospesi in corda",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Ponti sospesi in corda. Four isolated rope suspension footbridges in top plan, plank treads and braided rope rails, slightly different outlines."
+    },
+    {
+      "slug": "statue-scolpite",
+      "label": "Statue scolpite",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Statue scolpite. Four sculpted stone statues on distinct plinths, directly overhead showing crowns, shoulders and plinth tops, minimal visible sides.",
+      "selected_prompt": "Hand-painted fantasy tabletop battlemap sprite art, muted earthy colors, detailed painterly textures. Strict 90-degree orthographic overhead camera looking vertically down at ground, only top surfaces visible. Four standing carved stone statues on square or round plinths, viewed from exactly vertically overhead, showing primarily the top of each carved head and shoulders, top of the plinth projecting around them. Different head and shoulder shapes, stone texture. No visible faces, no full body view, no front or side elevation. Square 2 by 2 sheet, four distinct isolated sprites, one centered per quadrant, generous transparent padding and central gutter, real transparent alpha background. No text, grid, horizon, isometric view, cast shadows outside objects or scenery."
+    },
+    {
+      "slug": "fontane-monumentali",
+      "label": "Fontane monumentali",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Fontane monumentali. Four ornate stone fountain basins seen from above, circular, octagonal and lobed designs with water and central finials."
+    },
+    {
+      "slug": "torri-di-guardia",
+      "label": "Torri di guardia",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Torri di guardia. Four medieval watchtower roof footprints from straight overhead, round and square crenellations, roof or platform interiors, no elevations."
+    },
+    {
+      "slug": "recinzioni-in-ferro-battuto",
+      "label": "Recinzioni in ferro battuto",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Recinzioni in ferro battuto. Four isolated wrought-iron fence segments in top plan with repeating iron bars and post caps, straight and corner configurations."
+    },
+    {
+      "slug": "tappeti-decorati",
+      "label": "Tappeti decorati",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Tappeti decorati. Four ornate woven rectangular or round medieval rugs with colorful muted geometric floral patterns and fringes."
+    },
+    {
+      "slug": "camini-in-pietra",
+      "label": "Camini in pietra",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Camini in pietra. Four stone fireplace footprints seen from above, hearth recesses with embers, thick masonry hoods and mantels seen as plan surfaces.",
+      "selected_prompt": "Hand-painted fantasy tabletop battlemap sprite art, muted earthy colors, detailed painterly textures. Strict 90-degree orthographic overhead camera looking vertically down at ground, only top surfaces visible. Four medieval stone fireplaces seen strictly as floor-plan hearths. Camera directly overhead, looking down into open rectangular fireboxes with glowing embers, surrounded by U-shaped stone hearth rims and a broad stone chimney footprint at the back. Only horizontal top surfaces, no mantel face, no front opening facing camera, no vertical chimney, no elevation. Square 2 by 2 sheet, four distinct isolated sprites, one centered per quadrant, generous transparent padding and central gutter, real transparent alpha background. No text, grid, horizon, isometric view, cast shadows outside objects or scenery."
+    },
+    {
+      "slug": "candelabri",
+      "label": "Candelabri",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Candelabri. Four ornate candleholders seen straight down, clusters of cream candles on brass or iron bases, small warm flame tips."
+    },
+    {
+      "slug": "casse-da-trasporto",
+      "label": "Casse da trasporto",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Casse da trasporto. Four distinct closed wooden shipping crates seen from above, plank lids, cross braces and occasional iron corners."
+    },
+    {
+      "slug": "scrivanie-con-calamaio",
+      "label": "Scrivanie con calamaio",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Scrivanie con calamaio. Four medieval writing desks viewed directly overhead, wooden desktops with ink pots, quills and parchment."
+    },
+    {
+      "slug": "specchi-ornamentali",
+      "label": "Specchi ornamentali",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Specchi ornamentali. Four ornate oval or round framed mirrors laid flat, gilded carved frames and muted silver glass seen from above."
+    },
+    {
+      "slug": "orologi-meccanici",
+      "label": "Orologi meccanici",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Orologi meccanici. Four ornate brass mechanical clocks viewed directly from above, readable circular dials, exposed decorative gears and cases."
+    },
+    {
+      "slug": "mappamondi",
+      "label": "Mappamondi",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Mappamondi. Four antique tabletop globes in brass rings, seen from directly above, showing painted continents and round bases, minimal side view."
+    },
+    {
+      "slug": "vasche-da-bagno",
+      "label": "Vasche da bagno",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Vasche da bagno. Four medieval bathing tubs seen from above, oval or rectangular wooden or stone rims, softly colored water."
+    },
+    {
+      "slug": "banchi-da-alchimista",
+      "label": "Banchi da alchimista",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Banchi da alchimista. Four alchemist workbench tops viewed directly overhead, arranged glass vials, mortars, herbs and small parchment on wood."
+    },
+    {
+      "slug": "circoli-magici",
+      "label": "Circoli magici",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Circoli magici. Four distinct magical circles engraved or glowing on transparent background, intricate concentric arcane geometry, no readable words."
+    },
+    {
+      "slug": "portali-arcani",
+      "label": "Portali arcani",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Portali arcani. Four flat magical portal footprints seen directly above, luminous swirling oval or circular pools of energy with ornate rune rims."
+    },
+    {
+      "slug": "rune-incise-nella-pietra",
+      "label": "Rune incise nella pietra",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Rune incise nella pietra. Four isolated flat stone slabs bearing carved glowing or weathered abstract runes, viewed directly overhead."
+    },
+    {
+      "slug": "cristalli-magici",
+      "label": "Cristalli magici",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Cristalli magici. Four isolated clusters of faceted magical crystals seen from directly above, violet, cyan, amber and emerald hues."
+    },
+    {
+      "slug": "uova-di-mostro",
+      "label": "Uova di mostro",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Uova di mostro. Four clusters of fantastical monster eggs in leathery nests, speckled and translucent shells, direct overhead."
+    },
+    {
+      "slug": "pozze-di-acido",
+      "label": "Pozze di acido",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Pozze di acido. Four isolated irregular pools of luminous green and yellow acid with bubbles and thin corrosive rims, direct overhead."
+    },
+    {
+      "slug": "sigilli-magici",
+      "label": "Sigilli magici",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Sigilli magici. Four distinct square or diamond arcane seals, intricate geometric symbols inlaid in stone or metal, viewed directly overhead."
+    },
+    {
+      "slug": "funghi-giganti-luminosi",
+      "label": "Funghi giganti luminosi",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Funghi giganti luminosi. Four clusters of giant bioluminescent mushrooms seen from above, broad luminous caps with delicate radial patterns, no side stems."
+    },
+    {
+      "slug": "fratture-dimensionali",
+      "label": "Fratture dimensionali",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Fratture dimensionali. Four isolated jagged planar rifts in space, violet and blue luminous cracks with starry interiors, viewed directly overhead."
+    },
+    {
+      "slug": "idoli-maledetti",
+      "label": "Idoli maledetti",
+      "kind": "elementi",
+      "prompt": "Hand-painted fantasy tabletop battlemap art, muted earthy colors, detailed painterly textures, subtle even lighting. Strict 90-degree orthographic view straight down from above, no isometric perspective, no horizon, no front elevation, no visible side faces except the tiniest unavoidable rim. No text, labels, grid or watermark.\nCreate a square 2 by 2 sprite sheet with exactly four distinct variants of the subject, one isolated sprite centered in each quadrant. Generous transparent padding around each sprite and a clear central gutter so each quadrant can be cropped independently. Actual transparent alpha background, no ground or scenery, no exterior cast shadows. Show top surfaces and footprints from directly overhead.\nSubject: Idoli maledetti. Four small cursed stone idols seen from above, carved ominous crowns and shoulders on distinct bases, restrained eerie glow.",
+      "selected_prompt": "Hand-painted fantasy tabletop battlemap sprite art, muted earthy colors, detailed painterly textures. Strict 90-degree orthographic overhead camera looking vertically down at ground, only top surfaces visible. Four cursed stone idols for fantasy dungeons viewed strictly vertically down. Compact stone sculptures seen from above, showing the crowns or tops of their heads and shoulders and the flat decorated plinth around each. Subtle eerie runic inlays on top. No faces facing camera, no front elevation, no visible vertical body. Square 2 by 2 sheet, four distinct isolated sprites, one centered per quadrant, generous transparent padding and central gutter, real transparent alpha background. No text, grid, horizon, isometric view, cast shadows outside objects or scenery."
+    }
+  ],
+  "processing": "Terrain sheets were split into 512 px tiles and their edge pixels matched across variants. Sprite sheets were centered in 627 px quadrants with transparent gutters."
+}

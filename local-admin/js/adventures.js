@@ -12,6 +12,9 @@
   const cancelButton = document.getElementById("adventure-cancel");
   const participantsList = document.getElementById("adventure-participants-list");
   const addParticipantButton = document.getElementById("adventure-add-participant");
+  const playersList = document.getElementById("adventure-players-list");
+  const addPlayerButton = document.getElementById("adventure-add-player");
+  const playerOptions = document.getElementById("adventure-player-options");
   const soundtrackList = document.getElementById("adventure-soundtrack-list");
   const addTrackButton = document.getElementById("adventure-add-track");
   let data = null;
@@ -23,10 +26,6 @@
   function slugify(value) {
     return String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  }
-
-  function lines(value) {
-    return String(value ?? "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   }
 
   function setMessage(text, kind = "") {
@@ -81,6 +80,27 @@
     });
   }
 
+  function playerMarkup(name = "") {
+    return `<div class="adventure-player-row">
+      <input data-adventure-player list="adventure-player-options" required value="${escapeHtml(name)}" aria-label="Nome del giocatore" placeholder="Scegli un player o scrivi un nome">
+      <button class="record-action danger" type="button" data-remove-player aria-label="Rimuovi giocatore" title="Rimuovi giocatore">×</button>
+    </div>`;
+  }
+
+  function renderPlayers(players = []) {
+    playersList.innerHTML = players.length ? players.map(playerMarkup).join("")
+      : '<p class="empty-state">Nessun giocatore inserito.</p>';
+  }
+
+  function playerNames(values) {
+    return Array.isArray(values) ? values.filter(name => typeof name === "string")
+      .map(name => name.trim()).filter(Boolean) : [];
+  }
+
+  function collectPlayers() {
+    return playerNames([...playersList.querySelectorAll("[data-adventure-player]")].map(input => input.value));
+  }
+
   function trackMarkup(track = {}) {
     return `<div class="adventure-track-row admin-form-grid" data-adventure-track>
       <label>Nome del brano<input data-track-title required maxlength="160" value="${escapeHtml(track.titolo)}"></label>
@@ -127,13 +147,23 @@
   async function load() {
     const edited = data?.adventures[editingIndex];
     const catalog = LocalRepository.catalog;
-    const [stored, cards] = await Promise.all([catalog.read("adventures"), catalog.characters()]);
+    const [stored, cards, profiles] = await Promise.all([
+      catalog.read("adventures"), catalog.characters(),
+      catalog.read("playerProfiles").catch(error => {
+        if (error.name === "NotFoundError") return { players: [] };
+        throw error;
+      })
+    ]);
     characters = cards.entries.filter(entry => entry.data?.nome)
       .map(({ file, data }) => ({ file, name: String(data.nome).trim() }))
       .filter(card => card.name).sort((left, right) => left.name.localeCompare(right.name, "it"));
     for (const select of participantsList.querySelectorAll("[data-participant-reference]")) {
       select.innerHTML = characterOptions(select.value);
     }
+    const names = profiles.players.filter(profile => typeof profile?.name === "string")
+      .map(profile => profile.name.trim()).filter(Boolean);
+    playerOptions.replaceChildren(...[...new Set(names)].sort((a, b) => a.localeCompare(b, "it"))
+      .map(name => new Option(name, name)));
     data = { district: "Distretto Rovere", title: "Avventure", ...stored };
     if (edited) {
       const index = findAdventure(data.adventures, edited);
@@ -148,6 +178,7 @@
     originalDraft = null;
     form.reset();
     renderParticipants();
+    renderPlayers();
     renderSoundtrack();
     formTitle.textContent = "Aggiungi avventura";
     formKicker.textContent = "Nuova avventura";
@@ -168,7 +199,7 @@
     form.elements.namedItem("reward").value = adventure.reward || "";
     form.elements.namedItem("sessions").value = adventure.sessions ?? "";
     form.elements.namedItem("notes").value = adventure.notes || "";
-    form.elements.namedItem("players").value = (adventure.players || []).join("\n");
+    renderPlayers(playerNames(adventure.players));
     renderParticipants(Array.isArray(adventure.participants) ? adventure.participants : []);
     renderSoundtrack(Array.isArray(adventure.soundtrack) ? adventure.soundtrack : []);
     originalDraft = createAdventure(new FormData(form), adventure);
@@ -206,7 +237,7 @@
       reward: String(values.get("reward") || "").trim(),
       sessions: String(values.get("sessions") || "").trim(),
       notes: String(values.get("notes") || "").trim(),
-      players: lines(values.get("players"))
+      players: collectPlayers()
     };
   }
 
@@ -265,8 +296,14 @@
           throw new Error("I partecipanti sono cambiati. Riapri l’avventura per modificarli.");
         }
         const updated = { ...latest, id: latest.id || draft.id };
-        for (const key of ["title", "showInMissionCharacters", "subtitle", "contractor", "reward", "sessions", "notes", "players"]) {
+        for (const key of ["title", "showInMissionCharacters", "subtitle", "contractor", "reward", "sessions", "notes"]) {
           if (JSON.stringify(draft[key]) !== JSON.stringify(baseline[key])) updated[key] = draft[key];
+        }
+        if (JSON.stringify(draft.players) !== JSON.stringify(baseline.players)) {
+          if (JSON.stringify(playerNames(latest.players)) !== JSON.stringify(baseline.players)) {
+            throw new Error("I giocatori sono cambiati. Riapri l’avventura per modificarli.");
+          }
+          updated.players = draft.players;
         }
         for (const key of ["src", "alt"]) {
           if (draft.artwork[key] !== baseline.artwork[key]) updated.artwork = { ...updated.artwork, [key]: draft.artwork[key] };
@@ -327,6 +364,18 @@
   function init() {
     form.addEventListener("submit", save);
     cancelButton.addEventListener("click", resetEditor);
+    addPlayerButton.addEventListener("click", () => {
+      playersList.querySelector(".empty-state")?.remove();
+      playersList.insertAdjacentHTML("beforeend", playerMarkup());
+      playersList.lastElementChild.querySelector("[data-adventure-player]").focus();
+    });
+    playersList.addEventListener("click", event => {
+      const removeButton = event.target.closest("[data-remove-player]");
+      if (!removeButton) return;
+      removeButton.closest(".adventure-player-row").remove();
+      if (!playersList.childElementCount) renderPlayers();
+      addPlayerButton.focus();
+    });
     addTrackButton.addEventListener("click", () => {
       soundtrackList.insertAdjacentHTML("beforeend", trackMarkup());
       ProjectFileFields.decorate(soundtrackList);
@@ -376,6 +425,7 @@
       else if (moveButton) move(Number(moveButton.dataset.moveAdventure), Number(moveButton.dataset.delta));
     });
     renderParticipants();
+    renderPlayers();
   }
 
   window.AdventuresAdmin = { init, load };

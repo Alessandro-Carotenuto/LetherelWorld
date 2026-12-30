@@ -17,14 +17,14 @@
     return { directory, file: await directory.getFileHandle(parts.at(-1), { create }) };
   }
 
-  async function readText(path) {
+  async function readFile(path) {
     const { file } = await fileHandle(path);
-    return (await file.getFile()).text();
+    return file.getFile();
   }
 
   async function readJson(path) {
     try {
-      return JSON.parse(await readText(path));
+      return JSON.parse(await (await readFile(path)).text());
     } catch (error) {
       if (error instanceof SyntaxError) throw new Error(`${path} non contiene JSON valido: ${error.message}`);
       throw error;
@@ -62,7 +62,7 @@
     await directory.removeEntry(file.name);
   }
 
-  async function pickFile(kind) {
+  async function pickFile(kind, imageFolder = "sito") {
     if (!rootHandle) throw new Error("Collega prima la cartella del progetto.");
     if (typeof window.showOpenFilePicker !== "function") {
       throw new Error("Il selettore dei file richiede Chrome o Edge.");
@@ -74,9 +74,21 @@
       audio: { description: "Audio", accept: { "audio/*": [".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac", ".opus", ".webm"] } }
     };
     const filter = filters[kind];
+    let startIn = root;
+    try {
+      const media = await root.getDirectoryHandle("media");
+      if (kind === "audio") {
+        const library = await media.getDirectoryHandle("libreria-locale");
+        startIn = await library.getDirectoryHandle("musica");
+      } else {
+        startIn = await media.getDirectoryHandle(imageFolder);
+      }
+    } catch (error) {
+      if (error.name !== "NotFoundError") throw error;
+    }
     const [file] = await window.showOpenFilePicker({
       id: `letherel-${kind}`,
-      startIn: root,
+      startIn,
       ...(filter ? { types: [filter], excludeAcceptAllOption: true } : {})
     });
     const parts = await root.resolve(file);
@@ -174,5 +186,5 @@
     };
   }
 
-  window.LocalRepository = { connect, exists, pickFile, readJson, removeFile, writeJson, catalog, updateAdventures, serialize, createEditor };
+  window.LocalRepository = { connect, exists, pickFile, readFile, readJson, removeFile, writeJson, catalog, updateAdventures, serialize, createEditor };
 })();

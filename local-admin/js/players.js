@@ -19,6 +19,11 @@
   const characterTypeInput = form.elements.namedItem("characterType");
   const playerNameInput = form.elements.namedItem("playerName");
   const playerNameField = document.getElementById("player-name-field");
+  const classInput = form.elements.namedItem("classe");
+  const raceInput = form.elements.namedItem("razza");
+  const optionalLabels = form.querySelectorAll("[data-pg-optional]");
+  const showInPlayersInput = form.elements.namedItem("showInPlayersWhenHidden");
+  const showInPlayersField = document.getElementById("player-show-in-players-field");
   const destination = form.elements.namedItem("destinazione");
   const rankInput = form.elements.namedItem("rango");
   const rankField = document.getElementById("player-rank-field");
@@ -44,8 +49,9 @@
 
   function syncSimpleCardFields() {
     const assignedToMission = Boolean(destination.value);
-    const simple = assignedToMission || simpleCardToggle.checked;
-    simpleCardToggle.closest("label").hidden = assignedToMission;
+    const compactMission = assignedToMission && characterTypeInput.value !== "PG";
+    const simple = compactMission || simpleCardToggle.checked;
+    simpleCardToggle.closest("label").hidden = compactMission;
     rankField.hidden = assignedToMission;
     rankInput.disabled = assignedToMission;
     fullCardFields.forEach(field => {
@@ -54,10 +60,15 @@
     });
   }
 
-  function syncPlayerNameField() {
+  function syncPlayerFields() {
     const isPlayer = characterTypeInput.value === "PG";
     playerNameField.hidden = !isPlayer;
     playerNameInput.disabled = !isPlayer;
+    showInPlayersField.hidden = !isPlayer;
+    showInPlayersInput.disabled = !isPlayer;
+    classInput.required = !isPlayer;
+    raceInput.required = !isPlayer;
+    optionalLabels.forEach(label => { label.hidden = !isPlayer; });
   }
 
   function selectedMissionIds() {
@@ -187,7 +198,7 @@
     editingFile = null;
     editingSnapshot = undefined;
     form.reset();
-    syncPlayerNameField();
+    syncPlayerFields();
     renderDestinations();
     formTitle.textContent = "Aggiungi personaggio";
     formKicker.textContent = "Nuova scheda";
@@ -201,10 +212,11 @@
     visibilityInput.checked = isVisible(player);
     characterTypeInput.value = ["PG", "NPC"].includes(player.characterType) ? player.characterType : "";
     playerNameInput.value = player.playerName || "";
-    syncPlayerNameField();
+    showInPlayersInput.checked = player.showInPlayersWhenHidden === true;
+    syncPlayerFields();
     form.elements.namedItem("rango").value = rankOf(player.nome) === "?" ? "1" : rankOf(player.nome);
-    form.elements.namedItem("classe").value = player.classe || "";
-    form.elements.namedItem("razza").value = player.razza || "";
+    classInput.value = player.classe || "";
+    raceInput.value = player.razza || "";
     form.elements.namedItem("background").value = player.background || "";
     form.elements.namedItem("descrizione").value = (Array.isArray(player.descrizione) ? player.descrizione : [player.descrizione || ""]).join("\n");
     form.elements.namedItem("immagine").value = player.immagine || "";
@@ -245,7 +257,7 @@
       if (existing) {
         edit(existing.file);
         if (!Object.hasOwn(player, "missionIds")) player.missionIds = assignmentIds(existing.data);
-        for (const field of ["visible", "characterType", "playerName", "ALive"]) {
+        for (const field of ["visible", "characterType", "playerName", "showInPlayersWhenHidden", "ALive"]) {
           if (!Object.hasOwn(player, field)) player[field] = existing.data[field];
         }
       } else resetEditor();
@@ -263,10 +275,15 @@
     const immagine = String(values.get("immagine") || "").trim().replace(/\\/g, "/");
     const sottotitolo = fieldValue("sottotitolo");
     const visibility = { visible: visibilityInput.checked, characterType: characterTypeInput.value };
+    const isPlayer = visibility.characterType === "PG";
     const ALive = form.elements.namedItem("ALive").checked;
-    const playerName = characterTypeInput.value === "PG" ? playerNameInput.value.trim() : "";
+    const playerName = isPlayer ? playerNameInput.value.trim() : "";
+    const headshot = isPlayer && previous?.headshot ? { headshot: previous.headshot } : {};
+    const showInPlayers = isPlayer && showInPlayersInput.checked;
+    const classe = classInput.value.trim();
+    const razza = raceInput.value.trim();
     if ((simpleCard || missionIds.length) && !immagine) throw new Error("Scegli un'immagine per la scheda.");
-    if (simpleCard || missionIds.length) {
+    if (simpleCard || (missionIds.length && !isPlayer)) {
       const card = missionIds.length
         ? { ...(previous || { simpleCard: true }), nome, immagine, missionIds }
         : { nome, simpleCard: true, immagine };
@@ -274,7 +291,10 @@
       else delete card.sottotitolo;
       if (playerName) card.playerName = playerName;
       else delete card.playerName;
-      return { ...card, ...visibility, ALive };
+      if (showInPlayers) card.showInPlayersWhenHidden = true;
+      else delete card.showInPlayersWhenHidden;
+      if (isPlayer) Object.assign(card, { simpleCard: true, classe, razza });
+      return { ...card, ...headshot, ...visibility, ALive };
     }
     const songTitle = fieldValue("song-titolo");
     const songFile = fieldValue("song-file");
@@ -285,11 +305,14 @@
       nome,
       ...visibility,
       ...(playerName ? { playerName } : {}),
+      ...headshot,
+      ...(showInPlayers ? { showInPlayersWhenHidden: true } : {}),
       ...(sottotitolo ? { sottotitolo } : {}),
+      ...(missionIds.length ? { missionIds } : {}),
       ALive,
       simpleCard: false,
-      classe: fieldValue("classe"),
-      razza: fieldValue("razza"),
+      classe,
+      razza,
       background: fieldValue("background"),
       descrizione: lines(fieldValue("descrizione")),
       immagine,
@@ -432,8 +455,11 @@
   }
 
   function init() {
-    characterTypeInput.addEventListener("change", syncPlayerNameField);
-    syncPlayerNameField();
+    characterTypeInput.addEventListener("change", () => {
+      syncPlayerFields();
+      syncSimpleCardFields();
+    });
+    syncPlayerFields();
     simpleCardToggle.addEventListener("change", syncSimpleCardFields);
     destination.addEventListener("change", () => {
       renderExtraMissions(selectedMissionIds().slice(1));
@@ -457,5 +483,5 @@
     });
   }
 
-  window.PlayerAdmin = { init, load };
+  window.PlayerAdmin = { init, load, edit };
 })();

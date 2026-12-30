@@ -22,6 +22,17 @@ from queue import Queue
 # Global storage for download progress
 download_progress = {}
 PROJECT_AUDIO_SUFFIXES = {'.mp3', '.wav', '.ogg', '.oga', '.m4a', '.aac', '.flac', '.opus', '.webm'}
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+LOCAL_LIBRARY = Path('media/libreria-locale')
+PROJECT_MUSIC = LOCAL_LIBRARY / 'musica'
+SHARED_MUSIC = ('Personal Mood Themes', 'ost')
+AUDIO_VERSION = 8
+
+
+def local_library_folder(project_root, name, legacy_name):
+    folder = project_root / LOCAL_LIBRARY / name
+    legacy = project_root / 'local-admin/music-dashboard' / legacy_name
+    return legacy if not folder.exists() and legacy.is_dir() else folder
 
 
 def log(message):
@@ -47,6 +58,8 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
         # API endpoint to list ambience sounds
         elif parsed_path.path == '/api/ambience':
             self.serve_ambience_list()
+        elif parsed_path.path == '/api/battlemap-assets':
+            self.serve_battlemap_assets()
         # Progress stream endpoint
         elif parsed_path.path.startswith('/api/progress/'):
             download_id = parsed_path.path.split('/')[-1]
@@ -236,6 +249,19 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(response.encode())
 
+    def serve_battlemap_assets(self):
+        try:
+            result = subprocess.run(
+                [sys.executable, '-B', str(PROJECT_ROOT / 'scripts/battlemap_catalog.py')],
+                capture_output=True, check=True, timeout=30
+            )
+            catalog = json.loads(result.stdout)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            log(f'Battlemap catalog: {error}')
+            self.send_json_response(500, {'error': 'Catalogo battlemap non disponibile.'})
+            return
+        self.send_json_response(200, catalog)
+
     def serve_music_list(self):
         """Return a JSON list of all music files organized by folders"""
         try:
@@ -245,13 +271,11 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
                 (folder.name for folder in music_root.iterdir() if folder.is_dir() and not folder.is_symlink()),
                 key=str.casefold,
             ) if music_root.is_dir() else []
-            site_audio = Path(__file__).resolve().parents[2] / 'assets' / 'audio'
-            if site_audio.is_dir():
-                for file_path in site_audio.rglob('*'):
-                    if file_path.is_file() and file_path.suffix.lower() in {'.mp3', '.wav', '.ogg', '.m4a', '.flac'}:
-                        rel = file_path.relative_to(site_audio)
-                        folder = '/'.join(rel.parts[:-1])
-                        music_data['files'].append({"name": file_path.name, "path": '/assets/audio/' + rel.as_posix(), "folder": 'Sito' + ('/' + folder if folder else ''), "size": file_path.stat().st_size})
+            if music_root.resolve() != (PROJECT_ROOT / PROJECT_MUSIC).resolve():
+                for name in SHARED_MUSIC:
+                    relative = PROJECT_MUSIC / name
+                    shared = self.scan_music_folder(PROJECT_ROOT / relative, '/' + relative.as_posix() + '/', name)
+                    music_data['files'].extend(shared['files'])
                 music_data['files'].sort(key=lambda item: (item['folder'], item['name']))
                 music_data['folders'] = sorted({item['folder'] for item in music_data['files']})
             response = json.dumps(music_data, indent=2)
@@ -268,7 +292,7 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(error_msg.encode())
 
-    def scan_music_folder(self, folder_path):
+    def scan_music_folder(self, folder_path, url_prefix='/music/', label=None):
         """Scan the music folder and return organized structure"""
         music_files = []
         supported_formats = {'.mp3', '.wav', '.ogg', '.m4a', '.flac'}
@@ -282,11 +306,12 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
             if file_path.is_file() and file_path.suffix.lower() in supported_formats:
                 # Get relative path from music folder
                 rel_path = file_path.relative_to(folder)
-                folder_parts = list(rel_path.parts[:-1])
+                folder_parts = [label] if label else []
+                folder_parts.extend(rel_path.parts[:-1])
 
                 music_files.append({
                     "name": file_path.name,
-                    "path": f"/music/{rel_path.as_posix()}",
+                    "path": url_prefix + rel_path.as_posix(),
                     "folder": '/'.join(folder_parts) if folder_parts else "Root",
                     "size": file_path.stat().st_size
                 })
@@ -328,9 +353,9 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
     def serve_ambience_list(self):
         """Return a JSON list of all ambience sound files"""
         try:
-            ambience_folder = Path(__file__).parent / 'ambience'
+            ambience_folder = local_library_folder(PROJECT_ROOT, 'ambience', 'ambience')
             ambience_data = self.scan_ambience_folder(ambience_folder)
-            ambience_data['version'] = 7
+            ambience_data['version'] = AUDIO_VERSION
             response = json.dumps(ambience_data, indent=2)
 
             self.send_response(200)
@@ -376,7 +401,7 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
         """Serve an ambience sound file"""
         # Remove '/ambience/' prefix and decode URL
         file_path = unquote(path[10:])
-        ambience_folder = Path(__file__).parent / 'ambience'
+        ambience_folder = local_library_folder(PROJECT_ROOT, 'ambience', 'ambience')
         full_path = ambience_folder / file_path
 
         # Security check
@@ -471,11 +496,12 @@ def validate_audio_name(name):
 def rename_audio_file(path, name, music_folder, project_root=None):
     if not isinstance(path, str):
         raise ValueError('Percorso non valido.')
-    project_root = Path(project_root or Path(__file__).resolve().parents[2]).resolve()
+    project_root = Path(project_root or PROJECT_ROOT).resolve()
+    project_prefix = '/' + PROJECT_MUSIC.as_posix() + '/'
     sources = (
         ('/music/', Path(music_folder)),
-        ('/ambience/', Path(__file__).parent / 'ambience'),
-        ('/assets/audio/', project_root / 'assets' / 'audio'),
+        ('/ambience/', local_library_folder(project_root, 'ambience', 'ambience')),
+        (project_prefix, project_root / PROJECT_MUSIC),
     )
     match = next(((prefix, root) for prefix, root in sources if path.startswith(prefix)), None)
     if not match:
@@ -494,9 +520,9 @@ def rename_audio_file(path, name, music_folder, project_root=None):
         if renamed.exists():
             raise FileExistsError('Esiste già un file con questo nome.')
         updates = []
-        if prefix == '/assets/audio/':
-            old_ref = 'assets/audio/' + original.relative_to(root).as_posix()
-            new_ref = 'assets/audio/' + renamed.relative_to(root).as_posix()
+        if original.is_relative_to(project_root) and prefix != '/ambience/':
+            old_ref = original.relative_to(project_root).as_posix()
+            new_ref = renamed.relative_to(project_root).as_posix()
             old_url_ref = re.sub(r'[%#?]', lambda match: quote(match[0]), old_ref)
             new_url_ref = re.sub(r'[%#?]', lambda match: quote(match[0]), new_ref)
             for data_file in (project_root / 'assets' / 'data').rglob('*.json'):
@@ -704,7 +730,7 @@ def load_config():
             config = json.load(f)
     else:
         config = {
-            "music_folder": "./music",
+            "music_folder": str(local_library_folder(PROJECT_ROOT, 'musica', 'music')),
             "port": 8765,
             "host": "127.0.0.1"
         }

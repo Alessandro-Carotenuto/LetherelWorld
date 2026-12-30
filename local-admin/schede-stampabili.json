@@ -3,6 +3,10 @@
   "presets": [
     {
       "id": "7bcbda0b-1ea8-4942-bafb-d210cb709658",
+      "createdAt": "2026-11-11T20:01:24+01:00",
+      "updatedAt": "2026-12-17T02:00:53+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "creatura",
       "title": "Lupo Gigante Alfa",
       "data": {
@@ -44,6 +48,10 @@
     },
     {
       "id": "a95c50c9-a30d-48c8-b4f0-b42419874dc1",
+      "createdAt": "2026-11-11T20:01:24+01:00",
+      "updatedAt": "2026-12-17T02:00:53+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "creatura",
       "title": "Bandito <Base>",
       "data": {
@@ -84,27 +92,11 @@
       }
     },
     {
-      "id": "f43274bc-ae0a-49f4-a0f5-d63bf3b1dd4b",
-      "type": "equipaggiamento",
-      "title": "\"Agli uomini liberi\"",
-      "data": {
-        "type": "equipaggiamento",
-        "textSize": "12",
-        "name": "\"Agli uomini liberi\"",
-        "damage": "",
-        "damageType": "",
-        "range": "",
-        "mastery": "",
-        "cost": "",
-        "category": "Lettera",
-        "rarity": "Unica",
-        "weight": "",
-        "description": "Ricordiamo che la formulazione della sostanza fa sì che vada trattata con la più grande parsimonia, tale avviso è più importante per voi che per noi.\nLa prossima lettera di credito verrà recapitata solamente dopo che i nostri osservatori avranno notato un effetto significativo. Ripeto, è consigliato puntare ad animali piccoli, prede, in quanto se divorati è più facile che contaminino i predatori e gli animali della terra. Riponiamo grande fiducia in voi, voi che siete liberi,  liberate anche il resto del mondo. \n**!¡ᒷ∷!¡ᒷℸ̣⚍𝙹, ᒷℸ̣ᒷ∷リ𝙹, ╎リᒷ⍊╎ℸ̣ᔑʖ╎ꖎᒷ** \n\n",
-        "properties": ""
-      }
-    },
-    {
       "id": "4dd89d71-8bac-441a-a416-819fe323d660",
+      "createdAt": "2026-11-11T20:01:24+01:00",
+      "updatedAt": "2026-11-11T20:01:24+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Spada lunga",
       "data": {
@@ -125,6 +117,10 @@
     },
     {
       "id": "d678f71c-3422-4cb7-a831-016991011126",
+      "createdAt": "2026-11-11T20:01:24+01:00",
+      "updatedAt": "2026-11-11T20:01:24+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Arco corto",
       "data": {
@@ -145,6 +141,10 @@
     },
     {
       "id": "67ab4f8c-0e2d-4fad-9288-6e029e3fbf41",
+      "createdAt": "2026-11-11T20:01:24+01:00",
+      "updatedAt": "2026-11-11T20:01:24+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Palline d'acciaio",
       "data": {
@@ -175,6 +175,10 @@
     },
     {
       "id": "28d64cc2-75bc-497a-b53c-334c3c994b35",
+      "createdAt": "2026-11-11T20:01:24+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Attrezzi da inventore",
       "data": {
@@ -195,6 +199,10 @@
     },
     {
       "id": "d158493e-2a26-4338-9148-9f7e02a688a5",
+      "createdAt": "2026-11-11T20:01:24+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Attrezzi da scasso",
       "data": {
@@ -215,6 +223,10 @@
     },
     {
       "id": "a024c909-4c37-4305-8ee3-b0d51b0ce67d",
+      "createdAt": "2026-11-11T20:01:24+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Pozione di cura",
       "data": {
@@ -235,6 +247,10 @@
     },
     {
       "id": "fd2b4791-8485-4121-b9ef-d2a335c29c73",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Pollotron",
       "data": {
@@ -255,6 +271,10 @@
     },
     {
       "id": "53a8493e-bfc3-4c62-b9bb-06a191de181f",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Aura Gelida",
       "data": {
@@ -274,6 +294,10 @@
     },
     {
       "id": "cc172309-5e20-4225-9b6b-15968e5ca546",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Bombasangue",
       "data": {
@@ -294,6 +318,10 @@
     },
     {
       "id": "7dfa38b0-6f81-4ec3-a307-b9135947f1b2",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-12-01T17:11:24+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "risorsa",
       "title": "Fungo di Limburn",
       "data": {
@@ -312,6 +340,10 @@
     },
     {
       "id": "6b5708c7-e182-4e35-a59e-a74e74106e31",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Mutare Forma (Forma Umana)",
       "data": {
@@ -331,6 +363,10 @@
     },
     {
       "id": "8cd179f5-fe17-4da7-a846-fd424190701d",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Soffio Gelido",
       "data": {
@@ -350,6 +386,10 @@
     },
     {
       "id": "27a22786-c75f-4225-bae3-5e6f7ba96c2d",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Raggio del Gelo",
       "data": {
@@ -369,6 +409,10 @@
     },
     {
       "id": "fe4e9af6-0c0d-4060-9ac1-2f522b5f9c10",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Armatura di Agathys",
       "data": {
@@ -388,6 +432,10 @@
     },
     {
       "id": "0b1c1056-1356-4862-9a9a-efa87cfdb51b",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Nube di nebbia",
       "data": {
@@ -407,6 +455,10 @@
     },
     {
       "id": "ea079422-dc97-4d11-845e-cd6c9d97696b",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Passo Velato",
       "data": {
@@ -426,6 +478,10 @@
     },
     {
       "id": "18165eeb-2ca6-484a-9722-9040507180d0",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Fiamma Sacra",
       "data": {
@@ -445,6 +501,10 @@
     },
     {
       "id": "c1fa342f-c66d-4a41-ba8f-bfd6f905b039",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Luce",
       "data": {
@@ -464,6 +524,10 @@
     },
     {
       "id": "f162282c-f4af-4dda-bf32-d6bc47d8f272",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Riparare",
       "data": {
@@ -483,6 +547,10 @@
     },
     {
       "id": "f7a7465d-b891-49a2-856b-3b92ab225af7",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Taumaturgia",
       "data": {
@@ -502,6 +570,10 @@
     },
     {
       "id": "0fab0255-92bf-435f-b3c8-fe04231522ad",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Onda Tonante",
       "data": {
@@ -521,6 +593,10 @@
     },
     {
       "id": "61d7c4e0-95fd-43e3-8df3-763d28b08c6e",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Creare o Distruggere Acqua",
       "data": {
@@ -540,6 +616,10 @@
     },
     {
       "id": "c50324ed-04bb-4650-9870-d9177cdf8349",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Dardo Tracciante",
       "data": {
@@ -559,6 +639,10 @@
     },
     {
       "id": "219faf6c-c809-4415-afa4-dc7a93869ded",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Infliggi Ferite",
       "data": {
@@ -578,6 +662,10 @@
     },
     {
       "id": "b403d285-2e43-4c55-b2ae-c59b1db3fa94",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Scudo della Fede",
       "data": {
@@ -597,6 +685,10 @@
     },
     {
       "id": "74c2c042-8d1e-41ba-8d6e-f6398d58cac4",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Folata di Vento",
       "data": {
@@ -616,6 +708,10 @@
     },
     {
       "id": "3980de11-99f4-4ed5-8800-3164688939bf",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Frantumare",
       "data": {
@@ -635,6 +731,10 @@
     },
     {
       "id": "099267b6-2548-46d4-8c22-826bd8934fab",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Arma Spirituale",
       "data": {
@@ -654,6 +754,10 @@
     },
     {
       "id": "ede7b3dd-5dc5-494b-bb20-c2aa42638358",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Cecità/Sordità",
       "data": {
@@ -673,6 +777,10 @@
     },
     {
       "id": "97b6cf3a-d230-49fa-b605-ef947edf0dbb",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Silenzio",
       "data": {
@@ -692,6 +800,10 @@
     },
     {
       "id": "53be0a03-dd1f-4ac2-a40d-fbca7e21b18d",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Invocare il Fulmine",
       "data": {
@@ -711,6 +823,10 @@
     },
     {
       "id": "6340d309-58ff-4974-9d80-61e4e75538f0",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Tempesta di Nevischio",
       "data": {
@@ -730,6 +846,10 @@
     },
     {
       "id": "1a99f9e1-586d-4c08-8b5f-5c2f19b37695",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Guardiani Spirituali",
       "data": {
@@ -749,6 +869,10 @@
     },
     {
       "id": "caaae4ed-de21-48f9-be48-2fd245cbdba7",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "incantesimo",
       "title": "Protezione dall'Energia",
       "data": {
@@ -768,6 +892,10 @@
     },
     {
       "id": "b29183ac-eb32-41d7-a714-c6e1a951ec52",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-12-01T16:57:10+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "risorsa",
       "title": "Fungo misterioso",
       "data": {
@@ -784,6 +912,10 @@
     },
     {
       "id": "666d1faf-a086-4526-a29b-5b228462a622",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Arco Corto del Tributo",
       "data": {
@@ -804,6 +936,10 @@
     },
     {
       "id": "3a39a7d2-2306-4c6f-91de-7bbad63d36d5",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-12-01T17:35:16+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "risorsa",
       "title": "Caffè Corretto di Skinner",
       "data": {
@@ -822,6 +958,10 @@
     },
     {
       "id": "c595f756-5044-4584-b880-833c52a63a38",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-12-01T17:35:16+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "risorsa",
       "title": "Caffè dello studente mega-corretto di Skinner",
       "data": {
@@ -840,6 +980,10 @@
     },
     {
       "id": "cc871881-439e-4fba-a9ac-8ba77cb3b7a6",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Polvere prosciugante",
       "data": {
@@ -860,6 +1004,10 @@
     },
     {
       "id": "618e5176-f12b-489b-b516-50568dcab9a5",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Pozione di scalare",
       "data": {
@@ -880,6 +1028,10 @@
     },
     {
       "id": "d443635b-f54f-4311-a2a8-92a563dcb157",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Polvere della sparizione",
       "data": {
@@ -900,6 +1052,10 @@
     },
     {
       "id": "cc19fff2-2c7a-499d-b705-93df6f32129c",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Olio della scivolosità",
       "data": {
@@ -920,6 +1076,10 @@
     },
     {
       "id": "9a06262d-3577-4dac-aa33-a6c6c073c7a0",
+      "createdAt": "2026-11-25T20:05:26+01:00",
+      "updatedAt": "2026-11-25T20:05:26+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "equipaggiamento",
       "title": "Bottiglia del fumo perenne",
       "data": {
@@ -940,6 +1100,10 @@
     },
     {
       "id": "d09f25a8-55c4-43fb-a17b-8bb6e0e8d650",
+      "createdAt": "2026-11-25T20:52:59+01:00",
+      "updatedAt": "2026-11-25T20:52:59+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "creatura",
       "title": "Mally Alaven",
       "data": {
@@ -981,6 +1145,10 @@
     },
     {
       "id": "047b02d9-c8e4-4b7d-9527-ecbc40432f9d",
+      "createdAt": "2026-11-25T20:52:59+01:00",
+      "updatedAt": "2026-11-25T20:52:59+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "creatura",
       "title": "Reginald Walfrey",
       "data": {
@@ -1022,6 +1190,10 @@
     },
     {
       "id": "d801aa2b-f3ce-401f-a7b1-9fc9bc4d0ae2",
+      "createdAt": "2026-12-17T02:00:53+01:00",
+      "updatedAt": "2026-12-17T02:00:53+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "creatura",
       "title": "Bandito <Capo>",
       "data": {
@@ -1063,6 +1235,10 @@
     },
     {
       "id": "2dc72441-c02c-46c9-b2d0-216cf046bcc9",
+      "createdAt": "2026-12-17T02:00:53+01:00",
+      "updatedAt": "2026-12-17T02:00:53+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "creatura",
       "title": "Sven di Rovoscuro",
       "data": {
@@ -1104,6 +1280,10 @@
     },
     {
       "id": "b6296aa4-731d-499d-af05-83b8a83520cc",
+      "createdAt": "2026-12-17T02:00:53+01:00",
+      "updatedAt": "2026-12-17T02:00:53+01:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
       "type": "creatura",
       "title": "Haghen Sewerly",
       "data": {
@@ -1141,6 +1321,968 @@
         "creatureType": "Umanoide Medio",
         "alignment": "CB",
         "challenge": "8"
+      }
+    },
+    {
+      "id": "8515874f-40be-4710-9542-5d81d1562326",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "ꖎ╎ʖᒷ∷ᔑ⨅╎𝙹リᒷ",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "12",
+        "name": "ꖎ╎ʖᒷ∷ᔑ⨅╎𝙹リᒷ",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "",
+        "category": "Lettera",
+        "rarity": "Unica",
+        "weight": "",
+        "description": "E' struggente che non siano state liberate le foglie, le cortecce, i frutti ed ogni fibra della foresta, ma che solo qualche piccolo sveglio e illuminato funghetto sia riuscito a vedere la verità. Lentamente, magari, ma se fate il vostro dovere con dovizia e pazienza non esisterà più neanche un singolo filo d'erba prigioniero. Continuate, coinvolgete i piccoli animali, se non hanno già aperto la mente, la loro carne sarà linfa per i predatori più grandi, finalmente potranno aprire gli occhi anche loro. \n**!¡ᒷ∷!¡ᒷℸ̣⚍𝙹, ᒷℸ̣ᒷ∷リ𝙹, ╎リᒷ⍊╎ℸ̣ᔑʖ╎ꖎᒷ** \n\n",
+        "properties": ""
+      }
+    },
+    {
+      "id": "41af2b4e-3e64-4616-b403-827cbd77efa7",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Lanterna della Protezione",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Lanterna della Protezione",
+        "damage": "",
+        "damageType": "",
+        "range": "9 m",
+        "mastery": "",
+        "cost": "350",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Una lanterna a luce azzurra legata a una catena magica. Emette luce intensa entro 9 m e fioca per altri 9 m. **3 cariche**, recupera **1d3 cariche all'alba**.",
+        "properties": "**Lancio protettivo (azione, 1 carica):** lancia la lanterna fino a 9 m in uno spazio libero che vedi. Scegli un alleato entro 1,5 m dalla lanterna. Ottiene 5 PF temporanei per 1 minuto.\n**Presa (azione bonus):** un alleato entro 1,5 m dalla lanterna può afferrarla durante il proprio turno.\n**Richiamo (reazione del proprietario):** quando un alleato afferra la lanterna, puoi richiamare la catena. L'alleato consenziente viene trascinato fino a uno spazio libero entro 1,5 m da te, percorrendo al massimo 9 m. Il percorso deve essere libero da ostacoli solidi. Lo spostamento non provoca attacchi di opportunità."
+      }
+    },
+    {
+      "id": "422034eb-bcc2-40bc-8e03-b64594c7a197",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Braccialetto della Giustizia",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "11",
+        "name": "Braccialetto della Giustizia",
+        "damage": "2d4",
+        "damageType": "Forza",
+        "range": "Linea 9m",
+        "mastery": "",
+        "cost": "600",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Un braccialetto inciso con simboli di equilibrio. Possiede **1 carica** e la recupera **all'alba**.",
+        "properties": "**Scarica della giustizia (az. bonus, 1 carica):** emetti energia in una linea di 9 m di lunghezza e 1,5 m di larghezza, in una direzione a tua scelta. Tira 2d4 una volta. Ogni alleato nella linea recupera quel numero di PF, fino al suo massimo. Ogni nemico nella linea subisce altrettanti danni da forza; con un TS Des CD 13 riuscito subisce metà danni."
+      }
+    },
+    {
+      "id": "bfe4a5dd-9f25-4b97-af50-8bf5f1db50ee",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Bomba",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Bomba",
+        "damage": "3d6",
+        "damageType": "Fuoco",
+        "range": "1,5 m di raggio",
+        "mastery": "",
+        "cost": "150",
+        "category": "Esplosivo (Guida del DM)",
+        "rarity": "",
+        "weight": "0,45 kg",
+        "description": "Esplosivo consumabile delle regole opzionali 2014.",
+        "properties": "**Azione:** scegli un punto entro 18 m. Ogni creatura entro 1,5 m dal punto effettua un TS Des CD 12. Se fallisce subisce 3d6 danni da fuoco; se riesce non subisce danni."
+      }
+    },
+    {
+      "id": "80f21a73-7305-46e8-b88d-6e68db9812fc",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Dinamite",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Dinamite",
+        "damage": "3d6",
+        "damageType": "Contundenti",
+        "range": "1,5 m di raggio",
+        "mastery": "",
+        "cost": "",
+        "category": "Esplosivo (Guida del DM)",
+        "rarity": "",
+        "weight": "0,45 kg",
+        "description": "Esplosivo consumabile delle regole opzionali 2014. Prezzo non indicato nel manuale.",
+        "properties": "**Azione:** scegli un punto entro 18 m. Ogni creatura entro 1,5 m dal punto effettua un TS Des CD 12. Subisce 3d6 danni contundenti se fallisce, metà se riesce."
+      }
+    },
+    {
+      "id": "cc68820a-dde8-426d-ab12-0e47daf67949",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Fuoco dell'alchimista",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Fuoco dell'alchimista",
+        "damage": "1d4",
+        "damageType": "Fuoco",
+        "range": "6 m",
+        "mastery": "",
+        "cost": "50",
+        "category": "Consumabile alchemico",
+        "rarity": "",
+        "weight": "0,45 kg",
+        "description": "Un consumabile alchemico delle regole base 2014.",
+        "properties": "**Azione:** attacco a distanza con arma improvvisata contro una creatura o un oggetto entro 6 m. A segno, il bersaglio subisce 1d4 danni da fuoco all'inizio di ogni suo turno. Una creatura può terminare l'effetto con un'azione e una prova di Destrezza CD 10 riuscita."
+      }
+    },
+    {
+      "id": "9c32a8eb-189f-47be-b2bf-9776160fcd0f",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Acido",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Acido",
+        "damage": "2d6",
+        "damageType": "Acido",
+        "range": "6 m",
+        "mastery": "",
+        "cost": "25",
+        "category": "Consumabile alchemico",
+        "rarity": "",
+        "weight": "0,45 kg",
+        "description": "Una fiala di acido, consumabile delle regole base 2014.",
+        "properties": "**Azione:** attacco a distanza con arma improvvisata contro una creatura o un oggetto entro 6 m. A segno, il bersaglio subisce 2d6 danni da acido."
+      }
+    },
+    {
+      "id": "c53c73e8-0c43-41f8-8033-8839c0421c4d",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Fiala di cura",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Fiala di cura",
+        "damage": "",
+        "damageType": "",
+        "range": "Personale / contatto",
+        "mastery": "",
+        "cost": "25",
+        "category": "Pozione consumabile",
+        "rarity": "Comune (homebrew)",
+        "weight": "0,1 kg",
+        "description": "Una piccola fiala di liquido rosso, con una dose ridotta di cura.",
+        "properties": "**Azione:** bevi la fiala o somministrala a una creatura entro 1,5 m. La creatura recupera **1d4 + 1 PF**, fino al suo massimo. La fiala si consuma con l'uso.\n**Valore commerciale:** 25 mo (stima homebrew)."
+      }
+    },
+    {
+      "id": "d8fd5035-7212-4e59-8c5e-92eb667dd0ef",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Fiala di Blackfire",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Fiala di Blackfire",
+        "damage": "3d6 + 2d6 persistenti",
+        "damageType": "Fuoco",
+        "range": "18 m, 1,5 m raggio",
+        "mastery": "",
+        "cost": "15000",
+        "category": "Consumabile magico",
+        "rarity": "Molto raro",
+        "weight": "",
+        "description": "Fiamme nere con bordi viola. Più calde del fuoco normale.",
+        "properties": "**Azione:** punto entro 18 m, raggio 1,5 m. TS Des CD 15. Fallimento: 3d6 fuoco e prende fuoco. Successo: metà danni, nessuna fiamma.\n**Fiamme:** 2d6 fuoco a inizio turno. Acqua e soffocamento inefficaci. Se bruciano solo abiti rimovibili, un'azione per toglierli. Decide il DM.\n**Valore:** 15.000 mo."
+      }
+    },
+    {
+      "id": "a0e1d4e0-0b4a-43c5-951b-21414f041762",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Pulsebomb",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "12",
+        "name": "Pulsebomb",
+        "damage": "1d6",
+        "damageType": "Forza",
+        "range": "18 m · raggio 1,5 m",
+        "mastery": "",
+        "cost": "200",
+        "category": "Consumabile magico",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Bomba di impulso magico di forza.",
+        "properties": "**Azione:** punto entro 18 m, raggio 1,5 m. 1d6 forza. TS For CD 13 per dimezzare la spinta.\n**Spinta:** Media o più piccola 3 m, Grande 1,5 m. Enorme o più grande non viene spinta.\n**Urto:** se un ostacolo solido blocca la spinta, +1d6 contundenti."
+      }
+    },
+    {
+      "id": "fc6bf0e5-f1dd-47ab-b8b4-9cddafd1eca3",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Pietra del Passo",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "12",
+        "name": "Pietra del Passo",
+        "damage": "2d6 a chi la usa",
+        "damageType": "Forza",
+        "range": "15 m",
+        "mastery": "",
+        "cost": "150",
+        "category": "Consumabile magico",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Pietra incantata che si frantuma al teletrasporto.",
+        "properties": "**Azione:** lancia la pietra verso uno spazio libero che vedi entro 15 m. Subisci 2d6 danni da forza e ti teletrasporti lì, come con *Passo velato*. La pietra si distrugge."
+      }
+    },
+    {
+      "id": "dc3e7d53-205d-4271-af89-12985b4a5897",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Pendente dell'ultima speranza",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Pendente dell'ultima speranza",
+        "damage": "2d4 + 1",
+        "damageType": "Necrotici",
+        "range": "Raggio 1,5 m",
+        "mastery": "",
+        "cost": "3000",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Pendente che sottrae vita alle creature vicine. 1 uso per riposo lungo.",
+        "properties": "**Azione bonus:** ogni altra creatura entro 1,5 m subisce 2d4 + 1 danni necrotici. TS Cos CD 13 per dimezzare.\n**Furto vitale:** recuperi PF pari alla somma dei PF effettivamente persi dai bersagli, fino al tuo massimo. Colpisce anche gli alleati."
+      }
+    },
+    {
+      "id": "e95e2203-b03a-4f04-9f93-6cfa14c2b69b",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Pendente del ladro di anime",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "12",
+        "name": "Pendente del ladro di anime",
+        "damage": "3d4 + 2",
+        "damageType": "Necrotici",
+        "range": "Raggio 3 m",
+        "mastery": "",
+        "cost": "15000",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Molto raro",
+        "weight": "",
+        "description": "Pendente che sottrae vita. 1 uso per riposo lungo.",
+        "properties": "**Azione bonus:** ogni altra creatura entro 3 m subisce 3d4 + 2 danni necrotici. TS Cos CD 14 per dimezzare.\n**Furto vitale:** recuperi PF pari alla somma dei PF effettivamente persi dai bersagli, fino al tuo massimo. Colpisce anche gli alleati."
+      }
+    },
+    {
+      "id": "c323c4bc-dde6-492b-aacf-6dde875edc66",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Pozione della indomabile rigenerazione",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Pozione della indomabile rigenerazione",
+        "damage": "",
+        "damageType": "",
+        "range": "Personale",
+        "mastery": "",
+        "cost": "15000",
+        "category": "Pozione consumabile",
+        "rarity": "Molto raro",
+        "weight": "",
+        "description": "Pozione che rigenera i tessuti per 1 minuto.",
+        "properties": "**Azione:** bevi la pozione e recuperi 3d4 + 2 PF.\n**Rigenerazione:** all'inizio di ciascuno dei tuoi prossimi 10 turni recuperi 2d4 + 1 PF. Non superi i tuoi PF massimi."
+      }
+    },
+    {
+      "id": "523cac11-dd94-48eb-9916-b793223c83da",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Cristallo del Cuore",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Cristallo del Cuore",
+        "damage": "",
+        "damageType": "",
+        "range": "Personale",
+        "mastery": "",
+        "cost": "3000",
+        "category": "Consumabile magico",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Un cristallo rosso che pulsa di energia vitale.",
+        "properties": "**Azione:** consuma il cristallo. Tira 1d8 e aumenta permanentemente i PF massimi del risultato. Ottieni un Dado Vita d8 aggiuntivo, utilizzabile nei riposi brevi. Puoi usarlo una sola volta."
+      }
+    },
+    {
+      "id": "904d3f0d-0545-40e5-8423-c2aefc279af0",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Pietra della Gravità",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Pietra della Gravità",
+        "damage": "",
+        "damageType": "",
+        "range": "Personale",
+        "mastery": "",
+        "cost": "3000",
+        "category": "Consumabile magico",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Pietra che altera la gravità per 1 minuto.",
+        "properties": "**Azione:** attiva e consuma la pietra. La gravità si inverte per te. Con un'azione bonus puoi invertire nuovamente la direzione. Durante l'effetto sei immune ai danni da caduta. Alla fine la gravità torna normale."
+      }
+    },
+    {
+      "id": "19aeead4-aad6-4888-9961-02d342e74159",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Mantello Stellare",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Mantello Stellare",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "400",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Un mantello che richiama stelle cadenti.",
+        "properties": "**Una volta per turno:** quando subisci danni, scegli una creatura entro 3 m. TS Des CD 13 o 1d4 danni radianti."
+      }
+    },
+    {
+      "id": "39c40236-fc1f-47a4-a73b-8cb8ce4aca5c",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Fiore del Mana",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Fiore del Mana",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "15000",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Molto raro",
+        "weight": "",
+        "description": "Un fiore che alimenta la magia.",
+        "properties": "Lanci senza slot incantesimi di 1° livello che conosci o hai preparato, con tempo di lancio di 1 azione e che infliggono danni. Questi incantesimi infliggono metà danni."
+      }
+    },
+    {
+      "id": "8143bc6b-abb1-4e5f-b266-b51556928a11",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Manette Magiche",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Manette Magiche",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "3000",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Manette che reagiscono alle ferite.",
+        "properties": "**Reazione:** quando subisci danni, lanci un trucchetto con tempo di lancio di 1 azione."
+      }
+    },
+    {
+      "id": "4f54018d-364c-4ab6-a534-155dbb27f292",
+      "createdAt": "2026-12-26T05:09:44.869257+00:00",
+      "updatedAt": "2026-12-26T05:09:44.869257+00:00",
+      "createdAtEstimated": true,
+      "updatedAtEstimated": true,
+      "type": "equipaggiamento",
+      "title": "Armatura di Clorofita",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Armatura di Clorofita",
+        "damage": "",
+        "damageType": "",
+        "range": "4,5 m",
+        "mastery": "",
+        "cost": "3000",
+        "category": "Armatura media · Sintonia",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Corazza magica di clorofita. CA 14 + modificatore DES (max +2).",
+        "properties": "**Azione bonus:** attacco a distanza contro un nemico entro 4,5 m. A segno infligge 1d8 danni da acido. Usa DES + bonus di competenza per il tiro per colpire."
+      }
+    },
+    {
+      "id": "ee3fd52e-2212-4311-aa87-54e96c3a2d29",
+      "createdAt": "2026-12-26T05:14:38.667184+00:00",
+      "updatedAt": "2026-12-26T05:14:38.667184+00:00",
+      "type": "equipaggiamento",
+      "title": "Occhio del Golem",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Occhio del Golem",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "3000",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Un occhio di pietra che rivela i punti deboli.",
+        "properties": "Il tuo intervallo di critico si amplia di 1. Se critichi con 20, ora critichi con 19–20. Se critichi con 19–20, ora critichi con 18–20."
+      }
+    },
+    {
+      "id": "f561de87-ceb7-48d0-b9c1-301c85df0124",
+      "createdAt": "2026-12-26T06:35:49.752+01:00",
+      "updatedAt": "2026-12-26T06:35:49.752+01:00",
+      "type": "equipaggiamento",
+      "title": "Scudo del Vorace",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Scudo del Vorace",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "2000",
+        "category": "Scudo magico • Sintonia",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Scudo nero +1 dalla folta pelliccia, con guance gonfie e occhi cremisi.",
+        "properties": "**Scudo +1:** bonus di +1 alla CA oltre a quello normale dello scudo.\n**Sintonia:** +1 alle prove di Furtività. Resistenza ai danni da freddo e fuoco.\n**Maledizione:** preferisci cibo fresco e di qualità. Devi mantenere uno stile di vita almeno agiato. Per mangiare un pasto di bassa qualità, supera un TS Cos CD 13."
+      }
+    },
+    {
+      "id": "9b873750-413b-4178-b7b8-c68f07f9130e",
+      "createdAt": "2026-12-26T06:38:58.377+01:00",
+      "updatedAt": "2026-12-26T06:38:58.377+01:00",
+      "type": "equipaggiamento",
+      "title": "Mantello Multicolore",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "10",
+        "name": "Mantello Multicolore",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "100000",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Artefatto",
+        "weight": "",
+        "description": "Un mantello argenteo che cambia colore con l'energia scelta.",
+        "properties": "**Adattamento:** al termine di un riposo lungo scegli un tipo di danno. Ottieni resistenza a quel tipo e puoi convertire in quel tipo i danni dei tuoi attacchi.\n**Scudo adattivo:** i colpi critici contro di te non hanno effetto e non infliggono danni."
+      }
+    },
+    {
+      "id": "191acdc7-bcde-4fc6-a1b8-cefd7320ee20",
+      "createdAt": "2026-12-26T06:43:46.984+01:00",
+      "updatedAt": "2026-12-26T06:43:46.984+01:00",
+      "type": "equipaggiamento",
+      "title": "Stygius",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Stygius",
+        "damage": "1d8 (1d10 a due mani)",
+        "damageType": "Taglienti",
+        "range": "1,5 m",
+        "mastery": "",
+        "cost": "70000",
+        "category": "Spada lunga magica · Sintonia",
+        "rarity": "Artefatto",
+        "weight": "1,5 kg",
+        "description": "Spada luminosa che muta aspetto. Resistenza a fuoco e radiante. +1 a TxC e danni.",
+        "properties": "**Cariche:** 10, tutte recuperate al riposo lungo. **Esplosione:** azione bonus, 2 cariche. Nemici entro 3 m: TS Cos CD 17, 3d8 forza o metà.\n**Aspetto:** al riposo lungo scegli un solo aspetto noto. Agilità: velocità +3 m, Scatto bonus per 1 carica. Vendetta: dopo l'esplosione critichi con 19–20 per 1 minuto. Magia: +3 a TxC e danni degli incantesimi, 2d8 forza quando un bersaglio fallisce un TS causato da una tua capacità razziale, di classe o da un oggetto magico, una volta per turno per bersaglio. Consacrazione: diventa spadone +3, +1d4 per ogni colpo successivo sullo stesso bersaglio nel turno. L'esplosione crea anche un cerchio di raggio 1,5 m che quadruplica il costo di movimento dei nemici al suo interno fino al tuo prossimo turno."
+      }
+    },
+    {
+      "id": "175cfd70-fd13-4df6-8118-d291158fa922",
+      "createdAt": "2026-12-26T06:47:11.939+01:00",
+      "updatedAt": "2026-12-26T06:47:11.939+01:00",
+      "type": "equipaggiamento",
+      "title": "Clessidra di Zhonya",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Clessidra di Zhonya",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "18000",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Molto raro",
+        "weight": "",
+        "description": "Una clessidra dorata dalla sabbia immobile.",
+        "properties": "**Reazione:** quando un attacco ti prende di mira, diventi immune a tutti i danni fino alla fine del tuo prossimo turno. Durante l'effetto sei incapacitato.\n**Recupero:** all'alba."
+      }
+    },
+    {
+      "id": "6dd2a2d3-9818-4b9b-b062-35eae759f3a1",
+      "createdAt": "2026-12-26T06:47:11.939+01:00",
+      "updatedAt": "2026-12-26T06:47:11.939+01:00",
+      "type": "equipaggiamento",
+      "title": "Armatura di Warmog",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Armatura di Warmog",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "45000",
+        "category": "Armatura media o pesante · Sintonia",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Armatura vivente che comunica telepaticamente con chi la indossa.",
+        "properties": "**Vigore:** i tuoi PF massimi aumentano di 2 × il punteggio di Cos. Hai vantaggio alle prove e ai TS di Cos.\n**Volontà:** l'armatura ospita il troll Urzog, che ama i pericoli."
+      }
+    },
+    {
+      "id": "ff6f023d-7a70-4aee-9e8b-ae61e8a33a93",
+      "createdAt": "2026-12-26T06:47:11.939+01:00",
+      "updatedAt": "2026-12-26T06:47:11.939+01:00",
+      "type": "equipaggiamento",
+      "title": "Uragano di Runaan",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Uragano di Runaan",
+        "damage": "",
+        "damageType": "Perforanti",
+        "range": "",
+        "mastery": "",
+        "cost": "30000",
+        "category": "Arco corto o lungo · Sintonia",
+        "rarity": "Molto raro",
+        "weight": "",
+        "description": "Arco che moltiplica le frecce comuni.",
+        "properties": "**Raffica:** quando tiri una freccia non magica, ne crei altre due. Scegli uno o più bersagli. Se la prima colpisce, le altre due hanno vantaggio. Altrimenti fanno tiri normali. Le tre frecce arrivano insieme e si distruggono."
+      }
+    },
+    {
+      "id": "ffdb8c7c-1d05-41cf-a89f-516260a5bf7d",
+      "createdAt": "2026-12-26T06:47:11.939+01:00",
+      "updatedAt": "2026-12-26T06:47:11.939+01:00",
+      "type": "equipaggiamento",
+      "title": "Bastone del Vuoto",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Bastone del Vuoto",
+        "damage": "",
+        "damageType": "Forza",
+        "range": "30 m (raggio)",
+        "mastery": "",
+        "cost": "40000",
+        "category": "Bastone · Sintonia da incantatore",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Bastone aberrante, focus da incantatore. +2 a TxC e CD degli incantesimi.",
+        "properties": "**Sintonia:** bardo, chierico, druido, stregone, warlock o mago.\n**Cariche:** 10, recupera 1d6 + 4 all'alba. Ultima carica: con 1 su d20 si distrugge.\n**Azione:** evoca aberrazione (4) o esplosione sinaptica (5). Raggio (2): linea di 30 × 1,5 m, TS Des alla tua CD, 4d6 forza o metà. Se il raggio porta a 0 PF, il bersaglio si disintegra. Solo Resurrezione pura o Desiderio possono riportarlo in vita."
+      }
+    },
+    {
+      "id": "267cc8be-b7f3-44d5-9a96-3a9662d72c9d",
+      "createdAt": "2026-12-26T06:47:11.939+01:00",
+      "updatedAt": "2026-12-26T06:47:11.939+01:00",
+      "type": "equipaggiamento",
+      "title": "Lama del Re in Rovina",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Lama del Re in Rovina",
+        "damage": "1d8 (1d10 a due mani)",
+        "damageType": "Taglienti",
+        "range": "1,5 m",
+        "mastery": "",
+        "cost": "65000",
+        "category": "Spada lunga magica · Sintonia",
+        "rarity": "Leggendario",
+        "weight": "1,5 kg",
+        "description": "Spada +2 che assorbe la vita dei nemici.",
+        "properties": "**Furto vitale:** una volta per round, quando colpisci infliggi 3d6 danni necrotici aggiuntivi. Recuperi PF pari al dado più alto dei 3d6."
+      }
+    },
+    {
+      "id": "f104a6fe-4b0b-4b56-9d30-99402aeffe87",
+      "createdAt": "2026-12-26T06:52:10.632+01:00",
+      "updatedAt": "2026-12-26T06:52:10.632+01:00",
+      "type": "equipaggiamento",
+      "title": "Arcana della Peste",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Arcana della Peste",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "16000",
+        "category": "Grimorio · Sintonia da mago",
+        "rarity": "Raro",
+        "weight": "",
+        "description": "Un libro rilegato in pelle, usato come focus per gli incantesimi da mago.",
+        "properties": "**Focus:** +1 ai TxC e alla CD degli incantesimi da mago.\n**Peste:** quando un incantesimo da mago danneggia una creatura, puoi spendere uno slot di 1° livello o superiore. Infliggi danni necrotici extra pari al livello dello slot + metà del bonus di competenza, arrotondata per difetto."
+      }
+    },
+    {
+      "id": "82a236bf-0e79-46c2-8c48-abc0ad543b34",
+      "createdAt": "2026-12-26T06:52:10.632+01:00",
+      "updatedAt": "2026-12-26T06:52:10.632+01:00",
+      "type": "equipaggiamento",
+      "title": "Armatura del Guardiano",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Armatura del Guardiano",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "12000",
+        "category": "Armatura media o pesante · Sintonia",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Armatura magica, esclusa la pelle.",
+        "properties": "**Protezione:** ogni volta che subisci danni da qualsiasi fonte, riducili di un valore pari al tuo bonus di competenza, fino a un minimo di 0 danni."
+      }
+    },
+    {
+      "id": "9f2933de-ba96-4ece-a5b2-cab6f5adb32c",
+      "createdAt": "2026-12-26T06:52:10.632+01:00",
+      "updatedAt": "2026-12-26T06:52:10.632+01:00",
+      "type": "equipaggiamento",
+      "title": "Lame Rapide di Navori",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Lame Rapide di Navori",
+        "damage": "1d4",
+        "damageType": "Perforanti",
+        "range": "1,5 m (lancio 6/18 m)",
+        "mastery": "",
+        "cost": "30000",
+        "category": "Pugnale magico · Sintonia da monaco o ladro",
+        "rarity": "Raro",
+        "weight": "0,5 kg",
+        "description": "Pugnale +1, accurato, leggero e da lancio.",
+        "properties": "**Bonus:** +1 a TxC e danni. 1d8 + 1 cariche iniziali.\n**Slancio:** quando ottieni un critico, consumi 1 carica. Nel tuo prossimo turno ottieni un'azione e un'azione bonus aggiuntive. A 0 cariche perdi solo Slancio."
+      }
+    },
+    {
+      "id": "5241aa0a-0ebb-43bb-bd3a-5dbf64490bed",
+      "createdAt": "2026-12-26T06:55:08.590+01:00",
+      "updatedAt": "2026-12-26T06:55:08.590+01:00",
+      "type": "equipaggiamento",
+      "title": "Specchio dell'Ingannatore",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Specchio dell'Ingannatore",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "3500",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Specchio di ferro freddo che conserva fino a 5 riflessi. Si rinnova al tramonto del quinto giorno.",
+        "properties": "**Azione:** assumi l'aspetto e la voce di un riflesso conservato per un massimo di 1 ora. Cambiano anche gli abiti. Taglia, arti, statistiche ed equipaggiamento restano invariati.\n**Fine:** torni normale con un'azione, se infliggi danni, subisci danni da un critico o muori. 1 uso per riposo lungo."
+      }
+    },
+    {
+      "id": "2140b61a-a0ed-4328-a284-5994225edcca",
+      "createdAt": "2026-12-26T06:55:08.590+01:00",
+      "updatedAt": "2026-12-26T06:55:08.590+01:00",
+      "type": "equipaggiamento",
+      "title": "Ultimo Sussurro",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Ultimo Sussurro",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "3500",
+        "category": "Arco o balestra · Sintonia",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Arma di legno intriso di un ultimo respiro.",
+        "properties": "**Sussurro:** quando attacchi una creatura con quest'arma, la sua CA scende di 1 fino all'inizio del suo prossimo turno.\n**Versioni:** raro riduce la CA di 2, molto raro di 3."
+      }
+    },
+    {
+      "id": "6856aa62-2426-4f9a-ad41-e458be1404e7",
+      "createdAt": "2026-12-26T06:55:08.590+01:00",
+      "updatedAt": "2026-12-26T06:55:08.590+01:00",
+      "type": "equipaggiamento",
+      "title": "Alternatore Hextech",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Alternatore Hextech",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "80000",
+        "category": "Oggetto meraviglioso · Sintonia",
+        "rarity": "Non comune",
+        "weight": "",
+        "description": "Dispositivo da fissare al petto o alla schiena. Puoi staccarlo o riattaccarlo con un'azione. Nessuno può rimuoverlo contro la tua volontà. Si stacca se muori.",
+        "properties": "**Alternanza:** puoi usare come azione bonus una capacità, un'azione, un incantesimo o un uso di attrezzi che richiede un'azione, e viceversa. Restano valide le normali regole sulle azioni bonus e sul lancio di incantesimi."
+      }
+    },
+    {
+      "id": "7394d80d-c663-4f6d-923d-af4d1107fc53",
+      "createdAt": "2026-12-26T06:55:08.590+01:00",
+      "updatedAt": "2026-12-26T06:55:08.590+01:00",
+      "type": "equipaggiamento",
+      "title": "Pozione della Stregoneria",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "name": "Pozione della Stregoneria",
+        "damage": "",
+        "damageType": "",
+        "range": "",
+        "mastery": "",
+        "cost": "100",
+        "category": "Pozione consumabile",
+        "rarity": "Comune",
+        "weight": "",
+        "description": "Liquido azzurro che ribolle quando lo agiti.",
+        "properties": "**Azione:** bevi la pozione e recuperi uno slot di incantesimo speso di 1° livello.\n**Versioni:** non comune recupera uno slot di 2°, rara di 3°, molto rara di 4°."
+      }
+    },
+    {
+      "id": "ff66f860-9c13-4773-9476-b3bba60b5d32",
+      "title": "Danza della Morte",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "mastery": "",
+        "weight": "",
+        "name": "Danza della Morte",
+        "damage": "",
+        "damageType": "Taglienti",
+        "range": "Mischia",
+        "cost": "55000",
+        "category": "Spada magica · Sintonia",
+        "rarity": "Molto rara",
+        "description": "L'elsa è un occhio immobile e caldo al tatto. La lama lega chi la impugna al confine tra vita e morte.",
+        "properties": "**Lama:** qualsiasi spada che infligge danni taglienti. Ottieni +2 ai tiri per colpire e ai danni con quest'arma.\n**Resistenza:** mentre impugni la spada, hai resistenza a tutti i danni tranne quelli da forza. Ogni volta che subisci danni, subisci anche 5 danni da forza.\n**Maledizione:** prima di un tiro salvezza contro morte scegli testa o croce e lancia una moneta. Se indovini hai vantaggio al tiro, altrimenti hai svantaggio."
+      },
+      "createdAt": "2026-12-26T06:59:11.197+01:00",
+      "updatedAt": "2026-12-26T06:59:11.197+01:00",
+      "type": "equipaggiamento"
+    },
+    {
+      "id": "56771c52-116f-4f07-ad9a-21c6fe61c525",
+      "title": "Ammazza Kraken",
+      "data": {
+        "type": "equipaggiamento",
+        "textSize": "8",
+        "mastery": "",
+        "weight": "2,7 kg",
+        "name": "Ammazza Kraken",
+        "damage": "2d6",
+        "damageType": "Perforanti",
+        "range": "6/18 m",
+        "cost": "75000",
+        "category": "Arpione magico · Sintonia",
+        "rarity": "Leggendaria",
+        "description": "Un arpione incantato, progettato per abbattere creature enormi.",
+        "properties": "**Arma +3:** ottieni +3 ai tiri per colpire e ai danni.\n**Caccia mostri:** contro bestie e mostruosità infligge 2d10 danni da forza aggiuntivi.\n**Colpo titanico:** quando colpisci una creatura di taglia superiore a Grande, tira 1d20. Con un 20 infliggi 10d10 danni da forza aggiuntivi.\n**Arpione:** arma leggera da lancio. Hai svantaggio contro bersagli entro 1,5 m. Se l'arpione lanciato colpisce una creatura Grande o più piccola, fai una prova contrapposta di Forza. Se vinci, la trascini fino a 6 m verso di te. Dopo la prova l'arpione torna nella tua mano."
+      },
+      "createdAt": "2026-12-26T06:59:11.197+01:00",
+      "updatedAt": "2026-12-26T06:59:11.197+01:00",
+      "type": "equipaggiamento"
+    },
+    {
+      "id": "afa451be-312f-4bee-b417-c1e571c54dc6",
+      "createdAt": "2026-12-29T18:18:09+01:00",
+      "updatedAt": "2026-12-29T17:47:11.133Z",
+      "type": "creatura",
+      "title": "Bandito Capo^^",
+      "data": {
+        "type": "creatura",
+        "textSize": "8",
+        "name": "Bandito Capo^^",
+        "ac": "15",
+        "hp": "110",
+        "speed": "9 m",
+        "initiative": "+4",
+        "proficiency": "+2",
+        "FOR-score": "15",
+        "FOR-mod": "+2",
+        "FOR-save": "+4",
+        "DES-score": "18",
+        "DES-mod": "+4",
+        "DES-save": "+6",
+        "COS-score": "14",
+        "COS-mod": "+2",
+        "COS-save": "",
+        "INT-score": "14",
+        "INT-mod": "+2",
+        "INT-save": "",
+        "SAG-score": "11",
+        "SAG-mod": "0",
+        "SAG-save": "+2",
+        "CAR-score": "14",
+        "CAR-mod": "+2",
+        "CAR-save": "",
+        "skills": "Atletica +4, Raggirare +4",
+        "senses": "Percezione Passiva 10",
+        "traits": "**Parata (reazione).** +2 CA contro un attacco in mischia che lo colpirebbe, se vede l'attaccante.",
+        "actions": "**2 Scimitarra:** +6 TxC, 1,5 m, 2d6+4 taglienti (11)\n**1 Pugnale:** +6 TxC, 1,5 m, 1d4+4 perforanti (6)\n**OPPURE 2 Pugnali:** +6 TxC, 6/18 m, 1d4+4 perf. (6)\n**Bonus: «Buttateli giù!» (ricarica 5-6).** Un bandito entro 9 m usa la reazione: metà velocità e Spallata.",
+        "loot": "1 Perla (100gp), 1 Ametista (100gp)\n3d12 **Monete d'oro**, **Lettera** al capo dei banditi,\n**Ampolla** con residui, targhetta \"M\"",
+        "creatureType": "Umanoide Medio",
+        "alignment": "",
+        "challenge": "4"
+      }
+    },
+    {
+      "id": "ad60f0b7-6b40-4801-8ad0-01a61e420fcf",
+      "createdAt": "2026-12-29T18:18:09+01:00",
+      "updatedAt": "2026-12-29T17:45:03.894Z",
+      "type": "creatura",
+      "title": "Bandito Base^^",
+      "data": {
+        "type": "creatura",
+        "textSize": "9",
+        "name": "Bandito Base^^",
+        "ac": "14",
+        "hp": "60",
+        "speed": "9 m",
+        "initiative": "+3",
+        "proficiency": "+2",
+        "FOR-score": "11",
+        "FOR-mod": "0",
+        "FOR-save": "",
+        "DES-score": "16",
+        "DES-mod": "+3",
+        "DES-save": "",
+        "COS-score": "12",
+        "COS-mod": "+1",
+        "COS-save": "",
+        "INT-score": "10",
+        "INT-mod": "0",
+        "INT-save": "",
+        "SAG-score": "10",
+        "SAG-mod": "0",
+        "SAG-save": "",
+        "CAR-score": "10",
+        "CAR-mod": "0",
+        "CAR-save": "",
+        "skills": "",
+        "senses": "Percezione Passiva 10",
+        "traits": "",
+        "actions": "**2 Scimitarra:** +5 TxC, 1,5 m, 2d4+3 taglienti (8)\n**OPPURE 2 Balestra:** +5 TxC, 24/96 m, 2d6+3 perf. (10)\n**Al posto di 1 attacco, una a scelta:**\n**Spallata:** 1,5 m, TS FOR CD 12 o spinto di 1,5 m.\n**Rampino:** 6 m, TS FOR CD 12 o tirato di 3 m verso il bandito.",
+        "loot": "2d6 **Monete d'oro** \n10% (1/10) possibilità di gemstone da 10 mo",
+        "creatureType": "Umanoide Medio",
+        "alignment": "",
+        "challenge": "2"
       }
     }
   ]

@@ -1,7 +1,7 @@
 {
   "nome": "Trischio",
   "simpleCard": true,
-  "immagine": "./assets/personaggi/Extra NPC/Trischio.png",
+  "immagine": "./media/sito/personaggi/npc/Trischio.png",
   "sottotitolo": "Gatto di Skinner",
   "missionIds": [
     "caccia-al-cacciatore"

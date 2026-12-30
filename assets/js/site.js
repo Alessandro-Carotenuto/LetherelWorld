@@ -2,11 +2,12 @@ const { escapeHtml, fetchJson, loadJson } = window.LetherelShared;
 const { collect: collectCharacterMissions, assignmentIds: characterMissionIds } = window.LetherelCharacterMissions;
 const { ContentCatalog, isVisible, isItemPreset, itemPresetData } = window.LetherelContent;
 const interactiveMap = window.LetherelInteractiveMap;
+const playerDirectory = window.LetherelPlayerDirectory;
 const contentCatalog = new ContentCatalog(path => fetchJson("./" + path));
 const districts=["Distretto Rovere","Distretto Avorio","Distretto Berillo","Distretto Corniola","Distretto del Destino","Distretto delle Evocazioni","Distretto di Ferro","Distretto delle Giostre","Distretto Hex","Distretto Idra","Distretto Jinn","Distretto di Kalite","Distretto Lapislazzuli","Distretto del Marmo","Distretto delle Nymphae","Distretto d'Oro","Distretto di Platino","Distretto di Quarzo","Distretto Serrato","Distretto delle Tombe","Distretto Unicorno","Distretto di Vetro","Distretto dei Warlock","Distretto Xanto","Distretto Yucca","Distretto Zaffiro"];
 let roster={};
 let rosterReady=false;
-let calendarData={title:"Calendario",intro:[],currentLabel:"Tempo attuale",timeline:[]};let infoData={title:"Regole aggiuntive",sections:[]};let cassaItems=[];let adventureData={district:"Distretto Rovere",title:"Avventure",adventures:[]};
+let calendarData={title:"Calendario",intro:[],currentLabel:"Tempo attuale",timeline:[]};let playerProfiles=[];let playerProfileAnchors=new Map();let cassaItems=[];let adventureData={district:"Distretto Rovere",title:"Avventure",adventures:[]};
 const houses=window.casateContent||[];
 const games=[
  {name:"SCUDI",about:"Gioco di agilità, destrezza, equilibrio e a volte, favoritismi. Quando SCUDI viene chiamato, tutti rispondono.",rules:[["Giocatori","Tipicamente 10 o 16. Minimo 8: 2 contendenti, gli altri reggono gli scudi."],["Avanzare","Si dichiara quanti scudi attraversare. Ogni passo richiede un tiro di Acrobazia."],["Equilibrio","Si può rinunciare ad avanzare per recuperare equilibrio."]]},{name:"OCCHIELLO",about:"Un anello solido di legno viene tirato davanti al bersaglio. L'altro giocatore deve colpire attraverso l'occhiello.",rules:[["Tiro","L'occhiello viene lanciato davanti al bersaglio."],["Arma","Il tiratore non inizia preparato: deve impugnare l'arma quando parte il tiro."],["Bersaglio","Un tiro oltre il 25 può colpire e rompere l'occhiello."]]},{name:"POLLOSAURO",about:"Competizione a chi mangia più pollo e patate.",rules:[["Round","A ogni round si mangia o si beve."],["Confronto","I tiri dei partecipanti sono contrapposti."],["Vittoria","Vince chi mangia di più senza cedere."]]},{name:"STECCHIZZI",about:"Gioco di destrezza con stecchini.",rules:[]},{name:"25",about:"Ogni giocatore prova ad avvicinarsi a 25 senza superarlo.",rules:[["Partenza","2d12."],["Turno","Aggiungi 1d12 o fermati."],["Oltre 25","La mano è persa."]]}
@@ -22,9 +23,9 @@ const pages={
  calendario:{label:"Calendario",render:()=>window.LetherelSitePages.renderCalendarPage(calendarData, adventureData)},
  regno:{label:"Storia di Letherel",render:()=>`<article class="world-copy world-map-page">${window.regnoContent||""}</article>`},
  luoghi:{label:"Luoghi del mondo",render:()=>window.LetherelSitePages.renderPlacesPage(places)},
- avventure:{label:"Avventure",render:()=>window.LetherelSitePages.renderAdventurePage(adventureData, adventureParticipantHref)},
+ avventure:{label:"Avventure",render:()=>window.LetherelSitePages.renderAdventurePage(adventureData, adventureParticipantHref, adventurePlayerHref)},
  ost:{label:"OST",render:adventure=>window.LetherelSitePages.renderSoundtrackPage(adventure)},
-  info:{label:"Info",render:()=>window.LetherelSitePages.renderInfoPage(infoData)},
+  players:{label:"Players",render:renderPlayerDirectory},
   casate:{label:"Casate",render:()=>`<section class="page-intro houses-intro"><div class="eyebrow">Regno di Letherel</div><h1 class="page-title">Casate</h1><p class="page-lede">Nel Regno di Letherel, il potere si articola attraverso un sistema di aree di influenza anziché territori rigidamente definiti. Sulle mappe sono segnate le aree di influenza approssimative delle casate maggiori. Le casate esercitano la loro autorità attraverso una rete di relazioni economiche, militari e politiche: le casate nobili mantengono il proprio status attraverso ricchezza e prestigio storico; quelle importanti derivano il potere dal controllo di risorse chiave e dalla forza militare; le casate minori mantengono autonomia locale pur necessitando della protezione di casate più potenti. Le altre famiglie offrono servizi e tributi alle casate maggiori in cambio di protezione e giurano loro fedeltà.</p><p class="page-lede">L'amministrazione è stratificata: le città conservano consigli locali mentre le casate dominanti nominano rappresentanti per la supervisione e la raccolta dei tributi. I Whiteflower fungono da banca centrale informale e a volte aiutano a mediare dispute tra territori. Questo sistema dinamico permette cambiamenti nei rapporti di potere: casate un tempo potenti possono decadere, mentre altre possono ascendere attraverso commercio, alleanze o controllo di risorse strategiche come il Syrum. Il potere deriva più dalla capacità di esercitare influenza che dal controllo diretto del territorio.</p><p class="page-lede">Ogni casata discende, e in qualche misura ancora è, da una grande famiglia o da gruppi di famiglie: esiste quindi un nucleo familiare con un lignaggio principale, che può essere umano, tiefling, elfico e così via. Membri di casate vassalle possono entrare formalmente in una casata assumendone il cognome attraverso matrimoni o, in casi peculiari, per un vassallaggio storico tramandato da generazioni.</p></section><div class="house-grid">${houses.map((house,i)=>`<article class="house ${house.rank==='Nobile'?'house-noble':house.rank==='Importante'?'house-important':house.rank==='Casata minore'?'house-minor':''} ${['Jart','Rilva','Vendril'].includes(house.name)?'house-declined':''}" id="${houseAnchor(house.name)}"><img src="${window.siteImages.casate[i]}" alt=""><div class="house-copy"><strong>${house.name}</strong><small>${house.rank} · ${house.race}</small><p>${house.text}</p></div></article>`).join("")}</div>`}
 };
 function cassaText(value){return escapeHtml(String(value||"")).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");}
@@ -33,7 +34,7 @@ function cassaCost(value){const raw=String(value??"").trim();if(!raw)return"";co
 let cassaFrameTemplate="";
 const CASSA_BASE_SATURATION=.66;
 function cassaAccentColor(color){const source=color.toLocaleLowerCase("it")==="#a92e35"?"#b77479":color,red=parseInt(source.slice(1,3),16)/255,green=parseInt(source.slice(3,5),16)/255,blue=parseInt(source.slice(5,7),16)/255,max=Math.max(red,green,blue),min=Math.min(red,green,blue),delta=max-min,lightness=(max+min)/2;if(!delta)return source;let hue=0;if(max===red)hue=60*(((green-blue)/delta)%6);else if(max===green)hue=60*((blue-red)/delta+2);else hue=60*((red-green)/delta+4);if(hue<0)hue+=360;const chroma=(1-Math.abs(2*lightness-1))*CASSA_BASE_SATURATION,x=chroma*(1-Math.abs((hue/60)%2-1)),match=lightness-chroma/2,values=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];return `#${values.map(value=>Math.round((value+match)*255).toString(16).padStart(2,"0")).join("")}`;}
-function cassaFrameStyle(color,originalColor=color){if(!cassaFrameTemplate)return"url(\"./assets/card-frame.svg\")";const opacity=originalColor.toLocaleLowerCase("it")==="#a92e35"?"0.53":"1",svg=cassaFrameTemplate.replace(/#d9bf78/gi,color).replace(/#CASSA_ACCENT/g,color).replace(/<g stroke=/,`<g opacity="${opacity}" stroke=`);return `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;}
+function cassaFrameStyle(color,originalColor=color){if(!cassaFrameTemplate)return"url(\"./media/sito/interfaccia/card-frame.svg\")";const opacity=originalColor.toLocaleLowerCase("it")==="#a92e35"?"0.53":"1",svg=cassaFrameTemplate.replace(/#d9bf78/gi,color).replace(/#CASSA_ACCENT/g,color).replace(/<g stroke=/,`<g opacity="${opacity}" stroke=`);return `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;}
 function renderCassaItem(item, { showOwner = true, useSiteFrame = false } = {}) {
   const data = item.data || {};
   const resource = data.type === "risorsa";
@@ -117,6 +118,23 @@ function renderRovereRoster(root) {
 }
 const playerCardsByFile = new Map();
 
+function renderPlayerDirectory() {
+  const entries = [...playerCardsByFile].map(([file, data]) => ({ file, data }));
+  return playerDirectory.render(playerDirectory.collect(playerProfiles, entries, adventureData), rovereCharacterHref, playerProfileAnchors);
+}
+
+function adventurePlayerHref(name) {
+  const anchor = playerProfileAnchors.get(playerDirectory.nameKey(name));
+  return anchor ? `#players/${encodeURIComponent(anchor)}` : "";
+}
+
+function rovereCharacterHref(player) {
+  if (!isVisible(player)) return "";
+  const key = playerNameKey(player.nome);
+  const rosterName = Object.values(roster).flat().find(name => playerNameKey(name) === key);
+  return rosterName ? `#rovere/${encodeURIComponent(characterAnchor(rosterName))}` : "";
+}
+
 async function loadPlayerCardData() {
   try {
     const { entries } = await contentCatalog.characters();
@@ -131,19 +149,16 @@ async function loadPlayerCardData() {
 }
 
 function adventureParticipantHref(file, adventureId) {
-  if (!window.roverePlayerCards) return null;
   const player = playerCardsByFile.get(file);
-  if (!isVisible(player)) return null;
-  if (!player) return "";
+  if (!player || !isVisible(player)) return "";
   const assigned = characterMissionIds(player);
   const visible = collectCharacterMissions(adventureData).filter(mission =>
     mission.showInMissionCharacters && assigned.includes(mission.id)
   );
   const missionUrl = id => `#personaggi/${encodeURIComponent(missionCharacterAnchor(id, player.nome))}`;
   if (visible.some(mission => mission.id === adventureId)) return missionUrl(adventureId);
-  const key = playerNameKey(player.nome);
-  const rosterName = Object.values(roster).flat().find(name => playerNameKey(name) === key);
-  if (rosterName) return `#rovere/${encodeURIComponent(characterAnchor(rosterName))}`;
+  const rovereLink = rovereCharacterHref(player);
+  if (rovereLink) return rovereLink;
   if (visible.length) return missionUrl(visible[0].id);
   const place = places.find(entry => !Object.hasOwn(pages, entry.id) && Array.isArray(entry.characters) && entry.characters.includes(file));
   return place ? `#${encodeURIComponent(place.id)}/${encodeURIComponent(characterAnchor(player.nome))}` : "";
@@ -194,8 +209,15 @@ async function loadRosterData() {
 }
 async function loadCalendarData(){calendarData=await loadJson("./assets/data/calendario.json",{context:"calendario",resource:"Calendario",validate:data=>!!data&&typeof data==="object"&&Array.isArray(data.timeline),invalidMessage:"Il JSON del calendario non contiene gli elementi della timeline.",fallback:{currentLabel:"Tempo attuale",timeline:[]}});}
 
-async function loadInfoData(){infoData=await loadJson("./assets/data/info.json",{context:"info",resource:"Info",validate:data=>!!data&&typeof data.title==="string"&&Array.isArray(data.sections),invalidMessage:"Il JSON di Info non contiene titolo e sottosezioni.",fallback:{title:"Regole aggiuntive",sections:[]}});}
-async function loadCassaData(){const data=await loadJson("./assets/data/cassa.json",{context:"cassa",resource:"Cassa",validate:data=>!!data&&Array.isArray(data.items),invalidMessage:"Il JSON della Cassa non contiene l’elenco degli oggetti.",fallback:null});cassaItems=(data?.items||[]).filter(item=>item&&typeof item.data==="object"&&!Array.isArray(item.data));try{const frameResponse=await fetch("./assets/cassa-card-frame.svg");if(frameResponse.ok)cassaFrameTemplate=await frameResponse.text();}catch{cassaFrameTemplate="";}}
+async function loadPlayerProfiles() {
+  const data = await loadJson("./assets/data/players.json", {
+    context: "players", resource: "Players", validate: value => Array.isArray(value?.players),
+    invalidMessage: "Il JSON dei Players non contiene i profili.", fallback: { players: [] }
+  });
+  playerProfiles = data.players;
+  playerProfileAnchors = playerDirectory.profileAnchors(playerProfiles);
+}
+async function loadCassaData(){const data=await loadJson("./assets/data/cassa.json",{context:"cassa",resource:"Cassa",validate:data=>!!data&&Array.isArray(data.items),invalidMessage:"Il JSON della Cassa non contiene l’elenco degli oggetti.",fallback:null});cassaItems=(data?.items||[]).filter(item=>item&&typeof item.data==="object"&&!Array.isArray(item.data));try{const frameResponse=await fetch("./media/sito/interfaccia/cassa-card-frame.svg");if(frameResponse.ok)cassaFrameTemplate=await frameResponse.text();}catch{cassaFrameTemplate="";}}
 let places = [];
 const placesById = new Map();
 let atlasPromise;
@@ -364,14 +386,14 @@ function decorateConfraternity() {
   const image = window.siteImages.inline?.regnoFondazione;
   const art = document.createElement("img");
   art.className = "confraternity-foundation-art";
-  art.src = image?.src || "./assets/regno/regno-fondazione-confraternita.png";
+  art.src = image?.src || "./media/sito/regno/regno-fondazione-confraternita.png";
   art.alt = image?.alt || "La fondazione della Confraternita tra le rovine.";
   art.loading = "lazy";
   origins.after(art);
 
   const crest = document.createElement("img");
   crest.className = "confraternity-current-crest";
-  crest.src = "./assets/salvati/Confraternita.png";
+  crest.src = "./media/sito/regno/stemmi/Confraternita.png";
   crest.alt = "Stemma della Confraternita";
   location.before(crest);
 }
@@ -435,6 +457,10 @@ async function render() {
   const isCurrent = () => revision === rovereRenderRevision;
   previousRoute = location.hash.slice(1);
   const { page: hash, anchor } = parseRoute();
+  if (hash === "players") {
+    await ensurePlayerCardData();
+    if (!isCurrent()) return;
+  }
   const soundtrackAdventure = hash === "ost" ? adventureData.adventures.find(adventure =>
     adventure?.id === anchor && isVisible(adventure) && Array.isArray(adventure.soundtrack)) : undefined;
   const place = Object.hasOwn(pages, hash) ? null : placesById.get(hash);
@@ -504,7 +530,7 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeAudioPopups();
 });
 window.addEventListener("DOMContentLoaded", async () => {
-  await Promise.all([loadRosterData(), loadCalendarData(), loadInfoData(), loadCassaData(), loadAdventuresData(), loadPlacesData()]);
+  await Promise.all([loadRosterData(), loadCalendarData(), loadPlayerProfiles(), loadCassaData(), loadAdventuresData(), loadPlacesData()]);
   rosterReady = true;
   initRovereMenu();
   render();

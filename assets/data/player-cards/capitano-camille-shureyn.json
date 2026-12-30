@@ -1,7 +1,7 @@
 {
   "simpleCard": true,
   "nome": "Capitano Camille Shureyn",
-  "immagine": "./assets/personaggi/Extra NPC/Pirates/Capitano Camille Shureyn.png",
+  "immagine": "./media/sito/personaggi/npc/pirati/Capitano Camille Shureyn.png",
   "missionIds": [
     "il-drago-barbarossa"
   ],

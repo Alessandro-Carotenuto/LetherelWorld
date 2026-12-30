@@ -7,10 +7,10 @@
   "descrizione": [
     "Conosciuta come \" Trix \", unisce un'educazione nobile a un temperamento vivace e intraprendente. Impossibile sottometterla, sa guadagnarsi il rispetto in qualsiasi circostanza. Ha stretto un forte legame con Vin , Mally e Jaeger ."
   ],
-  "immagine": "./assets/personaggi/Trixie-Sewerly.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Trixie-Sewerly.png",
   "imprese": [],
   "song": {
     "titolo": "FOLKSTONE - Anna",
-    "file": "./assets/audio/trixie-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/trixie-mood-song.mp3"
   }
 }

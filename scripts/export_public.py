@@ -4,15 +4,22 @@ import json
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
-from urllib.parse import unquote
+from urllib.parse import quote, unquote, urlsplit
+from check_media import check_media, iter_media_references
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path("assets/data")
 CARDS = DATA / "player-cards"
 PRESETS = Path("local-admin/schede-stampabili.json")
-PUBLIC_DIRECTORIES = ("assets", "mapmaker", "battlemap-printer", "token-maker")
+SITE_MEDIA = Path("media/sito")
+PLACES_MEDIA = Path("media/luoghi")
+MUSIC = Path("media/libreria-locale/musica")
+PUBLIC_MUSIC = Path("media/musica")
+SHARED_MUSIC = ("ost", "Personal Mood Themes")
+PUBLIC_DIRECTORIES = ("assets", "mapmaker", "battlemap-printer", "token-maker", SITE_MEDIA)
 AUDIO_EXTENSIONS = {".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac", ".opus", ".webm"}
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif", ".bmp", ".ico"}
 
 
 def read_json(relative):
@@ -25,16 +32,35 @@ def write_json(destination, relative, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def export_soundtrack_files(destination, adventure):
-    for track in adventure.get("soundtrack") or []:
-        reference = track["file"]
-        relative = Path(unquote(reference))
+def export_music_file(destination, reference):
+    relative = Path(unquote(reference))
+    source = (ROOT / relative).resolve()
+    if (not reference.startswith("./") or relative.anchor or ".." in relative.parts
+            or not source.is_relative_to(ROOT) or relative.suffix.lower() not in AUDIO_EXTENSIONS
+            or not any(relative.is_relative_to(MUSIC / folder)
+                       and source.is_relative_to((ROOT / MUSIC / folder).resolve()) for folder in SHARED_MUSIC)):
+        raise ValueError(f"Percorso musica non valido: {reference!r}")
+    if not source.is_file():
+        raise FileNotFoundError(f"Brano assente nel progetto: {reference}")
+
+    relative = PUBLIC_MUSIC / relative.relative_to(MUSIC)
+    target = destination / relative
+    if not target.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    return "./" + quote(relative.as_posix())
+
+
+def export_place_images(destination):
+    for document, reference in iter_media_references(destination):
+        relative = Path(unquote(urlsplit(reference).path))
+        if not relative.is_relative_to(PLACES_MEDIA):
+            continue
         source = (ROOT / relative).resolve()
-        if (not reference.startswith("./") or relative.anchor or ".." in relative.parts
-                or not source.is_relative_to(ROOT) or relative.suffix.lower() not in AUDIO_EXTENSIONS):
-            raise ValueError(f"Percorso audio OST non valido: {reference!r}")
-        if not source.is_file():
-            raise FileNotFoundError(f"File audio OST assente nel progetto: {reference}")
+        if (".." in relative.parts or relative.suffix.lower() not in IMAGE_EXTENSIONS
+                or not source.is_relative_to(ROOT / PLACES_MEDIA) or not source.is_file()):
+            raise ValueError(f"Immagine del luogo non valida in {document.relative_to(destination)}: {reference!r}")
+
         target = destination / relative
         if not target.is_file():
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -48,40 +74,61 @@ def export_data(destination):
         board.pop("currentMissionId", None)
     write_json(destination, DATA / "bacheca.json", board)
 
-    hidden_files, hidden_names, public_names, public_files = set(), set(), set(), []
+    register = read_json(DATA / "avventure.json")
+    hidden_adventures = {adventure["id"] for adventure in register["adventures"] if adventure.get("visible") is False}
+    public_adventure_ids = {adventure["id"] for adventure in register["adventures"]} - hidden_adventures
+
+    unavailable_files, hidden_names, public_names, exported_files = set(), set(), set(), []
     for filename in read_json(CARDS / "index.json"):
         if not isinstance(filename, str) or filename != Path(filename).name or "/" in filename or "\\" in filename:
             raise ValueError(f"Nome scheda non valido: {filename!r}")
-        sheet = read_json(CARDS / filename)
+        try:
+            sheet = read_json(CARDS / filename)
+        except FileNotFoundError:
+            unavailable_files.add(filename)
+            continue
         if sheet.get("visible") is False:
-            hidden_files.add(filename)
+            unavailable_files.add(filename)
             hidden_names.add(sheet["nome"].casefold())
+            player_name = sheet.get("playerName")
+            if (sheet.get("characterType") != "PG" or sheet.get("showInPlayersWhenHidden") is not True
+                    or not isinstance(player_name, str) or not player_name.strip()):
+                continue
+            mission_ids = sheet.get("missionIds")
+            fields = ("nome", "playerName", "characterType", "visible", "showInPlayersWhenHidden", "ALive",
+                      "headshot", "immagine", "razza", "classe")
+            sheet = {field: sheet[field] for field in fields if field in sheet}
+            if isinstance(mission_ids, list):
+                sheet["missionIds"] = [mission_id for mission_id in mission_ids
+                                       if isinstance(mission_id, str) and mission_id in public_adventure_ids]
         else:
-            public_files.append(filename)
             public_names.add(sheet["nome"].casefold())
-            write_json(destination, CARDS / filename, sheet)
+            song = sheet.get("song") or {}
+            if (song.get("file") or "").startswith(f"./{MUSIC.as_posix()}/"):
+                song["file"] = export_music_file(destination, song["file"])
+        write_json(destination, CARDS / filename, sheet)
+        exported_files.append(filename)
     hidden_names -= public_names
-    write_json(destination, CARDS / "index.json", public_files)
+    write_json(destination, CARDS / "index.json", exported_files)
     roster = read_json(CARDS / "roster.json")
     write_json(destination, CARDS / "roster.json", {
         rank: [name for name in names if name.casefold() not in hidden_names]
         for rank, names in roster.items()
     })
 
-    register = read_json(DATA / "avventure.json")
-    hidden_adventures = {adventure["id"] for adventure in register["adventures"] if adventure.get("visible") is False}
+    exported_refs = set(exported_files)
     adventures = []
     for adventure in register["adventures"]:
         if adventure["id"] in hidden_adventures:
             continue
         if isinstance(adventure.get("participants"), list):
-            adventure["participants"] = [
-                person for person in adventure["participants"]
-                if not isinstance(person, dict) or person.get("characterRef") not in hidden_files
-            ]
+            for person in adventure["participants"]:
+                if isinstance(person, dict) and person.get("characterRef") not in exported_refs:
+                    person.pop("characterRef", None)
         if isinstance(adventure.get("npcOrder"), list):
             adventure["npcOrder"] = [name for name in adventure["npcOrder"] if name.casefold() not in hidden_names]
-        export_soundtrack_files(destination, adventure)
+        for track in adventure.get("soundtrack") or []:
+            track["file"] = export_music_file(destination, track["file"])
         adventures.append(adventure)
     write_json(destination, DATA / "avventure.json", {**register, "adventures": adventures})
 
@@ -94,11 +141,10 @@ def export_data(destination):
     write_json(destination, DATA / "calendario.json", calendar)
 
     places = read_json(DATA / "luoghi.json")
-    public_adventure_ids = {adventure["id"] for adventure in adventures}
     preset_ids = set()
     for place in places["places"]:
         if isinstance(place.get("characters"), list):
-            place["characters"] = [name for name in place["characters"] if name not in hidden_files]
+            place["characters"] = [name for name in place["characters"] if name not in unavailable_files]
         if isinstance(place.get("adventureIds"), list):
             place["adventureIds"] = [
                 adventure_id for adventure_id in place["adventureIds"]
@@ -118,7 +164,7 @@ def export_data(destination):
         ]})
 
 
-def build(destination):
+def build(destination, webp=False):
     if any(destination.is_relative_to(ROOT / directory) for directory in PUBLIC_DIRECTORIES):
         raise ValueError("Scegli una destinazione fuori dalle cartelle da pubblicare.")
     if destination.exists():
@@ -127,7 +173,7 @@ def build(destination):
     def ignore(directory, names):
         relative = Path(directory).relative_to(ROOT)
         if relative == DATA:
-            return {"player-cards", "avventure.json", "bacheca.json", "calendario.json", "luoghi.json"}
+            return {"player-cards", "avventure.json", "bacheca.json", "calendario.json", "luoghi.json", "info.json"}
         if relative == Path("mapmaker"):
             return {"verification"}
         return set()
@@ -136,11 +182,18 @@ def build(destination):
     with TemporaryDirectory(dir=destination.parent) as temporary:
         stage = Path(temporary) / "site"
         stage.mkdir()
+        (stage / SITE_MEDIA.parent).mkdir()
         for directory in PUBLIC_DIRECTORIES:
             shutil.copytree(ROOT / directory, stage / directory, ignore=ignore)
         shutil.copy2(ROOT / "index.html", stage / "index.html")
         (stage / ".nojekyll").touch()
         export_data(stage)
+        export_place_images(stage)
+        if webp:
+            from export_webp import optimize_images
+
+            print(f"{optimize_images(stage, SITE_MEDIA, PLACES_MEDIA)} immagini ottimizzate in WebP.")
+        check_media(stage)
         if destination.exists():
             raise FileExistsError(destination)
         stage.rename(destination)
@@ -149,5 +202,6 @@ def build(destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--webp", action="store_true", help="Ottimizza le immagini della copia pubblica con Pillow.")
     args = parser.parse_args()
-    build(args.destination.resolve())
+    build(args.destination.resolve(), webp=args.webp)

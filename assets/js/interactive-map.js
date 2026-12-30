@@ -2,7 +2,7 @@
   const { symbols, svgElement, createSymbol } = window.LetherelMapMarker;
   const { presetStates } = window.LETHEREL_MAPMAKER_PRESET;
   const dataPath = "assets/data/mappa-interattiva.json";
-  const imagePath = "assets/regno/mappa-casate-26-11-no-places.png";
+  const imagePath = "media/sito/regno/mappa-casate-26-11-no-places.png";
   const blank = () => ({ markersVisible: true, markers: [] });
   const positioned = marker => Number.isFinite(marker.x) && Number.isFinite(marker.y);
   const slug = value => String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
@@ -135,8 +135,8 @@
 
     const types = document.createElement("div");
     types.className = "atlas-type-filters";
-    const typeLabels = { mountains: "Montagne", forest: "Foreste", city: "Città" };
-    const activeTypes = new Set(Object.keys(typeLabels));
+    const typeOrder = new Set(["mountains", "forest", ...Object.keys(symbols)]);
+    const activeTypes = new Set(typeOrder);
 
     function update() {
       const markers = data.markers.filter(marker =>
@@ -145,13 +145,14 @@
       render({ ...data, markers });
     }
 
-    for (const [type, name] of Object.entries(typeLabels)) {
+    for (const type of typeOrder) {
+      const { label, filterLabel = label } = symbols[type];
       const button = document.createElement("button");
       button.type = "button";
       button.setAttribute("aria-pressed", "true");
       const icon = svgElement("svg", { viewBox: "-24 -24 48 48", "aria-hidden": "true" });
       icon.append(createSymbol(type));
-      button.append(icon, document.createTextNode(name));
+      button.append(icon, document.createTextNode(filterLabel));
       button.addEventListener("click", () => {
         const enable = !activeTypes.has(type);
         if (enable) activeTypes.add(type);

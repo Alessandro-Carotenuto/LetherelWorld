@@ -7,10 +7,10 @@
   "descrizione": [
     "Alto quasi tre metri e con una stazza imponente, Molten Maximus è probabilmente il ladro più vistoso della storia. Eppure, nessuno sa come faccia, riesce sempre a farla franca. Sorprendentemente agile per un minotauro, ha un debole per i dolci e per le scommesse impossibili"
   ],
-  "immagine": "./assets/personaggi/Molten-Maximus.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Molten-Maximus.png",
   "imprese": [],
   "song": {
     "titolo": "bits & hits - Rogue (lofi version (slowed + reverb))",
-    "file": "./assets/audio/molten-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/molten-mood-song.mp3"
   }
 }

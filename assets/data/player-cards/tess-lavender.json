@@ -7,10 +7,10 @@
   "descrizione": [
     "Fratello di Pam , Tess è ritenuto il più serio e uno dei più capaci confratelli del suo rango, con una probabile promozione all'orizzonte. La sua serietà lo rende spesso bersaglio degli scherzi di Vin ."
   ],
-  "immagine": "./assets/personaggi/Tess-Lavender.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Tess-Lavender.png",
   "imprese": [],
   "song": {
     "titolo": "Death Note - Yotsuba Group EXTENDED",
-    "file": "./assets/audio/tess-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/tess-mood-song.mp3"
   }
 }

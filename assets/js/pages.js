@@ -3,31 +3,6 @@
 
   const { isVisible, showsMissionCharacters } = window.LetherelContent;
 
-  function renderInfoPage(data) {
-    const sections = Array.isArray(data.sections) ? data.sections : [];
-    const contentMarkup = sections.map(section => {
-      const subtitle = String(section?.subtitle || "").trim();
-      const paragraphs = String(section?.paragraph || "").split(/\r?\n\s*\r?\n/).map(text => text.trim()).filter(Boolean);
-      const paragraphMarkup = paragraphs.map(text => `<p>${escapeHtml(text)}</p>`).join("");
-      const items = (Array.isArray(section?.list) ? section.list : []).map(item => {
-        const text = String(typeof item === "string" ? item : item?.text || "").trim();
-        if (!text) return "";
-
-        const rawHref = String(typeof item === "object" ? item?.href || "" : "").trim();
-        const href = /^(https?:\/\/|\.{1,2}\/|\/|#)/i.test(rawHref) ? rawHref : "";
-        const external = /^https?:\/\//i.test(href);
-        const label = escapeHtml(text);
-        return `<li>${href ? `<a href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>` : label}</li>`;
-      }).join("");
-      const listMarkup = items ? `<ul class="info-list">${items}</ul>` : "";
-
-      if (!subtitle && !paragraphMarkup && !listMarkup) return "";
-      return `<section class="info-subsection">${subtitle ? `<h3>${escapeHtml(subtitle)}</h3>` : ""}${paragraphMarkup}${listMarkup}</section>`;
-    }).join("");
-
-    return `<section class="page-intro"><div class="eyebrow">Regole del tavolo</div><h1 class="page-title">Info</h1><p class="page-lede">Regole e informazioni concordate per la campagna.</p></section><section class="info-section"><h2>${escapeHtml(String(data.title || "Regole aggiuntive"))}</h2>${contentMarkup || "<p>Le informazioni non sono disponibili.</p>"}</section>`;
-  }
-
   function renderCalendarPage(data, adventureData) {
     const entries = (data.timeline || []).filter(item => item?.marker === "diamond" || item?.marker === "link");
     const adventureNames = new Map((adventureData?.adventures || []).filter(Boolean)
@@ -82,7 +57,7 @@
   const adventureAnchor = id => `avventura-${id}`;
   const soundtrackTitle = adventure => adventure ? `OST: ${adventure.title}` : "OST";
 
-  function renderAdventurePage(data, participantHref = () => "") {
+  function renderAdventurePage(data, participantHref = () => "", playerHref = () => "") {
     const entries = Array.isArray(data.adventures) ? data.adventures.filter(adventure => adventure && isVisible(adventure)) : [];
     const cards = entries.map(adventure => {
       const artwork = adventure.artwork || {};
@@ -97,9 +72,8 @@
             const name = escapeHtml(person.name);
             const label = person.inactive ? `<s>${name}</s>` : name;
             const href = person.characterRef ? participantHref(person.characterRef, adventure.id) : "";
-            if (href === null) return "";
             return href ? `<a class="adventure-participant-link" href="${escapeHtml(href)}">${label}</a>` : label;
-          }).filter(Boolean);
+          });
         return names.length ? `<li><strong>${group}:</strong> ${names.join(", ")}</li>` : "";
       }).filter(Boolean);
       const participantsMarkup = participantLines.length ? `<h3>Partecipanti:</h3><ul>${participantLines.join("")}</ul>` : "";
@@ -112,8 +86,13 @@
       const actions = soundtrackLink || npcLink
         ? `<div class="adventure-npc-action">${soundtrackLink}${npcLink}</div>` : "";
       const detail = (label, value) => String(value ?? "").trim() ? `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>` : "";
-      const players = Array.isArray(adventure.players) ? adventure.players.filter(Boolean) : [];
-      const playersMarkup = players.length ? `<div class="adventure-players"><strong>Giocatori</strong><span>${players.map(escapeHtml).join(", ")}</span></div>` : "";
+      const players = Array.isArray(adventure.players) ? adventure.players
+        .filter(name => typeof name === "string" && name.trim()).map(name => {
+          const href = playerHref(name);
+          const label = escapeHtml(name);
+          return href ? `<a class="adventure-player-link" href="${escapeHtml(href)}">${label}</a>` : label;
+        }) : [];
+      const playersMarkup = players.length ? `<div class="adventure-players"><strong>Giocatori</strong><span>${players.join(", ")}</span></div>` : "";
 
       const anchor = typeof adventure.id === "string" && adventure.id.trim()
         ? ` id="${escapeHtml(adventureAnchor(adventure.id))}"`
@@ -209,5 +188,5 @@
     </article>`;
   }
 
-  window.LetherelSitePages = { renderInfoPage, renderCalendarPage, renderAdventurePage, renderSoundtrackPage, soundtrackTitle, renderPlacesPage, renderPlacePage };
+  window.LetherelSitePages = { renderCalendarPage, renderAdventurePage, renderSoundtrackPage, soundtrackTitle, renderPlacesPage, renderPlacePage };
 })();

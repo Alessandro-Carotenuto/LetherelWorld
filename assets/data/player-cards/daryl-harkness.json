@@ -1,7 +1,7 @@
 {
   "simpleCard": true,
   "nome": "Daryl Harkness",
-  "immagine": "./assets/personaggi/Extra NPC/Pirates/Daryl Harkness.png",
+  "immagine": "./media/sito/personaggi/npc/pirati/Daryl Harkness.png",
   "missionIds": [
     "il-drago-barbarossa"
   ],

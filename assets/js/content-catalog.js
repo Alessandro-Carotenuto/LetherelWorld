@@ -2,6 +2,7 @@
   const documents = {
     characters: { path: "assets/data/player-cards/index.json", validate: Array.isArray },
     roster: { path: "assets/data/player-cards/roster.json", validate: value => value && typeof value === "object" && !Array.isArray(value) },
+    playerProfiles: { path: "assets/data/players.json", validate: value => Array.isArray(value?.players) },
     adventures: { path: "assets/data/avventure.json", validate: value => Array.isArray(value?.adventures) },
     places: { path: "assets/data/luoghi.json", validate: value => Array.isArray(value?.places) },
     presets: { path: "local-admin/schede-stampabili.json", validate: value => Array.isArray(value) || Array.isArray(value?.presets) }

@@ -1,4 +1,4 @@
-// Area label positions from assets/Base-Map.json (the clean Letherel map).
+// Area label positions from media/tavolo/mappe/regno/progetti/Base-Map.json.
 window.LETHEREL_MAPMAKER_BASE_LABELS = [
   { stateId: 'base-igglopolt', x: 293.564, y: 474.227, size: 48, rotation: 0 },
   { stateId: 'base-likari', x: 570.109, y: 401.928, size: 34, rotation: 0 },

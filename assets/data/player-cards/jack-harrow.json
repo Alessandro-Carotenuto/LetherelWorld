@@ -7,10 +7,10 @@
   "descrizione": [
     "Fondamentalmente restio a intraprendere missioni, probabilmente ti guarda con disprezzo. Si mormora che perda deliberatamente i suoi incontri nell'arena per denaro. Di tanto in tanto si allena con Irina Allomance ."
   ],
-  "immagine": "./assets/personaggi/Jack-Harrow.png",
+  "immagine": "./media/sito/personaggi/npc/confraternita/Jack-Harrow.png",
   "imprese": [],
   "song": {
     "titolo": "Megalo Box (OST) - Beginning of the Fight",
-    "file": "./assets/audio/jack-mood-song.mp3"
+    "file": "./media/libreria-locale/musica/Personal Mood Themes/jack-mood-song.mp3"
   }
 }
