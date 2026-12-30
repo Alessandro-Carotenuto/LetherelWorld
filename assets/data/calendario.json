@@ -24,8 +24,26 @@
           ]
         }
       ],
-      "current": true,
+      "current": false,
       "description": "Reginaldo, Pai Mei, Rin, Urikalyn e Bossolo arrivano a Nest.\nInizio Missione: **Caccia al Cacciatore**"
+    },
+    {
+      "marker": "link",
+      "text": "In Missione: Caccia al Cacciatore"
+    },
+    {
+      "marker": "diamond",
+      "text": "Martedì 09 della Prima Luna, 271 dr",
+      "sessionGroups": [
+        {
+          "adventureId": "caccia-al-cacciatore",
+          "dates": [
+            "2026-12-29"
+          ]
+        }
+      ],
+      "current": true,
+      "description": "Ritorno a **Nest** insieme ad **Haghen Sewerly**\nFine Missione: **Caccia al Cacciatore**"
     }
   ]
 }

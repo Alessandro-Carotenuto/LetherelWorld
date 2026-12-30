@@ -6,6 +6,6 @@
     "caccia-al-cacciatore"
   ],
   "sottotitolo": "Il Cacciatore Ricercato",
-  "visible": false,
+  "visible": true,
   "characterType": "NPC"
 }
