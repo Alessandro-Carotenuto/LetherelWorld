@@ -11,7 +11,10 @@
   "descrizione": [
     "Di un ramo secondario di un ramo secondario dei Sewerly, Reginaldo è un mago gnomo dalla mascella squadrata e dal vocione inconfondibile. Va matto per gli enigmi e può incaponirsi per ore pur di risolverne uno. Gira per il Regno da dieci anni, su consiglio di un sedicente «psicologo», e trova ancora più semplice decifrare un incantesimo che attaccare bottone."
   ],
-  "immagine": "./media/sito/personaggi/pg/Reginaldo Portrait.jpeg",
+  "immagine": "./media/sito/personaggi/pg/Reginaldo - pupille scure.png",
+  "portraitPositionX": 23,
+  "hasVariant": true,
+  "variantImage": "./media/sito/personaggi/pg/Reginaldo - occhiali da sole.png",
   "imprese": [],
   "song": null
 }

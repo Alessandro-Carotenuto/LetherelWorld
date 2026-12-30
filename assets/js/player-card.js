@@ -54,6 +54,16 @@
       : player.descrizione ? [player.descrizione] : [];
     const achievements = Array.isArray(player.imprese) ? player.imprese : [];
     const image = typeof player.immagine === "string" ? player.immagine.trim().replace(/\\/g, "/") : "";
+    const variantImage = player.characterType === "PG" && player.hasVariant === true
+      && typeof player.variantImage === "string" ? player.variantImage.trim().replace(/\\/g, "/") : "";
+    const hasVariant = Boolean(image && variantImage);
+    const variantClass = hasVariant ? " member-has-variant" : "";
+    const position = player.portraitPositionX;
+    const positionStyle = typeof position === "number" && Number.isFinite(position) && position >= 0 && position <= 100
+      ? ` style="--portrait-position-x:${position}%"` : "";
+    const variantButton = hasVariant
+      ? `<button class="member-variant-toggle" type="button" aria-label="Variante di ${escapeHtml(name)}" aria-pressed="false" title="Mostra variante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 14-1l1 4M19 15a8 8 0 0 1-14 1l-1-4"/></svg></button>`
+      : "";
     const statusClass = player.ALive === false ? " member-dead" : "";
     const playerClass = player.characterType === "PG" ? " member-player" : "";
     const playerName = playerClass ? String(player.playerName ?? "").trim() : "";
@@ -67,23 +77,28 @@
     const imageMarkup = image
       ? `<img class="member-portrait" src="${escapeHtml(image)}" alt="Ritratto di ${escapeHtml(name)}" loading="lazy">`
       : `<i class="image-placeholder" role="img" aria-label="Ritratto non disponibile per ${escapeHtml(name)}"></i>`;
+    const portraitFrame = markup => hasVariant
+      ? `<div class="member-portrait-frame">${markup}${variantButton}</div>` : markup;
     if (player.simpleCard === true) {
       const subtitle = typeof player.sottotitolo === "string" ? player.sottotitolo.trim() : "";
-      return `<article class="member simple-card${layoutClass}${statusClass}${playerClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}">
+      const simpleImage = image
+        ? `<img class="simple-card-portrait" src="${escapeHtml(image)}" alt="Ritratto di ${escapeHtml(name)}" loading="lazy">`
+        : `<i class="image-placeholder" role="img" aria-label="Ritratto non disponibile per ${escapeHtml(name)}"></i>`;
+      return `<article class="member simple-card${layoutClass}${statusClass}${playerClass}${variantClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}"${positionStyle}>
         <header class="simple-card-heading">
           <h3 class="simple-card-name">${escapeHtml(name)}</h3>
           ${subtitle ? `<p class="simple-card-subtitle">${escapeHtml(subtitle)}</p>` : ""}
           ${playerName ? `<p class="simple-card-player">Giocatore: ${escapeHtml(playerName)}</p>` : ""}
         </header>
-        ${image ? `<img class="simple-card-portrait" src="${escapeHtml(image)}" alt="Ritratto di ${escapeHtml(name)}" loading="lazy">` : `<i class="image-placeholder" role="img" aria-label="Ritratto non disponibile per ${escapeHtml(name)}"></i>`}
+        ${portraitFrame(simpleImage)}
       </article>`;
     }
     const achievementMarkup = achievements.length
       ? `<div class="member-achievements"><h4>Imprese</h4><ul>${achievements.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>`
       : "";
 
-    return `<article class="member${layoutClass}${coordinatorClass}${statusClass}${playerClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}">
-      ${imageMarkup}
+    return `<article class="member${layoutClass}${coordinatorClass}${statusClass}${playerClass}${variantClass}" id="${escapeHtml(options.anchor || `personaggio-${slugify(name)}`)}"${positionStyle}>
+      ${portraitFrame(imageMarkup)}
       <div class="member-copy">
         <h3>${escapeHtml(name)}</h3>
         <dl class="member-facts">
@@ -106,14 +121,33 @@
     container.insertAdjacentHTML("beforeend", markup);
     const card = container.lastElementChild;
     const portrait = card.querySelector(".member-portrait, .simple-card-portrait");
+    const toggle = card.querySelector(".member-variant-toggle");
+    let showingVariant = false;
+    function setVariant(show) {
+      showingVariant = show;
+      toggle?.setAttribute("aria-pressed", String(show));
+      if (toggle) toggle.title = show ? "Mostra ritratto normale" : "Mostra variante";
+      if (portrait) {
+        portrait.alt = show ? `Variante di ${player.nome}` : `Ritratto di ${player.nome}`;
+        portrait.src = String(show ? player.variantImage : player.immagine).trim().replace(/\\/g, "/");
+      }
+    }
+    toggle?.addEventListener("click", () => setVariant(!showingVariant));
     if (portrait) {
       portrait.addEventListener("error", () => {
+        if (showingVariant && toggle) {
+          setVariant(false);
+          toggle.disabled = true;
+          toggle.title = "Variante non disponibile";
+          return;
+        }
+        toggle?.remove();
         const placeholder = document.createElement("i");
         placeholder.className = "image-placeholder";
         placeholder.setAttribute("role", "img");
         placeholder.setAttribute("aria-label", `Ritratto non disponibile per ${player.nome}`);
         portrait.replaceWith(placeholder);
-      }, { once: true });
+      });
     }
     return card;
   }

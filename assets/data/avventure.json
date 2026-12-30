@@ -119,6 +119,21 @@
           "titolo": "Them.",
           "file": "./media/libreria-locale/musica/ost/Et Ratio Principalis (CONTROL).mp3",
           "info": "CONTROL OST - Et Ratio Principalis"
+        },
+        {
+          "titolo": "Reasoning",
+          "file": "./media/libreria-locale/musica/Useful tracks/Reasoning.mp3",
+          "info": "Erased OST - Reasoning"
+        },
+        {
+          "titolo": "Theme of Reginald",
+          "file": "./media/libreria-locale/musica/Personal Mood Themes/reginald-mood-song.mp3",
+          "info": "Maran - The Matador"
+        },
+        {
+          "titolo": "Looking for a brawl",
+          "file": "./media/libreria-locale/musica/Useful tracks/Basic Energetic Fight.mp3",
+          "info": "Assassin`s Creed III OST - Fight Club"
         }
       ],
       "subtitle": "",

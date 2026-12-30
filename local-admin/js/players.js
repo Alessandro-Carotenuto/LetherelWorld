@@ -19,6 +19,11 @@
   const characterTypeInput = form.elements.namedItem("characterType");
   const playerNameInput = form.elements.namedItem("playerName");
   const playerNameField = document.getElementById("player-name-field");
+  const variantToggle = form.elements.namedItem("hasVariant");
+  const variantField = document.getElementById("player-has-variant-field");
+  const variantImageField = document.getElementById("player-variant-image-field");
+  const variantImageInput = form.elements.namedItem("variantImage");
+  const portraitPositionInput = form.elements.namedItem("portraitPositionX");
   const classInput = form.elements.namedItem("classe");
   const raceInput = form.elements.namedItem("razza");
   const optionalLabels = form.querySelectorAll("[data-pg-optional]");
@@ -69,6 +74,16 @@
     classInput.required = !isPlayer;
     raceInput.required = !isPlayer;
     optionalLabels.forEach(label => { label.hidden = !isPlayer; });
+    syncVariantFields();
+  }
+
+  function syncVariantFields() {
+    const isPlayer = characterTypeInput.value === "PG";
+    const enabled = isPlayer && variantToggle.checked;
+    variantField.hidden = !isPlayer;
+    variantToggle.disabled = !isPlayer;
+    variantImageField.hidden = !enabled;
+    variantImageInput.disabled = !enabled;
   }
 
   function selectedMissionIds() {
@@ -220,6 +235,10 @@
     form.elements.namedItem("background").value = player.background || "";
     form.elements.namedItem("descrizione").value = (Array.isArray(player.descrizione) ? player.descrizione : [player.descrizione || ""]).join("\n");
     form.elements.namedItem("immagine").value = player.immagine || "";
+    portraitPositionInput.value = player.portraitPositionX ?? "";
+    variantToggle.checked = player.hasVariant === true;
+    variantImageInput.value = player.variantImage || "";
+    syncVariantFields();
     form.elements.namedItem("imprese").value = (Array.isArray(player.imprese) ? player.imprese : []).join("\n");
     form.elements.namedItem("song-titolo").value = player.song?.titolo || "";
     form.elements.namedItem("song-file").value = player.song?.file || "";
@@ -273,9 +292,19 @@
     const simpleCard = simpleCardToggle.checked;
     const nome = String(values.get("nome") || "").trim();
     const immagine = String(values.get("immagine") || "").trim().replace(/\\/g, "/");
+    const positionValue = portraitPositionInput.value.trim();
+    const position = positionValue === "" ? null : Number(positionValue);
+    if (position !== null && (!Number.isFinite(position) || position < 0 || position > 100)) {
+      throw new Error("La posizione del ritratto deve essere compresa tra 0 e 100.");
+    }
+    const portraitPosition = position === null ? {} : { portraitPositionX: position };
     const sottotitolo = fieldValue("sottotitolo");
     const visibility = { visible: visibilityInput.checked, characterType: characterTypeInput.value };
     const isPlayer = visibility.characterType === "PG";
+    const hasVariant = isPlayer && variantToggle.checked;
+    const variantImage = hasVariant ? variantImageInput.value.trim().replace(/\\/g, "/") : "";
+    if (hasVariant && !variantImage) throw new Error("Scegli un'immagine per la variante del PG.");
+    const variant = isPlayer ? { hasVariant, ...(hasVariant ? { variantImage } : {}) } : {};
     const ALive = form.elements.namedItem("ALive").checked;
     const playerName = isPlayer ? playerNameInput.value.trim() : "";
     const headshot = isPlayer && previous?.headshot ? { headshot: previous.headshot } : {};
@@ -287,6 +316,10 @@
       const card = missionIds.length
         ? { ...(previous || { simpleCard: true }), nome, immagine, missionIds }
         : { nome, simpleCard: true, immagine };
+      delete card.hasVariant;
+      delete card.variantImage;
+      delete card.portraitPositionX;
+      Object.assign(card, variant, portraitPosition);
       if (sottotitolo) card.sottotitolo = sottotitolo;
       else delete card.sottotitolo;
       if (playerName) card.playerName = playerName;
@@ -304,6 +337,8 @@
     return {
       nome,
       ...visibility,
+      ...variant,
+      ...portraitPosition,
       ...(playerName ? { playerName } : {}),
       ...headshot,
       ...(showInPlayers ? { showInPlayersWhenHidden: true } : {}),
@@ -461,6 +496,7 @@
     });
     syncPlayerFields();
     simpleCardToggle.addEventListener("change", syncSimpleCardFields);
+    variantToggle.addEventListener("change", syncVariantFields);
     destination.addEventListener("change", () => {
       renderExtraMissions(selectedMissionIds().slice(1));
       syncSimpleCardFields();
