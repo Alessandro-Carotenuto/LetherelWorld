@@ -1,0 +1,7 @@
+[
+  {"card":{"nome":"A","characterType":"PG","playerName":"Anna"},"visible":true,"directory":true,"hiddenProfile":false},
+  {"card":{"nome":"B","characterType":"PG","playerName":"Anna","visible":false},"visible":false,"directory":false,"hiddenProfile":false},
+  {"card":{"nome":"C","characterType":"PG","playerName":"Anna","visible":false,"showInPlayersWhenHidden":true},"visible":false,"directory":true,"hiddenProfile":true},
+  {"card":{"nome":"D","characterType":"NPC","playerName":"Anna","visible":false,"showInPlayersWhenHidden":true},"visible":false,"directory":false,"hiddenProfile":false},
+  {"card":{"nome":"E","characterType":"PG","playerName":" ","visible":false,"showInPlayersWhenHidden":true},"visible":false,"directory":false,"hiddenProfile":false}
+]

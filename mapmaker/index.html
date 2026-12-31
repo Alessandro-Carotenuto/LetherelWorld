@@ -11,16 +11,17 @@
   <script src="../assets/js/map-marker.js?v=20261219-tipi" defer></script>
   <script src="./js/preset.js" defer></script>
   <script src="../assets/js/interactive-map.js?v=20261205-filtri-media-webp-tipi" defer></script>
-  <script src="./assets/territori-base-data.js" defer></script>
-  <script src="./assets/territori-neutral-data.js" defer></script>
   <script src="./js/base-labels.js" defer></script>
   <script src="./js/portals.js" defer></script>
-  <script src="./js/geometry.js?v=20261202-moduli" defer></script>
+  <script src="./js/geometry.js?v=20261230-brush" defer></script>
+  <script src="../assets/js/viewport-geometry.js" defer></script>
   <script src="./js/project-files.js?v=20261202-moduli" defer></script>
   <script src="./js/image-export.js" defer></script>
-  <script src="./js/mapmaker.js?v=20261205-interactive-media-tipi" defer></script>
-  <script src="./js/interactive-viewport.js?v=20261206-zoom-icone" defer></script>
-  <script src="./js/interactive.js?v=20261206-percorsi" defer></script>
+  <script src="./js/territory-engine.js" defer></script>
+  <script src="./js/mapmaker.js?v=20261230-preset-loading" defer></script>
+  <script src="./js/interactive-viewport.js?v=20261230-rework" defer></script>
+  <script src="../assets/js/local-file-write.js" defer></script>
+  <script src="./js/interactive.js?v=20261230-local-write" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -28,6 +29,7 @@
     <div class="top-actions" id="cartography-actions"><span id="save-status" class="save-status">Pronto</span><button id="open-project" class="button subtle">Apri progetto</button><button id="save-project" class="button subtle">Esporta progetto</button><button id="advanced-export" class="button subtle">Esporta avanzato</button><button id="export-image" class="button primary">Esporta mappa</button></div>
     <div class="top-actions" id="interactive-actions" hidden>
       <button id="interactive-open" class="button subtle" type="button">Apri JSON</button>
+      <button id="interactive-reload" class="button subtle" type="button" hidden>Ricarica dal sito</button>
       <button id="interactive-export" class="button subtle" type="button" disabled>Esporta JSON</button>
       <button id="interactive-save" class="button primary" type="button" disabled>Salva nel sito</button>
     </div>

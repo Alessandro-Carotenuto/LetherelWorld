@@ -1,4 +1,5 @@
 (() => {
+  const { slugify } = window.LetherelShared;
   const { documents, characterPath } = window.LetherelContent;
   const { assignmentIds } = window.LetherelCharacterMissions;
   const manifestPath = documents.characters.path;
@@ -41,10 +42,6 @@
   function normalize(value) {
     return String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
-  }
-
-  function slugify(value) {
-    return normalize(value).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }
 
   function rosterAfterChange(roster, previousName, nextName, nextRank) {

@@ -16,11 +16,31 @@ Sito statico per l’archivio della campagna D&D ambientata nel Regno di Lethere
 
 ## Pubblicazione con GitHub Pages
 
+Gli script di pubblicazione restano in `scripts/`, con gli strumenti WebP in `scripts/publishing/`. I generatori e il renderer delle battlemap si trovano in `scripts/battlemap/` e si avviano dalla radice con `python -m scripts.battlemap.NOME_MODULO`. La manutenzione audio è in `scripts/media/`. I test si trovano in `tests/` e accanto alla dashboard musicale per le verifiche audio.
+
+La pubblicazione esclude dalla copia pubblica le tracce presenti nella libreria locale fuori da `ost/` e `Personal Mood Themes/`, segnalando i riferimenti durante l’export. I riferimenti originali restano nei dati locali.
+
 Il sito usa solo HTML, CSS e JavaScript. Nelle impostazioni del repository, apri **Settings → Pages** e scegli **GitHub Actions** come sorgente. Da **Actions → Pubblica Letherel → Run workflow** puoi pubblicare la copia filtrata con le immagini ottimizzate in WebP.
 
 Per riprodurre lo stesso export in locale, installa Pillow con `python -m pip install -r scripts/requirements-pages.txt` e avvia `python scripts/export_public.py output/sito-pubblico --webp`, scegliendo una cartella di destinazione nuova.
 
 La copia filtrata omette schede, avventure e missioni della Bacheca con occhiello chiuso e aggiorna gli elenchi che le referenziano. Il repository sorgente, la cronologia e i file multimediali restano accessibili secondo le impostazioni del repository e del sito. Conserva eventuali contenuti riservati fuori dal repository pubblico.
+
+## Verifiche
+
+Dalla radice del progetto si possono eseguire i test principali con i comandi seguenti.
+
+```powershell
+python -B scripts/check_media.py
+python -B scripts/check_campaign.py
+python -B -m unittest discover -s tests -p 'test_*.py'
+node --test tests/*.mjs
+python -B tests/mapmaker/render-probes.py
+```
+
+Il rendering delle battlemap richiede Edge e Node.js 22 o successivo per il client WebSocket. Le verifiche nel browser usano Edge o Chrome. I test di stampa richiedono Pillow e i probe richiedono anche NumPy. I probe scrivono i risultati in `output/verification/mapmaker/`. Le anteprime grafiche per lo sviluppo si trovano in `tests/visual/`.
+
+L’export controlla anche i riferimenti tra i dati della campagna e gli URL statici della copia pubblica sotto un sottopercorso. Il workflow **Verifica Letherel** esegue questi controlli senza pubblicare il sito.
 
 ## Anteprima locale
 
@@ -28,9 +48,15 @@ Per provare il sito sul computer, avvia `Avvia-LetherelWorld.bat`. Il browser de
 
 ## Media della campagna
 
+I dati modificabili del sito sono in `assets/data/`. Le schede dei personaggi hanno un indice in `player-cards/index.json` e un elenco per rango in `player-cards/roster.json`. Local Admin aggiorna questi riferimenti durante il salvataggio.
+
+Per aggiungere materiali, usare le cartelle seguenti e selezionare il file dall’editor che lo utilizza.
+
 - `media/sito/` contiene immagini e mappe usate dal sito.
 - `media/luoghi/` riunisce immagini, schemi e progetti in una cartella per luogo. L’export include le immagini collegate ai contenuti pubblici.
-- `media/tavolo/` raccoglie i progetti cartografici, le battlemap e i materiali da stampare.
+- `media/tavolo/mappe/` contiene progetti e librerie di asset per gli strumenti cartografici.
+- `media/tavolo/battlemap-pronte/` raccoglie progetti, PNG e PDF pronti per il tavolo.
+- `media/tavolo/stampa/` contiene i fogli e i materiali da stampare.
 - `media/libreria-locale/` ospita tutta la musica e le atmosfere. L’export copia da `musica/Personal Mood Themes/` e `musica/ost/` i brani collegati alle schede e alle avventure visibili. Git ignora gli altri brani e gli export temporanei in `output/`.
 
 Negli editor di Local Admin usa **Scegli immagine** o **Scegli audio** per inserire il percorso relativo. Per trovare dove viene usato un file, cerca il suo nome nei JSON e nel codice, ad esempio `rg -n -F "Garisid Full.png" assets local-admin`. Il comando `python scripts/check_media.py` verifica i riferimenti locali nei dati del sito e nei preset. La pubblicazione esegue lo stesso controllo sulla copia filtrata.
@@ -73,7 +99,7 @@ Avvia il sito con `Avvia-LetherelWorld.bat` e apri **Battlemap Editor** da Local
 - **Luce** aggiunge bagliori locali con colore, raggio e intensità regolabili. Clicca una luce esistente per modificarla o trascinala per spostarla. Luci e dettagli restano nel progetto JSON e compaiono nel PNG.
 - **Esportazione** offre preset per stampa e VTT. Colore, opacità e spessore della griglia esportata sono regolabili separatamente dall’anteprima e vengono salvati nel JSON. Le impostazioni valgono anche per **Invia al Printer**, alla scala di un pollice per tile.
 
-La revisione di esempio di Garisid si trova in `output/battlemaps/garisid-caverna-ghiacciata-sala-del-bivacco-v5.json` e nel PNG omonimo. Per rigenerare il JSON dalla v4 usa `python scripts/build_garisid_v5.py`. Il foglio delle impronte si rigenera con `python scripts/make_battlemap_tracks.py`, che richiede Pillow, NumPy e SciPy.
+La revisione di esempio di Garisid si trova in `output/battlemaps/garisid-caverna-ghiacciata-sala-del-bivacco-v5.json` e nel PNG omonimo. Per rigenerare il JSON dalla v4 usa `python -m scripts.battlemap.build_garisid_v5`. Il foglio delle impronte si rigenera con `python -m scripts.battlemap.make_battlemap_tracks`, che richiede Pillow, NumPy e SciPy.
 
 ## Battlemap Printer
 

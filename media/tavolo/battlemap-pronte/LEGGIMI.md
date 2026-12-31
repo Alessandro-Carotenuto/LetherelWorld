@@ -6,10 +6,10 @@ Le regole qui sotto sono suggerimenti non testati, da adattare al livello del gr
 
 | Mappa | Quadretti | Fogli A4 | Script |
 |---|---|---|---|
-| Il guado nel bosco | 16 × 11 | 2 verticali | `scripts/build_guado_bosco.py` |
-| Il covo sul fiume sotterraneo | 22 × 16 | 4 orizzontali | `scripts/build_covo_sotterraneo.py` |
-| La tela sull'abisso gelato | 22 × 16 | 4 orizzontali | `scripts/build_ragnatela_ghiaccio.py` |
-| La seconda tela | 11 × 8 | 1 orizzontale | `scripts/build_tela_inferiore.py` |
+| Il guado nel bosco | 16 × 11 | 2 verticali | `python -m scripts.battlemap.build_guado_bosco` |
+| Il covo sul fiume sotterraneo | 22 × 16 | 4 orizzontali | `python -m scripts.battlemap.build_covo_sotterraneo` |
+| La tela sull'abisso gelato | 22 × 16 | 4 orizzontali | `python -m scripts.battlemap.build_ragnatela_ghiaccio` |
+| La seconda tela | 11 × 8 | 1 orizzontale | `python -m scripts.battlemap.build_tela_inferiore` |
 
 Ordine dei 4 fogli: alto sinistra, alto destra, basso sinistra, basso destra.
 Gli script con `--render --replace` riscrivono la copia in `output/battlemaps/`, non questa.

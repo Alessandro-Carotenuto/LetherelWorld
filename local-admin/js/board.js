@@ -1,4 +1,5 @@
 (() => {
+  const { escapeHtml, slugify } = window.LetherelShared;
   const boardPath = "assets/data/bacheca.json";
   const editor = LocalRepository.createEditor(boardPath);
   const { isVisible } = window.LetherelContent;
@@ -13,17 +14,6 @@
   const cancelButton = document.getElementById("mission-cancel");
   let board = null;
   let editingIndex = null;
-
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[character]));
-  }
-
-  function slugify(value) {
-    return String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  }
 
   function lines(value) {
     return String(value ?? "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);

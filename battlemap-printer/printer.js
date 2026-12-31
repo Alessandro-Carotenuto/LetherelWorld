@@ -1,5 +1,6 @@
 (() => {
   const { a4Millimeters, pointsPerInch, millimetersToPoints } = window.LetherelPrintUnits;
+  const { minimumPages, pageRegion } = window.LetherelPrinterLayout;
   const portrait = {
     pageWidth: millimetersToPoints(a4Millimeters.width),
     pageHeight: millimetersToPoints(a4Millimeters.height),
@@ -233,11 +234,12 @@
     updateControls();
   }
 
-  function updatePageLayout(entry, { tileWidth, tileHeight }, extraCols = 0, extraRows = 0) {
+  function updatePageLayout(entry, format, extraCols = 0, extraRows = 0) {
     const widthInches = entry.realWidth;
     const heightInches = entry.realHeight;
-    entry.minimumCols = Math.ceil(widthInches / tileWidth - 1e-9);
-    entry.minimumRows = Math.ceil(heightInches / tileHeight - 1e-9);
+    const { cols, rows } = minimumPages({ width: widthInches, height: heightInches }, format);
+    entry.minimumCols = cols;
+    entry.minimumRows = rows;
     if (entry.minimumCols <= 0 || entry.minimumRows <= 0) return setEntryError(entry, "Scala o dimensioni non valide.");
     entry.cols = entry.minimumCols + extraCols;
     entry.rows = entry.minimumRows + extraRows;
@@ -272,12 +274,10 @@
     updateControls();
   }
 
-  function pageCanvas(entry, col, row, { tileWidth, tileHeight }) {
-    const sourceX = Math.round(col * tileWidth * entry.pixelsPerInchX);
-    const sourceY = Math.round(row * tileHeight * entry.pixelsPerInchY);
-    const sourceWidth = Math.min(entry.image.naturalWidth - sourceX, Math.round(Math.min(entry.realWidth, (col + 1) * tileWidth) * entry.pixelsPerInchX) - sourceX);
-    const sourceHeight = Math.min(entry.image.naturalHeight - sourceY, Math.round(Math.min(entry.realHeight, (row + 1) * tileHeight) * entry.pixelsPerInchY) - sourceY);
-    if (sourceWidth <= 0 || sourceHeight <= 0) {
+  function pageCanvas(entry, col, row, format) {
+    const { tileWidth, tileHeight } = format;
+    const region = pageRegion(entry, col, row, format);
+    if (!region) {
       const canvas = document.createElement("canvas");
       canvas.width = tileWidth * 30;
       canvas.height = tileHeight * 30;
@@ -286,6 +286,7 @@
       context.fillRect(0, 0, canvas.width, canvas.height);
       return { canvas, width: tileWidth, height: tileHeight };
     }
+    const { sourceX, sourceY, sourceWidth, sourceHeight, width, height } = region;
     const canvas = document.createElement("canvas");
     canvas.width = sourceWidth;
     canvas.height = sourceHeight;
@@ -293,7 +294,7 @@
     context.fillStyle = "#fff";
     context.fillRect(0, 0, sourceWidth, sourceHeight);
     context.drawImage(entry.image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
-    return { canvas, width: Math.min(tileWidth, entry.realWidth - col * tileWidth), height: Math.min(tileHeight, entry.realHeight - row * tileHeight) };
+    return { canvas, width, height };
   }
 
   async function canvasJpeg(canvas) {

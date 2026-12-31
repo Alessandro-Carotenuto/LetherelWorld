@@ -27,6 +27,7 @@ const app = {
             youtubeTab.title = 'Il download YouTube richiede il server locale';
         }
         this.loadPlaylists();
+        this.setupPlaylistTransfer();
         this.loadLibrary();
         this.loadAmbienceSounds();
         this.setupEventListeners();
@@ -600,13 +601,47 @@ const app = {
 
     // Load playlists from localStorage
     loadPlaylists() {
-        const saved = localStorage.getItem('dnd_playlists');
-        if (saved) {
-            this.playlists = JSON.parse(saved);
-        } else {
-            // Start with no playlists
-            this.playlists = [];
+        try {
+            this.playlists = playlistStorage.load();
+        } catch (error) {
+            this.playlistTransferStatus(`Playlist locali non leggibili. ${error.message}`);
         }
+    },
+
+    playlistTransferStatus(message) {
+        const status = document.getElementById('playlist-transfer-status');
+        status.hidden = !message;
+        status.textContent = message;
+    },
+
+    setupPlaylistTransfer() {
+        const input = document.getElementById('playlist-import-file');
+        document.getElementById('playlist-import-button').addEventListener('click', () => input.click());
+        input.addEventListener('change', async () => {
+            const file = input.files[0];
+            input.value = '';
+            if (!file) return;
+            try {
+                const imported = playlistStorage.decode(await file.text());
+                const updated = playlistStorage.append(this.playlists, imported);
+                playlistStorage.save(updated);
+                this.playlists = updated;
+                this.migratePlaylistPaths();
+                this.renderPlaylists();
+                this.playlistTransferStatus(`Playlist importate: ${imported.length}.`);
+            } catch (error) {
+                this.playlistTransferStatus(`Importazione non riuscita. ${error.message}`);
+            }
+        });
+        document.getElementById('playlist-export-button').addEventListener('click', () => {
+            const blob = new Blob([playlistStorage.encode(this.playlists)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'letherel-playlist.json';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
     },
 
     migratePlaylistPaths() {
@@ -634,7 +669,7 @@ const app = {
 
     // Save playlists to localStorage
     savePlaylists() {
-        localStorage.setItem('dnd_playlists', JSON.stringify(this.playlists));
+        playlistStorage.save(this.playlists);
     },
 
     // Render playlists

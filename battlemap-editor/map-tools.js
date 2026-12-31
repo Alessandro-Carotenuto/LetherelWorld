@@ -1,5 +1,5 @@
 import { contains, intersects, layerOrder } from "./project.js";
-import { angleOf, centerOf, freePose, movePose, poseAt, poseBounds, toFree } from "./placement.js";
+import { angleOf, centerOf, freePose, hitObject, movePose, poseAt, poseBounds, toFree } from "./placement.js";
 
 export const unitCell = ({ x, y }) => ({ x, y, width: 1, height: 1 });
 export const cellKey = ({ x, y }) => `${x},${y}`;
@@ -63,6 +63,29 @@ export function objectBounds(objects) {
 
 export function shiftObjects(objects, dx, dy) {
   return objects.map(object => movePose(object, dx, dy));
+}
+
+export function startSelectionDrag(project, selection, layers, point, { additive, freePlacement }) {
+  const hit = hitObject(project, point, layers);
+  if (additive || hit < 0) return { hit, additive };
+  const indices = selection.includes(hit) ? selection : [hit];
+  return { indices, origin: point, free: freePlacement || indices.some(i => freePose(project.objects[i])),
+    shift: { x: 0, y: 0 } };
+}
+
+export function finishSelectionDrag(project, selection, layers, { start, selected }, tile) {
+  if (selected.indices) {
+    const { indices, shift: { x, y } } = selected;
+    if (!x && !y) return { indices };
+    return { indices, replacements: shiftObjects(indices.map(index => project.objects[index]), x, y) };
+  }
+  if (selected.additive && start.x === tile.x && start.y === tile.y) {
+    if (selected.hit < 0) return null;
+    return { indices: selection.includes(selected.hit)
+      ? selection.filter(index => index !== selected.hit) : [...selection, selected.hit] };
+  }
+  const found = objectsIn(project, tileRectangle(start, tile), layers);
+  return { indices: selected.additive ? [...selection, ...found] : found };
 }
 
 export function rotateObjects(objects, bounds) {

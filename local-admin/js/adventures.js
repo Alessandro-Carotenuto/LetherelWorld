@@ -1,6 +1,6 @@
 (() => {
   const { isVisible } = window.LetherelContent;
-  const { escapeHtml } = window.LetherelShared;
+  const { escapeHtml, slugify } = window.LetherelShared;
   const visibilityButton = window.LetherelVisibilityButton;
   const form = document.getElementById("adventure-form");
   const list = document.getElementById("adventure-list");
@@ -22,11 +22,6 @@
   let originalDraft = null;
   let togglingVisibility = false;
   let characters = [];
-
-  function slugify(value) {
-    return String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  }
 
   function setMessage(text, kind = "") {
     message.textContent = text;
@@ -347,7 +342,27 @@
   async function remove(index) {
     const adventure = data.adventures[index];
     if (!adventure || !window.confirm(`Rimuovere "${adventure.title}" dalle Avventure?`)) return;
-    if (await changeAdventures(index, (entries, target) => entries.filter((_, position) => position !== target))) {
+    if (await changeAdventures(index, async (entries, target) => {
+      const { id } = entries[target];
+      if (id) {
+        const [cards, places, calendar] = await Promise.all([
+          LocalRepository.catalog.characters(), LocalRepository.catalog.read("places"),
+          LocalRepository.catalog.read("calendar")
+        ]);
+        const unreadable = cards.entries.find(entry => entry.error);
+        if (unreadable) throw unreadable.error;
+        const usedBy = [
+          ...cards.entries.filter(({ data }) => Array.isArray(data.missionIds) && data.missionIds.includes(id)).map(({ data }) => data.nome),
+          ...places.places.filter(place => Array.isArray(place.adventureIds) && place.adventureIds.includes(id)).map(place => place.name),
+          ...calendar.timeline.flatMap((entry, position) => ["sessionGroups", "sessionDates"].some(field =>
+            Array.isArray(entry[field]) && entry[field].some(session => session?.adventureId === id)) ? [`Calendario, voce ${position + 1}`] : [])
+        ];
+        if (usedBy.length) {
+          throw new Error(`Avventura collegata a ${usedBy.join(", ")}. Puoi nasconderla o rimuovere i collegamenti prima di eliminarla.`);
+        }
+      }
+      return entries.filter((_, position) => position !== target);
+    })) {
       setMessage("Avventura rimossa.", "success");
     }
   }

@@ -1,6 +1,6 @@
 (() => {
   const { escapeHtml } = window.LetherelShared;
-  const { isVisible } = window.LetherelContent;
+  const { isVisible, showsPlayerCharacter } = window.LetherelContent;
   const { assignmentIds } = window.LetherelCharacterMissions;
   const nameKey = value => String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
@@ -44,8 +44,7 @@
     const adventures = register.adventures.filter(adventure => adventure?.id
       && (includeHidden || isVisible(adventure)));
     for (const { file, data: card } of entries) {
-      if (card?.characterType !== "PG" || !card.nome) continue;
-      if (!includeHidden && !isVisible(card) && card.showInPlayersWhenHidden !== true) continue;
+      if (!showsPlayerCharacter(card, includeHidden)) continue;
       const player = add(card.playerName);
       if (!player) continue;
       const name = nameKey(card.nome);

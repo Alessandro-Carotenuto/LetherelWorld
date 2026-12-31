@@ -1,6 +1,7 @@
 (() => {
+  const { escapeHtml } = window.LetherelShared;
   const CALENDAR_PATH = "assets/data/calendario.json";
-  const editor = LocalRepository.createEditor(CALENDAR_PATH);
+  const editor = LocalRepository.createFormEditor(CALENDAR_PATH, setMessage);
   const { readGroups } = window.LetherelCalendarSessions;
   const form = document.getElementById("calendar-form");
   const currentLabelInput = document.getElementById("calendar-current-label");
@@ -10,12 +11,6 @@
   const addLinkButton = document.getElementById("calendar-add-link");
   let calendar = { currentLabel: "Tempo attuale", timeline: [] };
   let adventures = [];
-
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[character]));
-  }
 
   function setMessage(text, kind = "") {
     message.textContent = text;
@@ -146,12 +141,9 @@
       entry.sessionGroups = entry.sessionGroups.filter(group => group.dates.length)
         .map(group => ({ ...group, dates: [...new Set(group.dates)].sort() }));
     }
-    try {
-      await editor.save({ ...calendar, ...nextCalendar });
+    if (await editor.save({ ...calendar, ...nextCalendar })) {
       render({ ...calendar, ...nextCalendar });
       setMessage("Calendario aggiornato.", "success");
-    } catch (error) {
-      setMessage(`Salvataggio non riuscito: ${error.message}`, "error");
     }
   }
 

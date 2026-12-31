@@ -5,8 +5,8 @@ import {
   newProject, parseProject, resizeBounds, tilesBetween,
 } from "./project.js";
 import {
-  cellKey, clipRectangle, floodTiles, indexCells, objectAt, objectBounds, objectsIn, rectangleTiles,
-  rotateObjects, shiftObjects, tileRectangle, unitCell, visibleLayerOrder, visualBounds,
+  cellKey, clipRectangle, finishSelectionDrag, floodTiles, indexCells, objectAt, objectBounds, rectangleTiles,
+  rotateObjects, shiftObjects, startSelectionDrag, tileRectangle, unitCell, visibleLayerOrder, visualBounds,
 } from "./map-tools.js";
 import { createStamp, readStamps, writeStamps } from "./stamps.js";
 import { supportsLinearJoins } from "./joins.js";
@@ -15,6 +15,7 @@ import { detailStroke, traceDetails, trackStroke, traceTrack, finishTrack } from
 import { drawLightMarkers } from "./scene-effects.js";
 import { angleOf, centerOf, fitsMap, freePose, hitObject, poseAt, randomSeed, scatterAt, strokePoints, toFree } from "./placement.js";
 import { EXPORT_GRIDS, exportScene } from "./export-presets.js";
+import { createProjectHistory } from "./project-history.js";
 
 const get = id => document.getElementById(id);
 const canvas = get("battlemap");
@@ -30,8 +31,7 @@ const MAX_SCALE = 240;
 let project = newProject();
 let savedProject = project;
 let projectName = "battlemap";
-const undo = [];
-const redo = [];
+const projectHistory = createProjectHistory(HISTORY_LIMIT);
 let activeLayer = "middle";
 let tool = "place";
 let family;
@@ -194,27 +194,23 @@ function fit() {
 
 function zoom(factor, point = { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 }) {
   const scale = clamp(view.scale * factor, MIN_SCALE, MAX_SCALE);
-  view.x = point.x - (point.x - view.x) / view.scale * scale;
-  view.y = point.y - (point.y - view.y) / view.scale * scale;
-  view.scale = scale;
+  Object.assign(view, window.LetherelViewportGeometry.zoomAround(view, scale, point));
   pointerTile = null;
   pointerWorld = null;
   scheduleDraw();
 }
 
 function commit(next, selected = next.objects === project.objects ? selection : []) {
-  undo.push(project);
-  if (undo.length > HISTORY_LIMIT) undo.shift();
-  redo.length = 0;
+  projectHistory.record(project);
   project = next;
   selection = selected.filter(index => project.visibility[project.objects[index]?.layer]);
   refresh();
 }
 
-function history(from, to) {
-  if (!from.length) return;
-  to.push(project);
-  project = from.pop();
+function restoreHistory(action) {
+  const next = projectHistory[action](project);
+  if (!next) return;
+  project = next;
   selection = [];
   activeLight = -1;
   refresh();
@@ -242,8 +238,8 @@ function refresh() {
     if (field.type === "checkbox") field.checked = project.water[key]; else field.value = project.water[key];
   }
   syncExportFields();
-  get("undo").disabled = !undo.length;
-  get("redo").disabled = !redo.length;
+  get("undo").disabled = !projectHistory.canUndo;
+  get("redo").disabled = !projectHistory.canRedo;
   renderLayers();
   refreshSelection();
   refreshSceneTools();
@@ -610,30 +606,11 @@ function transformSelection(action) {
   }
 }
 
-function beginSelection(tile, additive, point) {
-  const hit = hitObject(project, point, selectionLayers());
-  if (additive || hit < 0) return { hit, additive };
-  const indices = selection.includes(hit) ? selection : [hit];
-  return { indices, origin: point, free: freePlacement.checked || indices.some(i => freePose(project.objects[i])),
-    shift: { x: 0, y: 0 } };
-}
-
 function finishSelection(brush, tile) {
-  const { start, selected } = brush;
-  if (selected.indices) {
-    const { x, y } = selected.shift;
-    if (x || y) updateSelected(selected.indices, shiftObjects(selectedObjects(selected.indices), x, y));
-    else setSelection(selected.indices);
-    return;
-  }
-  if (selected.additive && start.x === tile.x && start.y === tile.y) {
-    if (selected.hit < 0) return;
-    setSelection(selection.includes(selected.hit)
-      ? selection.filter(index => index !== selected.hit) : [...selection, selected.hit]);
-    return;
-  }
-  const found = objectsIn(project, tileRectangle(start, tile), selectionLayers());
-  setSelection(selected.additive ? [...selection, ...found] : found);
+  const result = finishSelectionDrag(project, selection, selectionLayers(), brush, tile);
+  if (!result) return;
+  if (result.replacements) updateSelected(result.indices, result.replacements);
+  else setSelection(result.indices);
 }
 
 function pickAsset(tile) {
@@ -953,7 +930,8 @@ function beginPointer(event) {
   } else if (type === "rectangle") {
     gesture.area = clipRectangle(project.bounds, unitCell(start));
   } else if (type === "select") {
-    gesture.selected = beginSelection(start, event.shiftKey, world);
+    gesture.selected = startSelectionDrag(project, selection, selectionLayers(), world,
+      { additive: event.shiftKey, freePlacement: freePlacement.checked });
   } else if (type === "details") {
     gesture.detail = startDetails(event.shiftKey || get("erase-details").checked);
     moveDetails(gesture.detail, world, start);
@@ -1090,8 +1068,7 @@ function tileAction(tile) {
 }
 
 function replaceProject(next, name) {
-  undo.length = 0;
-  redo.length = 0;
+  projectHistory.clear();
   project = next;
   savedProject = next;
   projectName = name;
@@ -1366,8 +1343,8 @@ get("remove-stamp").addEventListener("click", () => {
 get("fit").addEventListener("click", fit);
 get("zoom-out").addEventListener("click", () => zoom(1 / 1.25));
 get("zoom-in").addEventListener("click", () => zoom(1.25));
-get("undo").addEventListener("click", () => history(undo, redo));
-get("redo").addEventListener("click", () => history(redo, undo));
+get("undo").addEventListener("click", () => restoreHistory("undo"));
+get("redo").addEventListener("click", () => restoreHistory("redo"));
 get("rotate").addEventListener("click", rotate);
 assetScale.addEventListener("change", scheduleDraw);
 for (const field of [freePlacement, get("free-size"), get("free-angle")]) field.addEventListener("change", () => {
@@ -1419,8 +1396,7 @@ document.addEventListener("keydown", event => {
   }
   if ((event.ctrlKey || event.metaKey) && (key === "z" || key === "y")) {
     event.preventDefault();
-    if (key === "y" || event.shiftKey) history(redo, undo);
-    else history(undo, redo);
+    restoreHistory(key === "y" || event.shiftKey ? "redo" : "undo");
     return;
   }
   if (event.altKey || event.ctrlKey || event.metaKey) return;

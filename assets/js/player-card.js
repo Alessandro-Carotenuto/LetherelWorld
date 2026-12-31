@@ -1,12 +1,5 @@
 (() => {
-  const { escapeHtml } = window.LetherelShared;
-
-  function slugify(value) {
-    return String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-  }
+  const { escapeHtml, slugify } = window.LetherelShared;
 
   function formatClass(value) {
     return escapeHtml(value || "—")

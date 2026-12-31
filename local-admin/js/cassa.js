@@ -1,7 +1,7 @@
 (() => {
   const { isItemPreset, itemPresetData, isConsumable } = window.LetherelContent;
   const CASSA_PATH = "assets/data/cassa.json";
-  const editor = LocalRepository.createEditor(CASSA_PATH);
+  const editor = LocalRepository.createFormEditor(CASSA_PATH, setMessage);
   const form = document.getElementById("cassa-form");
   const presetSelect = document.getElementById("cassa-preset");
   const ownerInput = document.getElementById("cassa-owner");
@@ -117,16 +117,13 @@
     const previous = items;
     items = nextItems;
     renderList();
-    try {
-      await editor.save({ version: 1, items }, { create: true });
+    if (await editor.save({ version: 1, items }, { create: true })) {
       setMessage(successText, "success");
       return true;
-    } catch (error) {
-      items = previous;
-      renderList();
-      setMessage(`Salvataggio non riuscito: ${error.message}`, "error");
-      return false;
     }
+    items = previous;
+    renderList();
+    return false;
   }
 
   function resetForm() {

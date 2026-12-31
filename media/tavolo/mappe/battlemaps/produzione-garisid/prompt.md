@@ -1,6 +1,6 @@
 # Asset di Garisid
 
-ImageGen integrato, sfondo trasparente. Le sorgenti sono conservate in questa cartella. Per normalizzare i quattro ritagli esegui `python scripts/prepare_garisid_sprites.py`.
+ImageGen integrato, sfondo trasparente. Le sorgenti sono conservate in questa cartella. Per normalizzare i quattro ritagli esegui `python -m scripts.battlemap.prepare_garisid_sprites`.
 
 ## Pareti glaciali
 

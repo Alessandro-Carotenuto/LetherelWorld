@@ -9,6 +9,20 @@
     }[character]));
   }
 
+  function slugify(value) {
+    return String(value ?? "").toLocaleLowerCase("it").normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  }
+
+  function formatCost(value) {
+    const raw = String(value ?? "").trim();
+    if (!raw) return "";
+    const amount = Number(raw.replace(",", "."));
+    return Number.isFinite(amount) ? `${amount.toLocaleString("it-IT", { maximumFractionDigits: 2 })} mo` : `${raw} mo`;
+  }
+
   async function fetchJson(url, resource = url) {
     const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) throw new Error(`${resource} JSON non disponibile (HTTP ${response.status}).`);
@@ -26,5 +40,5 @@
     }
   }
 
-  window.LetherelShared = { escapeHtml, fetchJson, loadJson };
+  window.LetherelShared = { escapeHtml, slugify, formatCost, fetchJson, loadJson };
 })();

@@ -38,9 +38,9 @@
       const rect = stage.getBoundingClientRect();
       const x = (clientX ?? rect.left + rect.width / 2) - rect.left - rect.width / 2;
       const y = (clientY ?? rect.top + rect.height / 2) - rect.top - rect.height / 2;
-      const ratio = next / zoom;
-      panX = x - (x - panX) * ratio;
-      panY = y - (y - panY) * ratio;
+      const view = window.LetherelViewportGeometry.zoomAround({ x: panX, y: panY, scale: zoom }, next, { x, y });
+      panX = view.x;
+      panY = view.y;
       zoom = next;
       apply();
     }

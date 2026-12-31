@@ -1,4 +1,5 @@
 (() => {
+  const { jsonVersion, assertVersion, withWriteLock, writeFile } = window.LetherelLocalFileWrite;
   let rootHandle = null;
 
   function pathParts(path) {
@@ -33,14 +34,7 @@
 
   async function writeText(path, content, { create = false } = {}) {
     const { file } = await fileHandle(path, create);
-    const writable = await file.createWritable();
-    try {
-      await writable.write(content);
-      await writable.close();
-    } catch (error) {
-      await writable.abort?.();
-      throw error;
-    }
+    await writeFile(file, content);
   }
 
   function writeJson(path, value, options) {
@@ -125,9 +119,7 @@
       if (!root || root !== rootHandle) throw new Error("La cartella del progetto è cambiata.");
       return operation();
     };
-    const result = writeQueue.then(() => navigator.locks
-      ? navigator.locks.request("letherel-repository", run)
-      : run());
+    const result = writeQueue.then(() => withWriteLock(run));
     writeQueue = result.catch(() => {});
     return result;
   }
@@ -164,7 +156,7 @@
         const root = rootHandle;
         const value = await readOptional(allowMissing);
         if (root !== rootHandle) throw new Error("La cartella del progetto è cambiata.");
-        const next = JSON.stringify(value);
+        const next = jsonVersion(value);
         changed = Boolean(previousRoot) && (previousRoot !== root || next !== snapshot);
         snapshot = next;
         loadedRoot = root;
@@ -176,15 +168,30 @@
         return serialize(async () => {
           if (root !== rootHandle) throw new Error("Riapri la sezione prima di salvare.");
           const current = await readOptional(options.create);
-          if (JSON.stringify(current) !== expected) {
-            throw new Error("Il file è cambiato dopo il caricamento. Riapri la sezione per ricaricarlo.");
-          }
+          assertVersion(current, expected);
           await writeJson(path, value, options);
-          snapshot = JSON.stringify(value);
+          snapshot = jsonVersion(value);
         });
       }
     };
   }
 
-  window.LocalRepository = { connect, exists, pickFile, readFile, readJson, removeFile, writeJson, catalog, updateAdventures, serialize, createEditor };
+  function createFormEditor(path, setMessage) {
+    const editor = createEditor(path);
+    return {
+      get changed() { return editor.changed; },
+      read: options => editor.read(options),
+      async save(value, options) {
+        try {
+          await editor.save(value, options);
+          return true;
+        } catch (error) {
+          setMessage(`Salvataggio non riuscito: ${error.message}`, "error");
+          return false;
+        }
+      }
+    };
+  }
+
+  window.LocalRepository = { connect, exists, pickFile, readFile, readJson, removeFile, writeJson, catalog, updateAdventures, serialize, createEditor, createFormEditor };
 })();

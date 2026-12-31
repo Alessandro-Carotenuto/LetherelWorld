@@ -16,13 +16,12 @@ function createPlayerHeadshotEditor() {
   function draw() {
     ctx.clearRect(0, 0, size, size);
     if (!image) return;
-    const scale = size / Math.min(image.naturalWidth, image.naturalHeight) * Number(zoom.value);
+    const { scale, x, y } = window.LetherelPortraitCrop.cropGeometry(
+      size, image.naturalWidth, image.naturalHeight, Number(zoom.value), offsetX, offsetY);
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
-    const limitX = (width - size) / 2;
-    const limitY = (height - size) / 2;
-    offsetX = Math.max(-limitX, Math.min(limitX, offsetX));
-    offsetY = Math.max(-limitY, Math.min(limitY, offsetY));
+    offsetX = x;
+    offsetY = y;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(image, (size - width) / 2 + offsetX, (size - height) / 2 + offsetY, width, height);
   }

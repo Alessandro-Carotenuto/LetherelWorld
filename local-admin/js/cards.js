@@ -1,12 +1,9 @@
 (() => {
   const PRESETS_PATH = window.LetherelContent.documents.presets.path;
   const editor = LocalRepository.createEditor(PRESETS_PATH);
-  const TYPE_LABELS = {
-    equipaggiamento: "Equipaggiamento",
-    risorsa: "Risorse",
-    creatura: "Creatura",
-    incantesimo: "Incantesimo"
-  };
+  const { TYPE_LABELS, node, renderCard } = window.LetherelPrintableCard;
+  const { renderCardPng } = window.LetherelPrintableCardImage;
+  const { formatCost } = window.LetherelShared;
   const form = document.getElementById("printable-card-form");
   const typeSelect = document.getElementById("printable-card-type");
   const fields = document.getElementById("printable-card-fields");
@@ -110,134 +107,6 @@
         input("material", "Componente materiale", { placeholder: "Un ciuffo di lana" });
     }
     updatePreview();
-  }
-
-  function node(tag, className = "", text = "") {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (text !== "") element.textContent = text;
-    return element;
-  }
-
-  function appendFormattedText(parent, text) {
-    const source = String(text || "");
-    const bold = /\*\*(.+?)\*\*/g;
-    let position = 0;
-    let match;
-    while ((match = bold.exec(source))) {
-      if (match.index > position) parent.append(document.createTextNode(source.slice(position, match.index)));
-      parent.append(node("strong", "", match[1]));
-      position = bold.lastIndex;
-    }
-    if (position < source.length) parent.append(document.createTextNode(source.slice(position)));
-  }
-
-  function addParagraphs(parent, text, className = "") {
-    String(text || "").split(/\n+/).map(line => line.trim()).filter(Boolean).forEach(line => {
-      const paragraph = node("p", className);
-      appendFormattedText(paragraph, line);
-      parent.append(paragraph);
-    });
-  }
-
-  function addSection(body, title, text) {
-    if (!String(text || "").trim()) return;
-    const section = node("section", "print-card-section");
-    section.append(node("h3", "", title));
-    addParagraphs(section, text);
-    body.append(section);
-  }
-
-  function addInlineSection(body, title, text) {
-    if (!String(text || "").trim()) return;
-    const paragraph = node("p", "print-card-inline");
-    const strong = node("strong", "", `${title}. `);
-    paragraph.append(strong);
-    appendFormattedText(paragraph, text.trim());
-    body.append(paragraph);
-  }
-
-  function addFacts(card, facts) {
-    const visible = facts.filter(([, value]) => String(value || "").trim());
-    if (!visible.length) return;
-    const grid = node("div", `print-card-facts facts-${visible.length}`);
-    visible.forEach(([label, value]) => {
-      const cell = node("div", "print-card-fact");
-      cell.append(node("strong", "", label), node("span", "", value));
-      grid.append(cell);
-    });
-    card.append(grid);
-  }
-
-  function formatCost(value) {
-    const raw = String(value ?? "").trim();
-    if (!raw) return "";
-    const amount = Number(raw.replace(",", "."));
-    return Number.isFinite(amount) ? `${amount.toLocaleString("it-IT", { maximumFractionDigits: 2 })} mo` : `${raw} mo`;
-  }
-
-  function addFooter(card, left, right) {
-    const footer = node("footer", "print-card-footer");
-    footer.append(node("strong", "", left || ""), node("span", "", right || ""));
-    card.append(footer);
-  }
-
-  function renderCard(data = {}) {
-    const type = TYPE_LABELS[data.type] ? data.type : "equipaggiamento";
-    const card = node("article", `print-card print-card-${type}`);
-    const requestedSize = Number(data.textSize);
-    const textSize = Number.isFinite(requestedSize) && requestedSize >= 7 && requestedSize <= 12 ? requestedSize : 8;
-    card.style.setProperty("--print-card-body-size", `${textSize}px`);
-    const header = node("header", "print-card-header");
-    const title = node("h2", "print-card-title", data.name || "Nuova carta");
-    if (String(data.name || "").length > 25) title.classList.add("long-name");
-    if (String(data.name || "").length > 38) title.classList.add("very-long-name");
-    header.append(title);
-    if (type === "incantesimo" && String(data.level ?? "").trim()) {
-      const level = node("span", "print-card-level");
-      level.append(node("span", "", data.level));
-      header.append(level);
-    }
-    card.append(header);
-
-    const body = node("div", "print-card-body");
-    if (type === "equipaggiamento") {
-      addFacts(card, [["DANNI", [data.damage, data.damageType].filter(Boolean).join(" ")], ["GITTATA", data.range], ["MAESTRIA", data.mastery], ["COSTO", formatCost(data.cost)]]);
-      addParagraphs(body, data.description);
-      addSection(body, "Proprietà", data.properties);
-      addFooter(card, data.category, [data.rarity, data.weight].filter(Boolean).join(" · "));
-    } else if (type === "risorsa") {
-      addFacts(card, [["DURATA", data.duration], ["AZIONE", data.castingTime], ["COSTO", formatCost(data.cost)]]);
-      addParagraphs(body, data.description);
-      addSection(body, "Usi ed effetti", data.properties);
-      addFooter(card, data.category || "Risorsa", [data.rarity, data.weight].filter(Boolean).join(" · "));
-    } else if (type === "creatura") {
-      addFacts(card, [["CA", data.ac], ["PF", data.hp], ["VELOCITÀ", data.speed], ["INIZIATIVA", data.initiative], ["BC", data.proficiency]]);
-      const abilityGrid = node("div", "print-card-abilities");
-      ["FOR", "DES", "COS", "INT", "SAG", "CAR"].forEach(code => {
-        const score = data[`${code}-score`];
-        const modifier = data[`${code}-mod`];
-        const save = data[`${code}-save`];
-        if (!score && !modifier && !save) return;
-        const cell = node("div", "print-card-ability");
-        cell.append(node("strong", "", code), node("b", "", score || "—"), node("small", "", `${modifier || "—"} | ${save || "—"}`));
-        abilityGrid.append(cell);
-      });
-      if (abilityGrid.childElementCount) card.append(abilityGrid);
-      addInlineSection(body, "Abilità", data.skills);
-      addInlineSection(body, "Sensi", data.senses);
-      addSection(body, "Tratti", data.traits);
-      addSection(body, "Azioni", data.actions);
-      addSection(body, "Bottino", data.loot);
-      addFooter(card, data.creatureType, [data.alignment, data.challenge ? `GS ${data.challenge}` : ""].filter(Boolean).join(" · "));
-    } else {
-      addFacts(card, [["GITTATA", data.range], ["COMPONENTI", data.components], ["DURATA", data.duration], ["TEMPO DI LANCIO", data.castingTime]]);
-      addParagraphs(body, data.description);
-      if (String(data.material || "").trim()) body.append(node("p", "print-card-material", `Materiale: ${data.material.trim()}`));
-      addFooter(card, data.school, data.classes);
-    }
-    card.insertBefore(body, card.querySelector(".print-card-footer"));
-    return card;
   }
 
   function currentData() {
@@ -599,44 +468,6 @@
     saveButton.textContent = "Salva nuovo preset";
     showMessage("Copia pronta: modifica la carta e salvala come nuovo preset.");
     form.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  async function renderCardPng(data) {
-    const stage = node("div", "cards-image-export");
-    const card = renderCard(data);
-    stage.append(card);
-    document.body.append(stage);
-    try {
-      const rect = card.getBoundingClientRect();
-      const copy = card.cloneNode(true);
-      copy.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
-      const cardStyles = [...document.styleSheets].flatMap(sheet => {
-        try {
-          return [...sheet.cssRules].filter(rule => rule.selectorText?.includes(".print-card"))
-            .map(rule => rule.cssText);
-        } catch {
-          return [];
-        }
-      }).join("\n");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${rect.width}" height="${rect.height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${cardStyles}</style>${copy.outerHTML}</div></foreignObject></svg>`;
-      const picture = new Image();
-      await new Promise((resolve, reject) => {
-        picture.onload = resolve;
-        picture.onerror = () => reject(new Error("Impossibile convertire la carta in immagine."));
-        picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(rect.width * 3);
-      canvas.height = Math.round(rect.height * 3);
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Canvas non disponibile.");
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(picture, 0, 0, canvas.width, canvas.height);
-      return await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG non disponibile.")), "image/png"));
-    } finally {
-      stage.remove();
-    }
   }
 
   function pngFilename(title) {

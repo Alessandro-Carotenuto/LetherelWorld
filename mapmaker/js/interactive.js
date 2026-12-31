@@ -2,6 +2,7 @@
   const { dataPath, imagePath, blank, normalize, positioned, houseNames, fromProject, resolvePlace, mount } = window.LetherelInteractiveMap;
   const { symbols } = window.LetherelMapMarker;
   const { download } = window.LetherelMapmakerFiles;
+  const { jsonVersion, assertVersion, withWriteLock, writeFile } = window.LetherelLocalFileWrite;
   const byId = id => document.getElementById(id);
   const field = name => byId(`interactive-${name}`);
   const map = field("preview");
@@ -12,6 +13,7 @@
   const housePicker = field("house");
   const positionButton = field("position");
   const saveButton = field("save");
+  const reloadButton = field("reload");
   const tabs = [byId("cartography-tab"), field("tab")];
   const adminView = new URLSearchParams(location.search).get("admin") === "1";
   const storageKey = "letherel-interactive-map-draft";
@@ -23,6 +25,7 @@
   let placing = false;
   let loading;
   let backingFile;
+  let baseVersion;
   let renderMap;
   let adminTools;
   let releaseViewport;
@@ -41,7 +44,7 @@
   }
 
   function rememberDraft() {
-    try { localStorage.setItem(storageKey, JSON.stringify(data)); }
+    try { localStorage.setItem(storageKey, JSON.stringify({ data, baseVersion })); }
     catch { report("Il browser non può salvare la bozza. Puoi esportarla come JSON."); }
   }
 
@@ -56,7 +59,9 @@
 
   function updateLinkStatus(marker) {
     const place = resolvePlace(marker, places);
-    field("link-status").textContent = place ? `Apre la pagina di ${place.name}.` : "Nessuna pagina collegata.";
+    field("link-status").textContent = place
+      ? `Apre la pagina di ${place.name}${marker.placeId ? "." : " (abbinamento per nome)."}`
+      : "Nessuna pagina collegata.";
   }
 
   function setPlacing(active) {
@@ -119,7 +124,7 @@
     });
     report("Carico la mappa interattiva…");
     const [site, catalog, admin] = await Promise.allSettled([
-      loadJson(dataPath).then(normalize),
+      loadJson(dataPath).then(value => ({ data: normalize(value), version: jsonVersion(value) })),
       loadJson("assets/data/luoghi.json"),
       adminView ? import(new URL("../local-admin/js/map-tools.js?v=20261206-percorsi", document.baseURI).href) : null
     ]);
@@ -131,7 +136,8 @@
       });
     }
     if (site.status === "fulfilled") {
-      for (const { id, house } of site.value.markers) knownHouses.set(id, house);
+      baseVersion = site.value.version;
+      for (const { id, house } of site.value.data.markers) knownHouses.set(id, house);
     }
     if (catalog.status === "fulfilled" && Array.isArray(catalog.value.places)) {
       places = catalog.value.places.filter(place => place?.id && place.name);
@@ -139,9 +145,13 @@
     let draft;
     try {
       const stored = localStorage.getItem(storageKey);
-      if (stored) draft = normalize(JSON.parse(stored), knownHouses);
+      if (stored) {
+        const saved = JSON.parse(stored);
+        draft = normalize(saved.data || saved, knownHouses);
+        if (saved.data) baseVersion = typeof saved.baseVersion === "string" ? saved.baseVersion : undefined;
+      }
     } catch { /* Il file del sito resta disponibile anche senza una bozza valida. */ }
-    setData(draft || (site.status === "fulfilled" ? site.value : blank()));
+    setData(draft || (site.status === "fulfilled" ? site.value.data : blank()));
     for (const input of [field("add"), list, layerToggle, field("export"), saveButton]) input.disabled = false;
     if (admin.status === "rejected") report("Strumenti di Local Admin non disponibili. Apri World Mapmaker dal sito locale.");
     else if (draft) report("Bozza locale ripristinata.");
@@ -277,6 +287,27 @@
     return directory.getFileHandle(filename);
   }
 
+  async function readBackingFile() {
+    return JSON.parse(await (await backingFile.getFile()).text());
+  }
+
+  reloadButton.addEventListener("click", async () => {
+    if (!window.confirm("Sostituire la bozza con la mappa salvata? Puoi esportare prima la bozza in JSON.")) return;
+    reloadButton.disabled = saveButton.disabled = true;
+    try {
+      const current = backingFile ? await readBackingFile() : await loadJson(dataPath);
+      setData(normalize(current, knownHouses));
+      baseVersion = jsonVersion(current);
+      rememberDraft();
+      reloadButton.hidden = true;
+      report("Mappa salvata ricaricata.");
+    } catch (error) {
+      report(`Ricaricamento non riuscito: ${error.message}`);
+    } finally {
+      reloadButton.disabled = saveButton.disabled = false;
+    }
+  });
+
   saveButton.addEventListener("click", async () => {
     if (typeof window.showDirectoryPicker !== "function") {
       report(`Esporta il JSON e sostituisci ${dataPath}, oppure apri World Mapmaker in Chrome o Edge per salvare direttamente.`);
@@ -286,14 +317,21 @@
     saveButton.disabled = true;
     try {
       backingFile ||= await connectSite();
-      const writable = await backingFile.createWritable();
-      try {
-        await writable.write(snapshot);
-        await writable.close();
-      } catch (error) {
-        await writable.abort().catch(() => {});
-        throw error;
-      }
+      const saved = await withWriteLock(async () => {
+        const current = await readBackingFile();
+        if (baseVersion === undefined) {
+          if (!window.confirm("La versione di partenza non è disponibile. Sostituire la mappa nella cartella collegata?")) return false;
+        } else if (jsonVersion(current) !== baseVersion) {
+          reloadButton.hidden = false;
+          assertVersion(current, baseVersion);
+        }
+        await writeFile(backingFile, snapshot);
+        baseVersion = jsonVersion(JSON.parse(snapshot));
+        return true;
+      });
+      if (!saved) return;
+      reloadButton.hidden = true;
+      rememberDraft();
       report(serialize() === snapshot
         ? "Mappa salvata. Ricarica Luoghi del mondo in locale per vederla."
         : "Mappa salvata. Hai altre modifiche nella bozza.");

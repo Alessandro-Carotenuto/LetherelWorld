@@ -21,3 +21,5 @@ Avvia il sito con `Avvia-LetherelWorld.bat` e apri la scheda **Interactive** di 
 I marcatori si collegano automaticamente alle pagine dei luoghi con lo stesso nome. Se il nome sulla mappa è diverso, scegli la pagina nel menu **Pagina del luogo**. Le pagine dei luoghi si gestiscono da Local Admin.
 
 **Salva nel sito** scrive `assets/data/mappa-interattiva.json` nella cartella LetherelWorld collegata. Ricarica **Luoghi del mondo** per vedere la modifica in locale. **Esporta JSON** scarica una copia riapribile con **Apri JSON**, che accetta anche i luoghi dei progetti della scheda **Cartografia**.
+
+Se il JSON su disco è cambiato dopo l’apertura della bozza, **Salva nel sito** segnala il conflitto. Puoi esportare la bozza e usare **Ricarica dal sito** per ripartire dalla versione salvata.

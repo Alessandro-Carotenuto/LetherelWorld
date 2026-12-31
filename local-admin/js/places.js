@@ -1,9 +1,9 @@
 (() => {
   const path = "assets/data/luoghi.json";
-  const editor = LocalRepository.createEditor(path);
+  const editor = LocalRepository.createFormEditor(path, report);
 
   const { isVisible, isItemPreset, itemPresetData, isConsumable } = window.LetherelContent;
-  const reserved = new Set("confraternita regno luoghi personaggi taverna calendario rovere distretti avventure info casate cassa bacheca".split(" "));
+  const reserved = new Set("confraternita regno luoghi personaggi taverna calendario rovere distretti avventure ost players info casate cassa bacheca".split(" "));
   const form = document.getElementById("place-form");
   const list = document.getElementById("place-list");
   const message = document.getElementById("place-message");
@@ -237,7 +237,7 @@
     submit.disabled = true;
     try {
       const next = { ...data, places };
-      await editor.save(next);
+      if (!await editor.save(next)) return;
       data = next;
       if (reset) edit();
       renderList();

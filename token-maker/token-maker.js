@@ -11,10 +11,9 @@
   const queue = element("queue");
   const preview = element("sheet-preview");
   const printPages = element("print-pages");
-  const { a4Millimeters } = window.LetherelPrintUnits;
+  const { a4Millimeters, millimetersPerInch } = window.LetherelPrintUnits;
   document.documentElement.style.setProperty("--paper-ratio", `${a4Millimeters.width} / ${a4Millimeters.height}`);
   const size = portrait.width;
-  const millimetersPerInch = 25.4;
   const tokenSizeInches = { tiny: 0.5, small: 1, medium: 1, large: 2, huge: 3, gargantuan: 4 };
   const tokenSizeLabels = {
     tiny: "Minuscola · 0,5″", small: "Piccola · 1″", medium: "Media · 1″",
@@ -172,16 +171,15 @@
   }
 
   function coverScale(image) {
-    return size / Math.min(image.naturalWidth, image.naturalHeight);
+    return window.LetherelPortraitCrop.coverScale(size, image.naturalWidth, image.naturalHeight);
   }
 
   function updatePortrait() {
     if (!source) return;
-    const scale = coverScale(source) * Number(zoom.value);
-    const limitX = Math.abs(source.naturalWidth * scale - size) / 2;
-    const limitY = Math.abs(source.naturalHeight * scale - size) / 2;
-    offsetX = Math.max(-limitX, Math.min(limitX, offsetX));
-    offsetY = Math.max(-limitY, Math.min(limitY, offsetY));
+    const { scale, x, y } = window.LetherelPortraitCrop.cropGeometry(
+      size, source.naturalWidth, source.naturalHeight, Number(zoom.value), offsetX, offsetY);
+    offsetX = x;
+    offsetY = y;
     const sides = shape.value === "polygon" ? vertexCount : 0;
     draw(portrait, source, { scale, x: offsetX, y: offsetY, rim: Number(border.value), sides, form: shape.value });
     element("zoom-value").value = `${Math.round(Number(zoom.value) * 100)}%`;

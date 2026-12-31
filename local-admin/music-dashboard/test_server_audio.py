@@ -1,6 +1,7 @@
 """Regression checks for serving long ambience files in small byte ranges."""
 
 import http.client
+import json
 import tempfile
 import threading
 import unittest
@@ -21,6 +22,13 @@ class AudioRangeTests(unittest.TestCase):
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
+                connection = http.client.HTTPConnection('127.0.0.1', server.server_port)
+                connection.request('GET', '/api/health')
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200)
+                self.assertEqual(json.loads(response.read()), {'service': 'letherel-world', 'protocol': 1})
+                connection.close()
+
                 connection = http.client.HTTPConnection('127.0.0.1', server.server_port)
                 connection.request('GET', '/music/sound.mp3', headers={'Range': 'bytes=5-9'})
                 response = connection.getresponse()

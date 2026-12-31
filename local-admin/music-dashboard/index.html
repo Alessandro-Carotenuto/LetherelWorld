@@ -944,6 +944,12 @@
                     <button class="btn btn-sm" onclick="app.createPlaylist()">+ New</button>
                 </div>
             </div>
+            <div class="playlist-transfer">
+                <button class="btn btn-sm" id="playlist-import-button" type="button">Importa</button>
+                <button class="btn btn-sm" id="playlist-export-button" type="button">Esporta</button>
+                <input type="file" id="playlist-import-file" accept=".json,application/json" hidden>
+                <p id="playlist-transfer-status" role="status" hidden></p>
+            </div>
             <div id="playlistsList"></div>
         </div>
         <div class="playlist-divider" id="playlistDivider" role="separator" aria-orientation="vertical"
@@ -1100,6 +1106,7 @@
     <script src="./audio-library.js" defer></script>
     <script src="./audio-playback.js?v=loop-modes" defer></script>
     <script src="./playlist-panel.js?v=20261219" defer></script>
-    <script src="./app.js?v=loop-modes-media-musica-playlist-panel" defer></script>
+    <script src="./playlist-storage.js" defer></script>
+    <script src="./app.js?v=20261230-playlist-storage" defer></script>
 </body>
 </html>

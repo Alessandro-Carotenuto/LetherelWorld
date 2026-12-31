@@ -27,6 +27,7 @@ LOCAL_LIBRARY = Path('media/libreria-locale')
 PROJECT_MUSIC = LOCAL_LIBRARY / 'musica'
 SHARED_MUSIC = ('Personal Mood Themes', 'ost')
 AUDIO_VERSION = 8
+SERVER_PROTOCOL = 1
 
 
 def local_library_folder(project_root, name, legacy_name):
@@ -53,7 +54,9 @@ class MusicPlayerHandler(SimpleHTTPRequestHandler):
         parsed_path = urlparse(self.path)
 
         # API endpoint to list music files
-        if parsed_path.path == '/api/music':
+        if parsed_path.path == '/api/health':
+            self.send_json_response(200, {'service': 'letherel-world', 'protocol': SERVER_PROTOCOL})
+        elif parsed_path.path == '/api/music':
             self.serve_music_list()
         # API endpoint to list ambience sounds
         elif parsed_path.path == '/api/ambience':
