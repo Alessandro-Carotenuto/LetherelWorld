@@ -3,11 +3,14 @@
 ## Uso
 
 1. Avvia `Avvia-LetherelWorld.bat`. Apri **Local Admin → Battlemap Editor**.
-2. Imposta H × W in tile. Scegli livello, asset e variante.
+2. In **Livelli → Dimensioni mappa** imposta H × W in tile e scegli il livello attivo.
+   Apri **Asset** per scegliere una famiglia, una variante e la scala del disegno. I **Recenti** conservano l’ultima variante scelta per famiglia nel browser.
 3. **Piazza** (P) e **Gomma** (E) funzionano anche trascinando. **Terreno** (T) dipinge sul Ground Level. **Area terreno** usa vertici.
 4. **Rettangolo** (B) e **Riempi** (F) usano tile 1 × 1. **Gruppi** (G) distribuisce asset. **Varia** cambia variante.
 5. **Seleziona** (V) sposta o modifica asset. **Pipetta** (I) li preleva. R ruota. Spazio + trascina sposta la vista.
-6. Salva il JSON per modificare la mappa. Esporta PNG o invialo al **Battlemap Printer**.
+6. Salva il JSON per modificare la mappa. Dal menu **Esporta** scarica il PNG o invialo al **Battlemap Printer**.
+
+La scheda **Proprietà** contiene i controlli dello strumento attivo. Su una finestra stretta, apri **Pannelli** per consultare le schede e chiudile per tornare alla mappa.
 
 I livelli superiori coprono quelli inferiori dove l’asset è opaco. Sposta GRID tra i livelli. In **Rocce nell’acqua** regola immersione, increspature, chiarezza e corrente.
 

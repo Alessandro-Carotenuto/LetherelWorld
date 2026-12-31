@@ -1,4 +1,4 @@
-import { connectCatalog, showVariants } from "./catalog.js";
+import { connectCatalog, showVariants } from "./catalog.js?v=workspace";
 import { artworkCache, drawMap, mapArtIds } from "./render.js";
 import {
   chooseVariant, contains, drawingScale, DRAW_SCALES, LAYERS, layerOrder,
@@ -16,12 +16,14 @@ import { drawLightMarkers } from "./scene-effects.js";
 import { angleOf, centerOf, fitsMap, freePose, hitObject, poseAt, randomSeed, scatterAt, strokePoints, toFree } from "./placement.js";
 import { EXPORT_GRIDS, exportScene } from "./export-presets.js";
 import { createProjectHistory } from "./project-history.js";
+import { connectWorkspace } from "./workspace.js";
 
 const get = id => document.getElementById(id);
 const canvas = get("battlemap");
 const viewport = get("viewport");
 const handles = get("resize-handles");
 const ctx = canvas.getContext("2d");
+const workspace = connectWorkspace();
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const HISTORY_LIMIT = 70;
 const SCALE_100 = 48;
@@ -219,6 +221,13 @@ function restoreHistory(action) {
 function showDimensions(bounds) {
   get("map-height").value = bounds.height;
   get("map-width").value = bounds.width;
+  get("map-size").value = `${bounds.width} × ${bounds.height}`;
+}
+
+function showProjectState() {
+  const title = get("project-name");
+  title.textContent = title.title = projectName === "battlemap" ? "Battlemap" : projectName;
+  get("project-state").hidden = project === savedProject;
 }
 
 function refresh() {
@@ -240,6 +249,7 @@ function refresh() {
   syncExportFields();
   get("undo").disabled = !projectHistory.canUndo;
   get("redo").disabled = !projectHistory.canRedo;
+  showProjectState();
   renderLayers();
   refreshSelection();
   refreshSceneTools();
@@ -276,6 +286,7 @@ function clearDropMark() {
 }
 
 function renderLayers() {
+  get("layer-shortcut").textContent = LAYERS[activeLayer];
   const signature = JSON.stringify([activeLayer, project.grid.position, project.visibility]);
   if (signature === layerSignature) return;
   layerSignature = signature;
@@ -361,9 +372,20 @@ function updateVariation() {
   chanceField.disabled = vary.disabled || !vary.checked;
 }
 
-function selectAsset(nextFamily, picked = null) {
+function showActiveAsset() {
+  const shortcut = get("asset-shortcut");
+  if (!family) {
+    shortcut.textContent = "Scegli asset";
+    shortcut.title = "Apri la libreria";
+    return;
+  }
+  shortcut.textContent = family.name;
+  shortcut.title = `Apri la libreria · ${family.name}${family.variants.length > 1 ? ` · ${baseline.label}` : ""}`;
+}
+
+function selectAsset(nextFamily, { picked, variant } = {}) {
   family = nextFamily;
-  baseline = picked ? variants.get(picked.asset) : family.variants[0];
+  baseline = picked ? variants.get(picked.asset) : variant || family.variants[0];
   const unit = project.joins.linear && supportsLinearJoins(baseline.id);
   widthField.value = picked?.width ?? (unit ? 1 : family.width);
   heightField.value = picked?.height ?? (unit ? 1 : family.height);
@@ -379,10 +401,15 @@ function selectAsset(nextFamily, picked = null) {
   get("asset-detail").hidden = false;
   showVariants(family, variant => {
     baseline = variant;
+    showActiveAsset();
+    catalog.markSelected(family, baseline);
     scheduleDraw();
   }, baseline);
+  showActiveAsset();
+  catalog.markSelected(family, baseline);
   updateVariation();
   if (picked || !["rectangle", "flood", "terrain", "polygon", "scatter"].includes(tool)) setTool("place");
+  else refreshSceneTools();
   scheduleDraw();
 }
 
@@ -624,8 +651,7 @@ function pickAsset(tile) {
   }
   activeLayer = object.layer;
   renderLayers();
-  catalog.markSelected(next);
-  selectAsset(next, object);
+  selectAsset(next, { picked: object });
   status(`${next.name} prelevato · ${LAYERS[activeLayer]}`);
 }
 
@@ -707,6 +733,11 @@ function refreshSceneTools() {
   get("terrain-bar").hidden = !["terrain", "polygon"].includes(tool);
   get("polygon-bar").hidden = tool !== "polygon";
   get("scatter-bar").hidden = tool !== "scatter";
+  const contextual = { select: "Selezione", details: "Dettagli", terrain: "Terreno", polygon: "Area terreno", scatter: "Gruppi", light: "Luce" };
+  const context = contextual[tool];
+  get("properties-title").textContent = context || "Proprietà asset";
+  get("properties-empty").hidden = Boolean(context || family);
+  get("placement-options").hidden = !family;
   const selected = project.lights[activeLight];
   get("delete-light").disabled = !selected;
   if (selected) {
@@ -1019,10 +1050,14 @@ function endPointer(event, cancelled) {
   scheduleDraw();
 }
 
-function setTool(next) {
+function setTool(next, { reveal = false } = {}) {
   if (next !== "polygon" && polygon.length) { polygon = []; refreshPolygon(); }
   tool = next;
   viewport.dataset.tool = tool;
+  if (tool === "stamp") {
+    get("asset-shortcut").textContent = `Timbro · ${activeStamp.name}`;
+    get("asset-shortcut").title = activeStamp.name;
+  } else showActiveAsset();
   document.querySelectorAll("[data-tool].tool").forEach(button => button.setAttribute("aria-pressed", button.dataset.tool === tool));
   const instructions = {
     place: "Trascina per piazzare asset.",
@@ -1040,8 +1075,14 @@ function setTool(next) {
     light: "Clicca per aggiungere una luce. Clicca o trascina una luce esistente per modificarla.",
   };
   get("canvas-help").textContent = `${instructions[tool]} Rotella per lo zoom, Spazio + trascina per spostarti.`;
+  get("placement-options").open = ["place", "erase", "rectangle", "flood"].includes(tool);
   refreshSelection();
   refreshSceneTools();
+  if (reveal) {
+    if (["select", "light", "details"].includes(tool) || baseline && ["terrain", "polygon", "scatter"].includes(tool)) {
+      workspace.showPanel("properties");
+    } else if (["place", "terrain", "polygon", "scatter", "rectangle", "flood"].includes(tool)) workspace.showPanel("assets");
+  }
   scheduleDraw();
 }
 
@@ -1117,6 +1158,7 @@ function saveProject() {
   const blob = new Blob([JSON.stringify(project, null, 2) + "\n"], { type: "application/json" });
   download(blob, "json");
   savedProject = project;
+  showProjectState();
   status("Progetto JSON scaricato.");
 }
 
@@ -1270,7 +1312,7 @@ get("delete-light").addEventListener("click", deleteLight);
 get("polygon-finish").addEventListener("click", finishPolygon);
 get("polygon-back").addEventListener("click", () => { polygon.pop(); refreshPolygon(); });
 get("polygon-cancel").addEventListener("click", () => { polygon = []; refreshPolygon(); });
-document.querySelectorAll(".tool").forEach(button => button.addEventListener("click", () => setTool(button.dataset.tool)));
+document.querySelectorAll(".tool").forEach(button => button.addEventListener("click", () => setTool(button.dataset.tool, { reveal: true })));
 allLayers.addEventListener("change", () => {
   if (!allLayers.checked) setSelection(selection.filter(index => project.objects[index].layer === activeLayer));
 });
@@ -1304,6 +1346,7 @@ for (const [id, key] of [["selection-size", "scale"], ["selection-angle", "angle
   });
 }
 get("name-stamp").addEventListener("click", () => {
+  workspace.showPanel("assets", { open: true });
   get("stamps-panel").open = true;
   get("new-stamp").hidden = false;
   get("stamp-name").focus();
@@ -1330,6 +1373,8 @@ get("use-stamp").addEventListener("click", () => {
   }
   activeStamp = stamp;
   setTool("stamp");
+  workspace.closePanel(false);
+  canvas.focus({ preventScroll: true });
   status(`Timbro «${stamp.name}» pronto per la posa.`);
 });
 get("remove-stamp").addEventListener("click", () => {
@@ -1381,7 +1426,7 @@ viewport.addEventListener("pointerleave", () => {
 });
 
 document.addEventListener("keydown", event => {
-  if (gesture || event.target.closest?.("input, select, textarea, [contenteditable]")) return;
+  if (event.defaultPrevented || gesture || event.target.closest?.("input, select, textarea, [contenteditable]")) return;
   const key = event.key.toLowerCase();
   if (tool === "polygon" && ["enter", "escape", "backspace"].includes(key)) {
     event.preventDefault();
@@ -1406,7 +1451,7 @@ document.addEventListener("keydown", event => {
     viewport.classList.add("is-pan-ready");
   }
   const shortcuts = { p: "place", e: "erase", h: "pan", b: "rectangle", f: "flood", v: "select", i: "pick", d: "details", l: "light", t: "terrain", g: "scatter" };
-  if (Object.hasOwn(shortcuts, key)) setTool(shortcuts[key]);
+  if (Object.hasOwn(shortcuts, key)) setTool(shortcuts[key], { reveal: true });
   if (key === "r") {
     if (tool === "select") transformSelection("rotate");
     else rotate();

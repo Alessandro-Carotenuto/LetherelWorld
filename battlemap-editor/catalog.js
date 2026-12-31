@@ -1,4 +1,6 @@
 const PAGE_SIZE = 48;
+const RECENT_LIMIT = 8;
+const RECENT_KEY = "letherel-battlemap-recent-assets-v1";
 const collator = new Intl.Collator("it", { numeric: true, sensitivity: "base" });
 const get = id => document.getElementById(id);
 const searchKey = value => value.toLocaleLowerCase("it").normalize("NFD").replace(/\p{M}/gu, "");
@@ -60,10 +62,19 @@ export async function connectCatalog(onSelect) {
   const sourceOrder = new Map(catalog.sources.map((source, index) => [source.id, index]));
   const families = catalog.families.sort((a, b) => sourceOrder.get(a.source) - sourceOrder.get(b.source)
     || collator.compare(a.name, b.name));
+  const variants = new Map();
+  const byAsset = new Map();
+  for (const family of families) for (const variant of family.variants) {
+    variants.set(variant.id, variant);
+    byAsset.set(variant.id, family);
+  }
   const search = get("asset-search");
   const sourceFilter = get("asset-source");
   const categoryFilter = get("asset-category");
   const more = get("more-assets");
+  const recentSection = get("asset-recents");
+  const recentList = get("recent-assets");
+  const resultsPanel = grid.closest(".asset-results");
   const categoryNames = [...new Set(families.map(family => family.category))].sort(collator.compare);
   sourceFilter.append(...catalog.sources.map(source => option(source.id, source.name)));
   categoryFilter.append(...categoryNames.map(name => option(name, name)));
@@ -83,10 +94,47 @@ export async function connectCatalog(onSelect) {
   get("credits").hidden = !credits.children.length;
 
   let current = null;
+  let currentVariant = null;
+  let recentIds = [];
   let results = [];
   let shown = 0;
   let group = null;
   let body;
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    if (Array.isArray(stored)) {
+      const seen = new Set();
+      recentIds = stored.filter(id => {
+        const family = byAsset.get(id);
+        if (!family || seen.has(family.id)) return false;
+        seen.add(family.id);
+        return true;
+      }).slice(0, RECENT_LIMIT);
+    }
+  } catch { /* Il catalogo resta utilizzabile senza memoria locale. */ }
+
+  function renderRecents() {
+    const focusFamily = recentList.contains(document.activeElement) ? document.activeElement.dataset.family : null;
+    const scrollLeft = recentList.scrollLeft;
+    const buttons = recentIds.map(id => {
+      const family = byAsset.get(id);
+      const variant = variants.get(id);
+      const button = imageButton(variant, family.name, id === currentVariant, "recent-card");
+      button.dataset.family = family.id;
+      button.dataset.assetId = id;
+      if (family.variants.length > 1) {
+        button.title = `${family.name} · ${variant.label}`;
+        button.setAttribute("aria-label", button.title);
+      }
+      button.addEventListener("click", () => onSelect(family, { variant }));
+      return button;
+    });
+    recentList.replaceChildren(...buttons);
+    recentSection.hidden = !buttons.length;
+    recentList.scrollLeft = scrollLeft;
+    if (focusFamily) buttons.find(button => button.dataset.family === focusFamily)?.focus();
+  }
 
   function appendPage() {
     const next = results.slice(shown, shown + PAGE_SIZE);
@@ -104,10 +152,7 @@ export async function connectCatalog(onSelect) {
       }
       const button = imageButton(family.variants[0], family.name, current === family.id, "asset-card");
       button.dataset.family = family.id;
-      button.addEventListener("click", () => {
-        markSelected(family);
-        onSelect(family);
-      });
+      button.addEventListener("click", () => onSelect(family));
       body.append(button);
     }
     shown += next.length;
@@ -133,14 +178,19 @@ export async function connectCatalog(onSelect) {
       grid.append(empty);
       more.hidden = true;
     }
-    grid.scrollTop = 0;
+    resultsPanel.scrollTop = 0;
   }
 
-  function markSelected(family) {
+  function markSelected(family, variant) {
     current = family.id;
+    currentVariant = variant.id;
     for (const button of grid.querySelectorAll(".asset-card")) {
       button.setAttribute("aria-pressed", button.dataset.family === current);
     }
+    recentIds = [variant.id, ...recentIds.filter(id => byAsset.get(id).id !== family.id)].slice(0, RECENT_LIMIT);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentIds)); }
+    catch { /* Mantieni i recenti disponibili nella sessione attuale. */ }
+    renderRecents();
   }
 
   search.addEventListener("input", filter);
@@ -153,10 +203,11 @@ export async function connectCatalog(onSelect) {
     firstNewCard?.focus();
   });
   filter();
+  renderRecents();
   grid.setAttribute("aria-busy", "false");
   return {
-    variants: new Map(families.flatMap(family => family.variants.map(variant => [variant.id, variant]))),
-    byAsset: new Map(families.flatMap(family => family.variants.map(variant => [variant.id, family]))),
+    variants,
+    byAsset,
     markSelected,
   };
 }

@@ -39,10 +39,22 @@ test("i ritratti dei PG alternano le varianti e il modulo le configura", {
   const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
     ".json": "application/json", ".png": "image/png", ".jpeg": "image/jpeg",
     ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml" };
+  const asset = "media/tavolo/mappe/battlemaps/asset-propri/terreni/roccia-viva-fratturata-varianti-2x2.png";
+  const catalog = {
+    sources: [{ id: "local", name: "Asset locali" }],
+    families: [{ id: "roccia-viva", name: "Roccia viva", source: "local", category: "Terreni e pavimenti", width: 1, height: 1,
+      variants: [0, 1].map(index => ({ id: `${asset}#${index}`, url: `../${asset}`, label: `Variante ${index + 1}`,
+        aspect: 1, crop: [index / 2, 0, .5, .5] })) }]
+  };
   const server = createServer(async (req, res) => {
     try {
       const path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
       requests.add(path);
+      if (path === "/api/battlemap-assets") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(catalog));
+        return;
+      }
       if (path === "/assets/data/calendario.json") await calendarGate;
       const file = resolve(root, "." + (path.endsWith("/") ? path + "index.html" : path));
       if (relative(root, file).startsWith("..")) throw new Error("Percorso non valido");
@@ -90,7 +102,7 @@ test("i ritratti dei PG alternano le varianti e il modulo le configura", {
     });
     const evaluate = async expression => {
       const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
-      if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
+      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
       return result.result.value;
     };
     const navigation = await send("Page.navigate", { url: base + "/#cassa" });
@@ -150,7 +162,7 @@ test("i ritratti dei PG alternano le varianti e il modulo le configura", {
     await until(() => evaluate(`Boolean(document.querySelector("#content .cassa-item-card"))`));
 
     await send("Page.navigate", { url: base + "/local-admin/" });
-    await until(() => evaluate(`Boolean(window.PlayerAdmin && document.querySelector("#player-form"))`));
+    await until(() => evaluate(`document.readyState === "complete" && Boolean(window.PlayerAdmin && document.querySelector("#player-form"))`));
     const fields = await evaluate(`(() => {
       const form = document.querySelector("#player-form");
       const type = form.elements.characterType;
@@ -228,6 +240,62 @@ test("i ritratti dei PG alternano le varianti e il modulo le configura", {
       return JSON.parse(localStorage.getItem('dnd_playlists'))?.at(-1)?.name;
     })()`);
     assert.equal(stored, "Verifica locale");
+
+    await send("Page.navigate", { url: base + "/battlemap-editor/index.html" });
+    await until(() => evaluate('Boolean(document.querySelector(".asset-card"))'));
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+    await until(() => evaluate('getComputedStyle(document.getElementById("inspector")).display === "none"'));
+    const placed = await evaluate(`(async () => {
+      const get = id => document.getElementById(id);
+      const before = get('viewport').getBoundingClientRect().toJSON();
+      const toggle = get('toggle-inspector');
+      toggle.focus();
+      toggle.click();
+      const after = get('viewport').getBoundingClientRect().toJSON();
+      document.querySelector('.asset-card').click();
+      document.querySelectorAll('.variant-card')[1].click();
+      const scale = get('asset-scale');
+      scale.value = '125';
+      scale.dispatchEvent(new Event('change', { bubbles: true }));
+      get('close-inspector').click();
+      const restoredFocus = document.activeElement === toggle && toggle.getAttribute('aria-expanded') === 'false';
+      const canvas = get('battlemap');
+      canvas.focus();
+      for (const key of ['ArrowRight', 'Enter']) canvas.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      const modified = !get('project-state').hidden;
+      const saved = new Promise((resolve, reject) => {
+        HTMLAnchorElement.prototype.click = function() { fetch(this.href).then(response => response.json()).then(resolve, reject); };
+      });
+      get('save-project').click();
+      const project = await saved;
+      const png = new Promise((resolve, reject) => {
+        HTMLAnchorElement.prototype.click = function() {
+          fetch(this.href).then(response => response.blob()).then(blob => resolve(blob.type), reject);
+        };
+      });
+      const exportMenu = get('export-menu');
+      exportMenu.open = true;
+      get('export-png').click();
+      return { boundsMatch: before.width === after.width && before.height === after.height,
+        restoredFocus,
+        fits: document.documentElement.scrollWidth === window.innerWidth,
+        asset: project.objects[0].asset, scale: project.objects[0].scale, modified,
+        png: await png, exportClosed: !exportMenu.open };
+    })()`);
+    assert.deepEqual(placed, { boundsMatch: true, restoredFocus: true, fits: true, asset: `${asset}#1`, scale: 125,
+      modified: true, png: "image/png", exportClosed: true });
+    await send("Page.reload");
+    await until(() => evaluate('Boolean(document.querySelector(".recent-card"))'));
+    assert.equal(await evaluate('document.querySelector(".recent-card").dataset.assetId'), `${asset}#1`);
+    const restored = await evaluate(`(() => {
+      document.getElementById('toggle-inspector').click();
+      document.querySelector('.recent-card').click();
+      const variant = document.querySelector('.variant-card[aria-pressed="true"]').title;
+      document.querySelector('.tool[data-tool="terrain"]').click();
+      return { variant, properties: !document.getElementById('properties-panel').hidden,
+        terrain: !document.getElementById('terrain-bar').hidden };
+    })()`);
+    assert.deepEqual(restored, { variant: "Variante 2", properties: true, terrain: true });
   } finally {
     releaseCalendar();
     socket?.close();

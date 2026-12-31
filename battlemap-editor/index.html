@@ -5,57 +5,182 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#161914">
   <title>Battlemap Editor · Letherel</title>
-  <link rel="stylesheet" href="./editor.css">
+  <link rel="stylesheet" href="./editor.css?v=workspace">
   <script src="../assets/js/viewport-geometry.js" defer></script>
-  <script type="module" src="./editor.js?v=20261230-history"></script>
+  <script type="module" src="./editor.js?v=workspace"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <a class="brand-mark" href="../local-admin/index.html" aria-label="Torna a Local Admin">L</a>
-      <h1>Battlemap Editor</h1>
+      <div class="project-identity">
+        <h1>Battlemap Editor</h1>
+        <div class="project-title"><strong id="project-name">Battlemap</strong><span id="project-state" hidden>Modificato</span></div>
+      </div>
     </div>
-    <nav aria-label="Strumenti di Letherel">
-      <a href="../local-admin/index.html">Local Admin</a>
-      <a href="../battlemap-printer/index.html">Battlemap Printer ↗</a>
-    </nav>
+    <div class="file-actions" role="group" aria-label="Comandi progetto">
+      <button type="button" id="new-project">Nuovo</button>
+      <button type="button" id="open-project" title="Apri progetto JSON">Apri</button>
+      <input type="file" id="project-file" accept=".json,application/json" hidden>
+      <button type="button" id="save-project">Salva JSON</button>
+      <details id="export-menu" class="export-menu">
+        <summary class="primary">Esporta <span aria-hidden="true">⌄</span></summary>
+        <div class="export-panel">
+          <label for="export-preset">Profilo di esportazione</label>
+          <select id="export-preset">
+            <option value="preview">Come anteprima</option><option value="print">Stampa</option>
+            <option value="vtt">VTT senza griglia</option><option value="vtt-grid">VTT con griglia</option>
+            <option value="custom">Personalizzato</option>
+          </select>
+          <label class="inline-option"><input id="export-grid" type="checkbox" checked> Includi GRID</label>
+          <details class="export-settings">
+            <summary>Griglia esportata</summary>
+            <label>Colore <input id="export-color" type="color" value="#302b24"></label>
+            <label>Opacità <input id="export-opacity" type="number" min="0" max="100" value="48"> %</label>
+            <label>Spessore <input id="export-width" type="number" min="0.5" max="12" step="0.5" value="1"></label>
+          </details>
+          <button type="button" id="export-png" class="primary">Scarica PNG</button>
+          <button type="button" id="send-printer">Invia al Printer ↗</button>
+          <a class="printer-link" href="../battlemap-printer/index.html">Apri Battlemap Printer ↗</a>
+        </div>
+      </details>
+    </div>
+    <button id="toggle-inspector" class="drawer-toggle" type="button" aria-controls="inspector" aria-expanded="false">Pannelli</button>
   </header>
 
-  <main class="editor-layout">
-    <section class="workbench" aria-label="Editor della mappa">
-      <div class="toolbar" aria-label="Strumenti mappa">
-        <div class="tool-group">
-          <button type="button" class="tool" data-tool="place" title="Piazza asset (P)" aria-pressed="true"><span aria-hidden="true">＋</span> Piazza</button>
-          <button type="button" class="tool" data-tool="erase" title="Cancella asset (E)" aria-pressed="false"><span aria-hidden="true">⌫</span> Gomma</button>
-          <button type="button" class="tool" data-tool="rectangle" title="Riempi trascinando un rettangolo (B)" aria-pressed="false">Rettangolo</button>
-          <button type="button" class="tool" data-tool="flood" title="Riempi una zona contigua (F)" aria-pressed="false">Riempi</button>
-          <button type="button" class="tool" data-tool="terrain" title="Dipingi terreno a mano libera (T)" aria-pressed="false">Terreno</button>
-          <button type="button" class="tool" data-tool="polygon" title="Disegna un’area di terreno per vertici" aria-pressed="false">Area terreno</button>
-          <button type="button" class="tool" data-tool="scatter" title="Dipingi gruppi di asset (G)" aria-pressed="false">Gruppi</button>
-          <button type="button" class="tool" data-tool="select" title="Seleziona e sposta asset (V)" aria-pressed="false">Seleziona</button>
-          <button type="button" class="tool" data-tool="pick" title="Preleva un asset dalla mappa (I)" aria-pressed="false">Pipetta</button>
-          <button type="button" class="tool" data-tool="details" title="Dipingi dettagli sul pavimento (D)" aria-pressed="false">Dettagli</button>
-          <button type="button" class="tool" data-tool="light" title="Piazza o sposta una luce locale (L)" aria-pressed="false">Luce</button>
-          <button type="button" class="tool" data-tool="pan" title="Sposta inquadratura (H o Spazio)" aria-pressed="false"><span aria-hidden="true">✥</span> Mano</button>
+  <main class="editor-layout" id="editor-workspace">
+    <aside class="toolbar" aria-label="Strumenti mappa">
+      <div class="tool-palette">
+        <div class="tool-group" role="group" aria-label="Navigazione">
+          <button type="button" class="tool" data-tool="select" title="Seleziona e sposta asset (V)" aria-pressed="false" aria-label="Seleziona"><span class="tool-icon" aria-hidden="true">↖</span><span class="tool-label" aria-hidden="true">Seleziona</span></button>
+          <button type="button" class="tool" data-tool="pan" title="Sposta inquadratura (H o Spazio)" aria-pressed="false" aria-label="Mano"><span class="tool-icon" aria-hidden="true">✥</span><span class="tool-label" aria-hidden="true">Mano</span></button>
+          <button type="button" class="tool" data-tool="pick" title="Preleva un asset dalla mappa (I)" aria-pressed="false" aria-label="Pipetta"><span class="tool-icon" aria-hidden="true">◈</span><span class="tool-label" aria-hidden="true">Pipetta</span></button>
         </div>
-        <div class="tool-group">
+        <div class="tool-group" role="group" aria-label="Asset">
+          <button type="button" class="tool" data-tool="place" title="Piazza asset (P)" aria-pressed="true" aria-label="Piazza"><span class="tool-icon" aria-hidden="true">＋</span><span class="tool-label" aria-hidden="true">Piazza</span></button>
+          <button type="button" class="tool" data-tool="erase" title="Cancella asset (E)" aria-pressed="false" aria-label="Gomma"><span class="tool-icon" aria-hidden="true">⌫</span><span class="tool-label" aria-hidden="true">Gomma</span></button>
+          <button type="button" class="tool" data-tool="rectangle" title="Riempi trascinando un rettangolo (B)" aria-pressed="false" aria-label="Rettangolo"><span class="tool-icon" aria-hidden="true">▭</span><span class="tool-label" aria-hidden="true">Rettangolo</span></button>
+          <button type="button" class="tool" data-tool="flood" title="Riempi una zona contigua (F)" aria-pressed="false" aria-label="Riempi"><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-label" aria-hidden="true">Riempi</span></button>
+          <button type="button" class="tool" data-tool="scatter" title="Dipingi gruppi di asset (G)" aria-pressed="false" aria-label="Gruppi"><span class="tool-icon" aria-hidden="true">⁙</span><span class="tool-label" aria-hidden="true">Gruppi</span></button>
+        </div>
+        <div class="tool-group" role="group" aria-label="Terreno e scena">
+          <button type="button" class="tool" data-tool="terrain" title="Dipingi terreno a mano libera (T)" aria-pressed="false" aria-label="Terreno"><span class="tool-icon" aria-hidden="true">≈</span><span class="tool-label" aria-hidden="true">Terreno</span></button>
+          <button type="button" class="tool" data-tool="polygon" title="Disegna un’area di terreno per vertici" aria-pressed="false" aria-label="Area terreno"><span class="tool-icon" aria-hidden="true">◇</span><span class="tool-label" aria-hidden="true">Area</span></button>
+          <button type="button" class="tool" data-tool="details" title="Dipingi dettagli sul pavimento (D)" aria-pressed="false" aria-label="Dettagli"><span class="tool-icon" aria-hidden="true">⋯</span><span class="tool-label" aria-hidden="true">Dettagli</span></button>
+          <button type="button" class="tool" data-tool="light" title="Piazza o sposta una luce locale (L)" aria-pressed="false" aria-label="Luce"><span class="tool-icon" aria-hidden="true">☼</span><span class="tool-label" aria-hidden="true">Luce</span></button>
+        </div>
+      </div>
+      <div class="tool-history" role="group" aria-label="Cronologia">
           <button type="button" id="undo" aria-label="Annulla" title="Annulla (Ctrl+Z)" disabled>↶</button>
           <button type="button" id="redo" aria-label="Ripeti" title="Ripeti (Ctrl+Maiusc+Z)" disabled>↷</button>
+      </div>
+    </aside>
+
+    <section class="workbench" aria-label="Editor della mappa">
+      <div id="viewport" class="viewport">
+        <canvas id="battlemap" tabindex="0" aria-label="Mappa a tile" aria-describedby="canvas-help"></canvas>
+        <div id="resize-handles" class="resize-handles" aria-hidden="true">
+          <i data-edge="nw"></i><i data-edge="n"></i><i data-edge="ne"></i>
+          <i data-edge="w"></i><i data-edge="e"></i>
+          <i data-edge="sw"></i><i data-edge="s"></i><i data-edge="se"></i>
         </div>
-        <div class="tool-group">
+      </div>
+      <div class="canvas-footer">
+        <div class="canvas-context">
+          <button id="map-info" type="button" title="Dimensioni e impostazioni mappa"><output id="map-size">24 × 16</output></button>
+          <button id="layer-shortcut" type="button" title="Livello attivo"></button>
+          <button id="asset-shortcut" type="button" title="Apri la libreria">Scegli asset</button>
+        </div>
+        <div class="zoom-controls" role="group" aria-label="Zoom mappa">
           <button type="button" id="zoom-out" aria-label="Riduci zoom" title="Riduci zoom">−</button>
           <output id="zoom" aria-label="Zoom"></output>
           <button type="button" id="zoom-in" aria-label="Aumenta zoom" title="Aumenta zoom">+</button>
           <button type="button" id="fit" title="Adatta la mappa alla finestra">Adatta</button>
         </div>
-        <form class="dimensions" id="dimensions" aria-label="Dimensioni in tile">
-          <label>H <input id="map-height" type="number" min="1" max="200" value="16" required aria-label="Altezza in tile"></label>
-          <span aria-hidden="true">×</span>
-          <label>W <input id="map-width" type="number" min="1" max="200" value="24" required aria-label="Larghezza in tile"></label>
-          <button type="submit" title="Applica dimensioni">Applica</button>
-        </form>
       </div>
-      <div id="selection-bar" class="selection-bar" hidden>
+      <div class="statusline">
+        <p id="status" role="status" aria-live="polite"></p>
+        <output id="coordinate" aria-label="Tile sotto il puntatore"></output>
+      </div>
+      <p id="canvas-help" class="sr-only">Rotella per lo zoom, Spazio + trascina per spostarti.</p>
+    </section>
+
+    <button id="inspector-scrim" type="button" tabindex="-1" aria-hidden="true"></button>
+    <aside class="inspector" id="inspector" aria-label="Pannelli dell’editor">
+      <div class="inspector-header">
+        <div class="inspector-tabs" role="tablist" aria-label="Pannelli">
+          <button type="button" role="tab" id="tab-assets" aria-selected="true" aria-controls="library-panel">Asset</button>
+          <button type="button" role="tab" id="tab-properties" aria-selected="false" aria-controls="properties-panel" tabindex="-1">Proprietà</button>
+          <button type="button" role="tab" id="tab-layers" aria-selected="false" aria-controls="layers-panel" tabindex="-1">Livelli</button>
+        </div>
+        <button type="button" id="close-inspector" class="drawer-toggle" aria-label="Chiudi pannelli">×</button>
+      </div>
+
+      <section class="panel asset-panel" id="library-panel" role="tabpanel" aria-labelledby="tab-assets">
+        <div class="filters">
+          <input type="search" id="asset-search" placeholder="Cerca asset" aria-label="Cerca asset">
+          <select id="asset-source" aria-label="Provenienza"><option value="">Tutte le provenienze</option></select>
+          <select id="asset-category" aria-label="Categoria"><option value="">Tutte le categorie</option></select>
+        </div>
+        <section id="asset-recents" class="asset-recents" aria-labelledby="asset-recents-title" hidden>
+          <h2 id="asset-recents-title">Recenti</h2>
+          <div id="recent-assets" class="asset-strip"></div>
+        </section>
+        <div class="asset-results">
+          <output id="asset-count"></output>
+          <div id="asset-grid" class="asset-catalog" aria-label="Risultati della ricerca" aria-busy="true">
+            <p>Caricamento catalogo…</p>
+          </div>
+          <button type="button" id="more-assets" hidden>Mostra altri asset</button>
+          <details id="credits" hidden>
+          <summary>Fonti e crediti</summary>
+          <ul id="credit-list"></ul>
+        </details>
+        </div>
+        <section id="asset-detail" class="asset-detail" aria-labelledby="asset-name" hidden>
+          <h3 id="asset-name"></h3>
+          <div id="variant-list" class="variants" aria-label="Varianti"></div>
+          <div class="asset-detail-actions">
+          <label class="asset-scale">Scala disegno <select id="asset-scale" title="Ingrandisce il disegno mantenendo la posa in tile"></select></label>
+            <button type="button" id="asset-properties">Proprietà</button>
+          </div>
+        </section>
+        <details class="panel stamp-panel" id="stamps-panel">
+        <summary>Timbri</summary>
+        <form id="new-stamp" class="stamp-controls" hidden>
+          <input id="stamp-name" type="text" maxlength="60" placeholder="Nome del timbro" aria-label="Nome del timbro" required>
+          <button type="submit">Salva</button>
+        </form>
+        <div class="stamp-controls">
+          <select id="stamps" aria-label="Timbri salvati"></select>
+          <button id="use-stamp" type="button" disabled>Piazza</button>
+          <button id="remove-stamp" type="button" disabled aria-label="Rimuovi timbro" title="Rimuovi timbro">×</button>
+        </div>
+      </details>
+      </section>
+
+      <section class="panel properties-panel" id="properties-panel" role="tabpanel" aria-labelledby="tab-properties" hidden>
+        <h2 id="properties-title">Posa asset</h2>
+        <p id="properties-empty" class="panel-message">Scegli un asset nella libreria.</p>
+        <details id="placement-options" open hidden>
+          <summary>Posa asset</summary>
+          <div class="placement-controls">
+            <label>H <input id="asset-height" type="number" min="1" max="200" value="1" aria-label="Altezza asset in tile"></label>
+            <label>W <input id="asset-width" type="number" min="1" max="200" value="1" aria-label="Larghezza asset in tile"></label>
+            <button type="button" id="rotate" title="Ruota di 90° (R)">↻ Ruota</button>
+          </div>
+          <label><input id="free-placement" type="checkbox"> Posa libera</label>
+          <label><input id="wall-mode" type="checkbox"> Collega come parete</label>
+          <div class="placement-controls">
+            <label>Scala % <input id="free-size" type="number" min="25" max="300" value="100"></label>
+            <label>Angolo ° <input id="free-angle" type="number" min="0" max="359" value="0"></label>
+          </div>
+          <div class="variance">
+            <label><input id="vary" type="checkbox"> Varia</label>
+            <label>Probabilità <input id="variation-chance" type="number" value="30" min="0" max="100" step="1" aria-label="Probabilità di usare un’altra variante"> %</label>
+          </div>
+        </details>
+        <div id="selection-bar" class="selection-bar" hidden>
         <label><input id="select-all-layers" type="checkbox"> Tutti i livelli visibili</label>
         <button id="duplicate-selection" type="button" disabled>Duplica</button>
         <button id="rotate-selection" type="button" disabled>Ruota</button>
@@ -71,82 +196,53 @@
         <button id="name-stamp" type="button" disabled>Salva come timbro</button>
         <output id="selection-count"></output>
       </div>
-      <div id="detail-bar" class="selection-bar" hidden>
+        <div id="detail-bar" class="selection-bar" hidden>
         <label>Dettaglio <select id="detail-kind"></select></label>
         <label>Densità <input id="detail-density" type="number" min="1" max="100" step="1" value="65"> %</label>
         <label><input id="erase-details" type="checkbox"> Gomma dettagli</label>
         <label>Passo <input id="track-spacing" type="number" min="0.2" max="1.5" step="0.05" value="0.55"> tile</label>
         <label>Usura <input id="track-wear" type="number" min="0" max="100" value="65"> %</label>
       </div>
-      <div id="terrain-bar" class="selection-bar" hidden>
+        <div id="terrain-bar" class="selection-bar" hidden>
         <label>Raggio <input id="terrain-radius" type="number" min="0.25" max="8" step="0.25" value="1.5"> tile</label>
         <label>Durezza <input id="terrain-hardness" type="number" min="0" max="100" value="55"> %</label>
         <label>Irregolarità <input id="terrain-roughness" type="number" min="0" max="100" value="65"> %</label>
         <label>Opacità <input id="terrain-opacity" type="number" min="1" max="100" value="100"> %</label>
         <label><input id="terrain-erase" type="checkbox"> Gomma terreno</label>
       </div>
-      <div id="polygon-bar" class="selection-bar" hidden>
+        <div id="polygon-bar" class="selection-bar" hidden>
         <span id="polygon-count"></span>
         <button id="polygon-finish" type="button" disabled>Chiudi area</button>
         <button id="polygon-back" type="button" disabled>Ultimo vertice</button>
         <button id="polygon-cancel" type="button">Annulla</button>
       </div>
-      <div id="scatter-bar" class="selection-bar" hidden>
+        <div id="scatter-bar" class="selection-bar" hidden>
         <label>Raggio <input id="scatter-radius" type="number" min="0.25" max="8" step="0.25" value="1.5"> tile</label>
         <label>Quantità <input id="scatter-count" type="number" min="1" max="12" value="3"></label>
         <label>Distanza minima <input id="scatter-spacing" type="number" min="0.1" max="5" step="0.1" value="0.55"> tile</label>
         <label>Scala % <input id="scatter-min" type="number" min="25" max="300" value="75"> – <input id="scatter-max" type="number" min="25" max="300" value="125"></label>
         <label><input id="scatter-rotate" type="checkbox" checked> Ruota</label>
       </div>
-      <div id="light-bar" class="selection-bar" hidden>
+        <div id="light-bar" class="selection-bar" hidden>
         <label>Colore <input id="light-color" type="color" value="#ffc277"></label>
         <label>Raggio <input id="light-radius" type="number" min="0.5" max="12" step="0.25" value="3"> tile</label>
         <label>Intensità <input id="light-intensity" type="number" min="0" max="100" step="1" value="56"> %</label>
         <button id="delete-light" type="button" disabled>Rimuovi luce</button>
       </div>
+      </section>
 
-      <div id="viewport" class="viewport">
-        <canvas id="battlemap" tabindex="0" aria-label="Mappa a tile" aria-describedby="canvas-help"></canvas>
-        <div id="resize-handles" class="resize-handles" aria-hidden="true">
-          <i data-edge="nw"></i><i data-edge="n"></i><i data-edge="ne"></i>
-          <i data-edge="w"></i><i data-edge="e"></i>
-          <i data-edge="sw"></i><i data-edge="s"></i><i data-edge="se"></i>
-        </div>
-      </div>
-
-      <div class="canvas-footer">
-        <p id="canvas-help">Trascina sulla mappa per piazzare o cancellare. Usa i bordi per ridimensionare, la rotella per lo zoom e Spazio + trascina per spostarti.</p>
-        <output id="coordinate" aria-label="Tile sotto il puntatore"></output>
-      </div>
-      <div class="project-bar">
-        <button type="button" id="new-project">Nuovo</button>
-        <button type="button" id="open-project">Apri JSON</button>
-        <input type="file" id="project-file" accept=".json,application/json" hidden>
-        <button type="button" id="save-project">Salva JSON</button>
-        <button type="button" id="export-png" class="primary">Esporta PNG</button>
-        <label class="inline-option"><input id="export-grid" type="checkbox" checked> Includi GRID</label>
-        <label>Esportazione
-          <select id="export-preset">
-            <option value="preview">Come anteprima</option><option value="print">Stampa</option>
-            <option value="vtt">VTT senza griglia</option><option value="vtt-grid">VTT con griglia</option>
-            <option value="custom">Personalizzato</option>
-          </select>
-        </label>
-        <details class="export-settings">
-          <summary>Griglia esportata</summary>
-          <label>Colore <input id="export-color" type="color" value="#302b24"></label>
-          <label>Opacità <input id="export-opacity" type="number" min="0" max="100" value="48"> %</label>
-          <label>Spessore <input id="export-width" type="number" min="0.5" max="12" step="0.5" value="1"></label>
-        </details>
-        <button type="button" id="send-printer">Invia al Printer ↗</button>
-        <p id="status" role="status" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <aside class="inspector" aria-label="Livelli e libreria asset">
-      <section class="panel layers-panel" aria-labelledby="layers-title">
+      <section class="panel layers-panel" id="layers-panel" role="tabpanel" aria-labelledby="tab-layers" hidden>
         <h2 id="layers-title">Livelli</h2>
         <div id="layers" class="layers"></div>
+        <details id="map-settings">
+          <summary>Dimensioni mappa</summary>
+          <form class="dimensions" id="dimensions" aria-label="Dimensioni in tile">
+          <label>H <input id="map-height" type="number" min="1" max="200" value="16" required aria-label="Altezza in tile"></label>
+          <span aria-hidden="true">×</span>
+          <label>W <input id="map-width" type="number" min="1" max="200" value="24" required aria-label="Larghezza in tile"></label>
+          <button type="submit" title="Applica dimensioni">Applica</button>
+        </form>
+        </details>
         <details id="grid-settings">
           <summary>Impostazioni griglia</summary>
           <div class="grid-settings">
@@ -191,56 +287,6 @@
             <label>Occlusione al suolo <input id="depth-contact" type="number" min="0" max="100" value="0"> %</label>
             <label><input id="depth-occlusion" type="checkbox" checked> Ostacoli alle luci</label>
           </div>
-        </details>
-      </section>
-
-      <details class="panel stamp-panel" id="stamps-panel">
-        <summary>Timbri</summary>
-        <form id="new-stamp" class="stamp-controls" hidden>
-          <input id="stamp-name" type="text" maxlength="60" placeholder="Nome del timbro" aria-label="Nome del timbro" required>
-          <button type="submit">Salva</button>
-        </form>
-        <div class="stamp-controls">
-          <select id="stamps" aria-label="Timbri salvati"></select>
-          <button id="use-stamp" type="button" disabled>Piazza</button>
-          <button id="remove-stamp" type="button" disabled aria-label="Rimuovi timbro" title="Rimuovi timbro">×</button>
-        </div>
-      </details>
-
-      <section class="panel asset-panel" aria-labelledby="assets-title">
-        <div class="section-title"><h2 id="assets-title">Asset</h2><output id="asset-count"></output></div>
-        <div class="filters">
-          <input type="search" id="asset-search" placeholder="Cerca asset" aria-label="Cerca asset">
-          <select id="asset-source" aria-label="Provenienza"><option value="">Tutte le provenienze</option></select>
-          <select id="asset-category" aria-label="Categoria"><option value="">Tutte le categorie</option></select>
-        </div>
-        <div id="asset-grid" class="asset-catalog" aria-label="Risultati della ricerca" aria-busy="true">
-          <p>Caricamento catalogo…</p>
-        </div>
-        <button type="button" id="more-assets" hidden>Mostra altri asset</button>
-        <section id="asset-detail" class="asset-detail" aria-labelledby="asset-name" hidden>
-          <h3 id="asset-name"></h3>
-          <div id="variant-list" class="variants" aria-label="Varianti"></div>
-          <div class="placement-controls">
-            <label>H <input id="asset-height" type="number" min="1" max="200" value="1" aria-label="Altezza asset in tile"></label>
-            <label>W <input id="asset-width" type="number" min="1" max="200" value="1" aria-label="Larghezza asset in tile"></label>
-            <button type="button" id="rotate" title="Ruota di 90° (R)">↻ Ruota</button>
-          </div>
-          <label class="asset-scale">Scala disegno <select id="asset-scale" title="Ingrandisce il disegno mantenendo la posa in tile"></select></label>
-          <label><input id="free-placement" type="checkbox"> Posa libera</label>
-          <label><input id="wall-mode" type="checkbox"> Collega come parete</label>
-          <div class="placement-controls">
-            <label>Scala % <input id="free-size" type="number" min="25" max="300" value="100"></label>
-            <label>Angolo ° <input id="free-angle" type="number" min="0" max="359" value="0"></label>
-          </div>
-          <div class="variance">
-            <label><input id="vary" type="checkbox"> Varia</label>
-            <label>Probabilità <input id="variation-chance" type="number" value="30" min="0" max="100" step="1" aria-label="Probabilità di usare un’altra variante"> %</label>
-          </div>
-        </section>
-        <details id="credits" hidden>
-          <summary>Fonti e crediti</summary>
-          <ul id="credit-list"></ul>
         </details>
       </section>
     </aside>
